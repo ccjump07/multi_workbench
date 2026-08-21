@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运营数据 · 七站对比</title>
+<style>
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1f2329; font-size: 14px; }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: #7a8699; margin-bottom: 20px; }
+  .panel { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .panel-head { padding: 13px 18px; border-bottom: 1px solid #eef0f3; font-weight: 600; font-size: 14px; display:flex; align-items:center; gap:8px;}
+  .panel-head .pill { font-size: 11px; font-weight: 400; color: #7a8699; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f2f4f7; }
+  th { background: #fafbfc; color: #6b7585; font-weight: 600; font-size: 12px; }
+  tr:hover td { background: #f8fafc; }
+  .stage { display:inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .s-mature { background:#e8f4ee; color:#1a9c5b; }
+  .s-bottleneck { background:#fdeee9; color:#e0483e; }
+  .s-grow { background:#eaf2fe; color:#2f6fed; }
+  .s-cold { background:#f3eefb; color:#7b54d4; }
+  .warn { color:#e0483e; font-weight:600; }
+  .ok { color:#1a9c5b; }
+  .note { background:#fff8e9; border:1px solid #ffe2a8; color:#9a6b00; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px;}
+
+</style>
+</head>
+<body>
+<div class="content">
+        <div class="page-title">运营数据</div>
+        <div class="page-sub">七站运营数据全景对比 · 2026年8月1日 – 8月20日（流量数据截至8/19）</div>
+
+        <!-- 总览仪表盘 -->
+        <div class="panel" style="margin-bottom:24px;border:2px solid #2f6fed;">
+          <div class="panel-head" style="background:#f0f5ff;">运营数据总览 <span class="pill">一图看七站 · 指标健康度 · 点击下方板块看明细</span></div>
+          <div style="padding:18px 20px;">
+
+            <!-- 一句话结论 -->
+            <div style="background:#1d2530;border-radius:10px;padding:14px 18px;margin-bottom:18px;color:#e7ebf2;font-size:14px;line-height:1.8;">
+              <strong style="color:#fff;font-size:15px;">一句话结论：</strong>七站新血断供（新增简历 <span style="color:#ff6b6b;font-weight:700;">-64%</span>），投递量全线 <span style="color:#ff6b6b;font-weight:700;">-29%</span>；<span style="color:#ff6b6b;font-weight:700;">怀远</span> 被投未登录率 <span style="color:#ff6b6b;font-weight:700;">69.7%</span> 最严重；<span style="color:#4cd97b;font-weight:700;">桐城</span> 最健康（降幅最小、B端活跃最高）。冷启动站（怀远/固镇）B端运营最薄弱，会员渗透率仅10%。
+            </div>
+
+            <!-- 指标1：投递量 -->
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #eef0f3;">
+              <div style="width:110px;flex-shrink:0;">
+                <div style="font-size:13px;font-weight:600;color:#1f2329;">投递量</div>
+                <div style="font-size:11px;color:#8a93a2;">8/1-19</div>
+              </div>
+              <div style="width:120px;flex-shrink:0;text-align:center;">
+                <div style="font-size:22px;font-weight:700;color:#1f2329;">44,712</div>
+                <div style="font-size:12px;color:#e0483e;font-weight:700;">↓ -29%</div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:4px;align-items:flex-end;height:78px;">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">10,629</div><div style="width:55%;height:48px;background:#e0483e;border-radius:3px 3px 0 0;" title="凤阳 10,629"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">凤阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">9,757</div><div style="width:55%;height:44px;background:#2f6fed;border-radius:3px 3px 0 0;" title="桐城 9,757"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">桐城</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">7,379</div><div style="width:55%;height:33px;background:#f59e0b;border-radius:3px 3px 0 0;" title="忻州 7,379"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">忻州</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">6,701</div><div style="width:55%;height:30px;background:#7b54d4;border-radius:3px 3px 0 0;" title="界首 6,701"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">界首</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">6,708</div><div style="width:55%;height:30px;background:#1a9c5b;border-radius:3px 3px 0 0;" title="涡阳 6,708"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">涡阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">1,791</div><div style="width:55%;height:8px;background:#0ea5e9;border-radius:3px 3px 0 0;" title="怀远 1,791"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">怀远</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">1,747</div><div style="width:55%;height:8px;background:#d97706;border-radius:3px 3px 0 0;" title="固镇 1,747"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">固镇</div></div>
+                </div>
+              </div>
+              <div style="width:150px;flex-shrink:0;">
+                <span style="display:inline-block;background:#fdeee9;color:#e0483e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;">危险 · 全线↓</span>
+                <div style="font-size:11px;color:#8a93a2;margin-top:4px;">→ 查职位供给 &amp; 季节性</div>
+              </div>
+            </div>
+
+            <!-- 指标2：新增简历 -->
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #eef0f3;">
+              <div style="width:110px;flex-shrink:0;">
+                <div style="font-size:13px;font-weight:600;color:#1f2329;">新增简历</div>
+                <div style="font-size:11px;color:#8a93a2;">8/1-20</div>
+              </div>
+              <div style="width:120px;flex-shrink:0;text-align:center;">
+                <div style="font-size:22px;font-weight:700;color:#1f2329;">2,928</div>
+                <div style="font-size:12px;color:#e0483e;font-weight:700;">↓ -64%</div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:4px;align-items:flex-end;height:78px;">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">395</div><div style="width:55%;height:33px;background:#e0483e;border-radius:3px 3px 0 0;" title="凤阳 395"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">凤阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">383</div><div style="width:55%;height:32px;background:#2f6fed;border-radius:3px 3px 0 0;" title="桐城 383"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">桐城</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">572</div><div style="width:55%;height:48px;background:#f59e0b;border-radius:3px 3px 0 0;" title="忻州 572"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">忻州</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">510</div><div style="width:55%;height:43px;background:#7b54d4;border-radius:3px 3px 0 0;" title="界首 510"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">界首</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">400</div><div style="width:55%;height:34px;background:#1a9c5b;border-radius:3px 3px 0 0;" title="涡阳 400"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">涡阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">414</div><div style="width:55%;height:35px;background:#0ea5e9;border-radius:3px 3px 0 0;" title="怀远 414"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">怀远</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">254</div><div style="width:55%;height:21px;background:#d97706;border-radius:3px 3px 0 0;" title="固镇 254"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">固镇</div></div>
+                </div>
+              </div>
+              <div style="width:150px;flex-shrink:0;">
+                <span style="display:inline-block;background:#fdeee9;color:#e0483e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;">危险 · 断崖</span>
+                <div style="font-size:11px;color:#8a93a2;margin-top:4px;">→ 查社群拉新链路</div>
+              </div>
+            </div>
+
+            <!-- 指标3：活跃简历 -->
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #eef0f3;">
+              <div style="width:110px;flex-shrink:0;">
+                <div style="font-size:13px;font-weight:600;color:#1f2329;">活跃简历</div>
+                <div style="font-size:11px;color:#8a93a2;">8月存量</div>
+              </div>
+              <div style="width:120px;flex-shrink:0;text-align:center;">
+                <div style="font-size:22px;font-weight:700;color:#1f2329;">30,885</div>
+                <div style="font-size:12px;color:#1a9c5b;font-weight:700;">七站持平</div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:4px;align-items:flex-end;height:78px;">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">8,857</div><div style="width:55%;height:48px;background:#e0483e;border-radius:3px 3px 0 0;" title="凤阳 8,857"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">凤阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">6,812</div><div style="width:55%;height:37px;background:#2f6fed;border-radius:3px 3px 0 0;" title="桐城 6,812"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">桐城</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">4,722</div><div style="width:55%;height:26px;background:#f59e0b;border-radius:3px 3px 0 0;" title="忻州 4,722"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">忻州</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">4,061</div><div style="width:55%;height:22px;background:#7b54d4;border-radius:3px 3px 0 0;" title="界首 4,061"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">界首</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">4,670</div><div style="width:55%;height:25px;background:#1a9c5b;border-radius:3px 3px 0 0;" title="涡阳 4,670"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">涡阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">486</div><div style="width:55%;height:3px;background:#0ea5e9;border-radius:3px 3px 0 0;" title="怀远 486"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">怀远</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">1,277</div><div style="width:55%;height:7px;background:#d97706;border-radius:3px 3px 0 0;" title="固镇 1,277"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">固镇</div></div>
+                </div>
+              </div>
+              <div style="width:150px;flex-shrink:0;">
+                <span style="display:inline-block;background:#e8f4ee;color:#1a7a47;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;">健康 · 存量稳</span>
+                <div style="font-size:11px;color:#8a93a2;margin-top:4px;">→ 老用户撑基本盘</div>
+              </div>
+            </div>
+
+            <!-- 指标4：登录客户 -->
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #eef0f3;">
+              <div style="width:110px;flex-shrink:0;">
+                <div style="font-size:13px;font-weight:600;color:#1f2329;">登录客户</div>
+                <div style="font-size:11px;color:#8a93a2;">8/1-20</div>
+              </div>
+              <div style="width:120px;flex-shrink:0;text-align:center;">
+                <div style="font-size:22px;font-weight:700;color:#1f2329;">2,231</div>
+                <div style="font-size:12px;color:#8a93a2;font-weight:700;">B端活跃</div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:4px;align-items:flex-end;height:78px;">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">416</div><div style="width:55%;height:36px;background:#e0483e;border-radius:3px 3px 0 0;" title="凤阳 416"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">凤阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">562</div><div style="width:55%;height:48px;background:#2f6fed;border-radius:3px 3px 0 0;" title="桐城 562"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">桐城</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">369</div><div style="width:55%;height:32px;background:#f59e0b;border-radius:3px 3px 0 0;" title="忻州 369"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">忻州</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">240</div><div style="width:55%;height:21px;background:#7b54d4;border-radius:3px 3px 0 0;" title="界首 240"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">界首</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">354</div><div style="width:55%;height:30px;background:#1a9c5b;border-radius:3px 3px 0 0;" title="涡阳 354"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">涡阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">134</div><div style="width:55%;height:11px;background:#0ea5e9;border-radius:3px 3px 0 0;" title="怀远 134"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">怀远</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">156</div><div style="width:55%;height:13px;background:#d97706;border-radius:3px 3px 0 0;" title="固镇 156"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">固镇</div></div>
+                </div>
+              </div>
+              <div style="width:150px;flex-shrink:0;">
+                <span style="display:inline-block;background:#fef3c7;color:#d97706;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;">预警 · 怀远弱</span>
+                <div style="font-size:11px;color:#8a93a2;margin-top:4px;">→ 桐城经验可复制</div>
+              </div>
+            </div>
+
+            <!-- 指标5：被投未登录率 -->
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 0 4px;">
+              <div style="width:110px;flex-shrink:0;">
+                <div style="font-size:13px;font-weight:600;color:#1f2329;">被投未登录率</div>
+                <div style="font-size:11px;color:#8a93a2;">8/1-20</div>
+              </div>
+              <div style="width:120px;flex-shrink:0;text-align:center;">
+                <div style="font-size:22px;font-weight:700;color:#e0483e;">46.9%</div>
+                <div style="font-size:12px;color:#e0483e;font-weight:700;">七站均值</div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:4px;align-items:flex-end;height:78px;">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">39.3%</div><div style="width:55%;height:27px;background:#e0483e;border-radius:3px 3px 0 0;" title="凤阳 39.3%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">凤阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">29.5%</div><div style="width:55%;height:20px;background:#2f6fed;border-radius:3px 3px 0 0;" title="桐城 29.5%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">桐城</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">47.6%</div><div style="width:55%;height:33px;background:#f59e0b;border-radius:3px 3px 0 0;" title="忻州 47.6%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">忻州</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">60.1%</div><div style="width:55%;height:41px;background:#7b54d4;border-radius:3px 3px 0 0;" title="界首 60.1%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">界首</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">35.5%</div><div style="width:55%;height:24px;background:#1a9c5b;border-radius:3px 3px 0 0;" title="涡阳 35.5%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">涡阳</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">69.7%</div><div style="width:55%;height:48px;background:#0ea5e9;border-radius:3px 3px 0 0;" title="怀远 69.7%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">怀远</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:10px;font-weight:700;color:#1f2329;margin-bottom:2px;white-space:nowrap;">60.5%</div><div style="width:55%;height:42px;background:#d97706;border-radius:3px 3px 0 0;" title="固镇 60.5%"></div><div style="font-size:10px;color:#8a93a2;margin-top:3px;">固镇</div></div>
+                </div>
+              </div>
+              <div style="width:150px;flex-shrink:0;">
+                <span style="display:inline-block;background:#fdeee9;color:#e0483e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;">危险 · 怀远70%</span>
+                <div style="font-size:11px;color:#8a93a2;margin-top:4px;">→ 1,486家待唤醒</div>
+              </div>
+            </div>
+
+
+            <!-- 站点颜色图例 -->
+            <div style="display:flex;gap:12px;padding-top:12px;font-size:11px;color:#8a93a2;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#e0483e;border-radius:2px;display:inline-block;"></span>凤阳</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#2f6fed;border-radius:2px;display:inline-block;"></span>桐城·对比</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#f59e0b;border-radius:2px;display:inline-block;"></span>忻州</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#7b54d4;border-radius:2px;display:inline-block;"></span>界首</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#1a9c5b;border-radius:2px;display:inline-block;"></span>涡阳·对比</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#0ea5e9;border-radius:2px;display:inline-block;"></span>怀远</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#d97706;border-radius:2px;display:inline-block;"></span>固镇</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div style="background:#fee2e2;border-left:4px solid #dc2626;padding:16px 20px;border-radius:0 12px 12px 0;margin-bottom:24px;">
+          <div style="font-size:15px;font-weight:600;color:#dc2626;margin-bottom:6px;">核心预警：七站共性问题——新血断供 + B端感知价值削弱 + 冷启动站B端失守</div>
+          <div style="font-size:13px;color:#374151;line-height:1.7;">七站新增简历全线下降58%-73%（凤阳小程序渠道-71%是主因）。怀远/固镇被投未登录率最高（69.7%/60.5%），冷启动站B端运营最薄弱，会员渗透率仅10%。桐城相对最健康（降幅最小、B端活跃最高）。投递量各站均偏低。</div>
+        </div>
+
+        <!-- 板块一：运营流量对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块一 · 运营流量对比 <span class="pill">dashboard/total API · 8/1-8/19</span></div>
+          <table>
+            <thead><tr><th style="width:130px">指标</th><th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th><th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th><th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th><th>涡阳 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>怀远 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th><th>固镇 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th></tr></thead>
+            <tbody><tr><td style="font-weight:600;">投递量（8/1-19）</td><td class="ok" style="font-weight:700;font-size:15px;">10,629</td><td>9,757</td><td>7,379</td><td>6,701</td><td>6,708</td><td>1,791</td><td>1,747</td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月全月投递量</td><td style="color:#6b7585;font-size:12px;">25,877</td><td style="color:#6b7585;font-size:12px;">21,005</td><td style="color:#6b7585;font-size:12px;">16,085</td><td style="color:#6b7585;font-size:12px;">15,372</td><td style="color:#6b7585;font-size:12px;">14,965</td><td style="color:#6b7585;font-size:12px;">4,783</td><td style="color:#6b7585;font-size:12px;">4,299</td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">8月折算（÷19×31）</td><td class="warn" style="font-size:12px;">~17,342（-33%）</td><td style="font-size:12px;">~15,919（-24%）</td><td style="font-size:12px;">~12,039（-25%）</td><td style="font-size:12px;">~10,933（-29%）</td><td style="font-size:12px;">~10,945（-27%）</td><td class="warn" style="font-size:12px;">~2,922（-39%）</td><td class="warn" style="font-size:12px;">~2,850（-34%）</td></tr><tr><td style="font-weight:600;">个人登录UV</td><td class="ok" style="font-weight:700;font-size:15px;">9,321</td><td>7,523</td><td>5,175</td><td>4,619</td><td>5,182</td><td>1,974</td><td>1,512</td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月个人登录</td><td style="color:#6b7585;font-size:12px;">12,943</td><td style="color:#6b7585;font-size:12px;">9,982</td><td style="color:#6b7585;font-size:12px;">7,262</td><td style="color:#6b7585;font-size:12px;">6,690</td><td style="color:#6b7585;font-size:12px;">7,285</td><td style="color:#6b7585;font-size:12px;">2,725</td><td style="color:#6b7585;font-size:12px;">2,251</td></tr><tr><td style="font-weight:600;">企业登录UV</td><td>425</td><td class="ok" style="font-weight:700;font-size:15px;">580</td><td>371</td><td>249</td><td>374</td><td>140</td><td>150</td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月企业登录</td><td style="color:#6b7585;font-size:12px;">515</td><td style="color:#6b7585;font-size:12px;">698</td><td style="color:#6b7585;font-size:12px;">516</td><td style="color:#6b7585;font-size:12px;">302</td><td style="color:#6b7585;font-size:12px;">462</td><td style="color:#6b7585;font-size:12px;">172</td><td style="color:#6b7585;font-size:12px;">217</td></tr><tr><td style="font-weight:600;">人均投递</td><td>1.14</td><td>1.30</td><td>1.43</td><td>1.45</td><td>1.29</td><td>0.91</td><td>1.16</td></tr><tr><td style="font-weight:600;">职位数</td><td>510</td><td>610</td><td>503</td><td>487</td><td>374</td><td>349</td><td>296</td></tr><tr><td style="font-weight:600;">被投递公司数</td><td>1,385</td><td>1,422</td><td>787</td><td>682</td><td>763</td><td>470</td><td>361</td></tr><tr><td style="font-weight:600;">注册个人</td><td>2,889</td><td>2,230</td><td>1,853</td><td>1,604</td><td>1,768</td><td>660</td><td>539</td></tr></tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 七站投递量全线下滑24%-39%</strong>，不是单一站问题，是系统性问题。怀远降幅最大（-39%）。<br>
+              <strong>2. 桐城最健康</strong>：投递9,757+企业登录580，B端活跃度七站最高，降幅最小（-24%）。<br>
+              <strong>3. 凤阳C端流量最大</strong>（个人登录9,321），但企业登录只有425，B端运营不如桐城。<br>
+              <strong>4. 怀远/固镇体量小</strong>（投递量仅1,791/1,747），但降幅达-39%/-34%，冷启动站更脆弱。<br>
+              <strong>5. 人均投递怀远最低（0.91）</strong>——人来了但投不出去，职位供给严重不足。
+            </div>
+          </div>
+        </div>
+        <!-- 板块二：登录被投对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块二 · 登录被投对比 <span class="pill">precise-business-opportunities API · 8/1-8/20</span></div>
+          <table>
+            <thead><tr><th style="width:130px">指标</th><th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th><th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th><th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th><th>涡阳 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>怀远 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th><th>固镇 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th></tr></thead>
+            <tbody><tr><td style="font-weight:600;">登录客户</td><td>416<span style="font-size:11px;color:#6b7585;display:block;">会员205/非211</span></td><td>562<span style="font-size:11px;color:#6b7585;display:block;">会员293/非269</span></td><td>369<span style="font-size:11px;color:#6b7585;display:block;">会员87/非282</span></td><td>240<span style="font-size:11px;color:#6b7585;display:block;">会员56/非184</span></td><td>354<span style="font-size:11px;color:#6b7585;display:block;">会员144/非210</span></td><td>134<span style="font-size:11px;color:#6b7585;display:block;">会员14/非120</span></td><td>156<span style="font-size:11px;color:#6b7585;display:block;">会员17/非139</span></td></tr><tr><td style="font-weight:600;">被投客户</td><td>511<span style="font-size:11px;color:#6b7585;display:block;">会员299/非212</span></td><td>620<span style="font-size:11px;color:#6b7585;display:block;">会员360/非260</span></td><td>513<span style="font-size:11px;color:#6b7585;display:block;">会员104/非409</span></td><td>484<span style="font-size:11px;color:#6b7585;display:block;">会员72/非412</span></td><td>375<span style="font-size:11px;color:#6b7585;display:block;">会员176/非199</span></td><td>353<span style="font-size:11px;color:#6b7585;display:block;">会员24/非329</span></td><td>311<span style="font-size:11px;color:#6b7585;display:block;">会员21/非290</span></td></tr><tr><td style="font-weight:600;">被投且登录</td><td>310</td><td>437</td><td>269</td><td>193</td><td>242</td><td>107</td><td>123</td></tr><tr><td style="font-weight:600;">登录未被投</td><td>106</td><td>125</td><td>100</td><td>47</td><td>112</td><td>27</td><td>33</td></tr><tr><td style="font-weight:600;">被投未登录</td><td>201<span style="font-size:11px;color:#6b7585;display:block;">会员98/非103</span></td><td>183<span style="font-size:11px;color:#6b7585;display:block;">会员69/非114</span></td><td>244<span style="font-size:11px;color:#6b7585;display:block;">会员17/非227</span></td><td>291<span style="font-size:11px;color:#6b7585;display:block;">会员16/非275</span></td><td>133<span style="font-size:11px;color:#6b7585;display:block;">会员33/非100</span></td><td>246<span style="font-size:11px;color:#6b7585;display:block;">会员10/非236</span></td><td>188<span style="font-size:11px;color:#6b7585;display:block;">会员5/非183</span></td></tr><tr><td style="font-weight:600;">被投未登录率</td><td>39.3%</td><td class="ok">29.5%</td><td>47.6%</td><td class="warn" style="font-weight:700;">60.1%</td><td>35.5%</td><td class="warn" style="font-weight:700;">69.7%</td><td class="warn" style="font-weight:700;">60.5%</td></tr></tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 怀远最危险：被投未登录率69.7%（246家）</strong>——7成企业被投后从不登录，运营几乎没跟上。<br>
+              <strong>2. 固镇次之：60.5%（188家）</strong>——同样严重，被投后不登录。<br>
+              <strong>3. 桐城最健康：29.5%</strong>——B端运营做得最好，登录客户562也是七站最高。<br>
+              <strong>4. 怀远/固镇会员率极低</strong>：怀远会员仅14/134（10.4%），固镇17/156（10.9%）——会员渗透率远低于其他站，续费压力大。
+            </div>
+          </div>
+          <div style="background:#fef3c7;border-left:4px solid #d97706;padding:14px 18px;border-radius:0 10px 10px 0;margin:0 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#d97706;margin-bottom:6px;">运营动作</div>
+            <ul style="list-style:none;padding:0;font-size:13px;color:#374151;line-height:1.7;">
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>怀远紧急：</strong>246家被投未登录（非会员236家）→ 运营逐家触达，转化最短路径</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>固镇紧急：</strong>188家被投未登录（非会员183家）→ 同样逐家触达</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>界首：</strong>291家被投未登录，非会员275家优先跟进</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>桐城经验推广：</strong>被投未登录率29.5%七站最优，分享其他站</li>
+            </ul>
+          </div>
+        </div>
+        <!-- 板块三：C端供给对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块三 · C端供给对比（简历库实筛） <span class="pill">后台简历库实筛 · 8月</span></div>
+          <table>
+            <thead><tr><th style="width:130px">指标</th><th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th><th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th><th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th><th>涡阳 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 6px;border-radius:10px;">对比</span></th><th>怀远 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th><th>固镇 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th></tr></thead>
+            <tbody><tr><td style="font-weight:600;">新增简历</td><td>395<span style="font-size:11px;color:#6b7585;display:block;">7月1,425</span></td><td>383<span style="font-size:11px;color:#6b7585;display:block;">7月933</span></td><td class="ok" style="font-weight:700;">572<span style="font-size:11px;color:#6b7585;display:block;">7月1,359</span></td><td>510<span style="font-size:11px;color:#6b7585;display:block;">7月1,291</span></td><td>400<span style="font-size:11px;color:#6b7585;display:block;">7月1,040</span></td><td>414<span style="font-size:11px;color:#6b7585;display:block;">7月1,192</span></td><td>254<span style="font-size:11px;color:#6b7585;display:block;">7月939</span></td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">环比7月</td><td class="warn" style="font-size:12px;">-72%（395 vs 1,425）</td><td style="font-size:12px;">-59%（383 vs 933）</td><td style="font-size:12px;">-58%（572 vs 1,359）</td><td class="warn" style="font-size:12px;">-60%（510 vs 1,291）</td><td class="warn" style="font-size:12px;">-62%（400 vs 1,040）</td><td class="warn" style="font-size:12px;">-65%（414 vs 1,192）</td><td class="warn" style="font-size:12px;">-73%（254 vs 939）</td></tr><tr><td style="font-weight:600;">活跃简历</td><td class="ok" style="font-weight:700;">8,857</td><td>6,812</td><td>4,722</td><td>4,061</td><td>4,670</td><td>486</td><td>1,277</td></tr><tr><td style="font-weight:600;">已审核简历</td><td>381<span style="font-size:11px;color:#6b7585;display:block;">通过率96.5%</span></td><td>383<span style="font-size:11px;color:#6b7585;display:block;">通过率100.0%</span></td><td>572<span style="font-size:11px;color:#6b7585;display:block;">通过率100.0%</span></td><td>510<span style="font-size:11px;color:#6b7585;display:block;">通过率100.0%</span></td><td>400<span style="font-size:11px;color:#6b7585;display:block;">通过率100.0%</span></td><td>398<span style="font-size:11px;color:#6b7585;display:block;">通过率96.1%</span></td><td>240<span style="font-size:11px;color:#6b7585;display:block;">通过率94.5%</span></td></tr><tr><td style="font-weight:600;">新增/活跃比</td><td class="warn">4.5%</td><td>5.6%</td><td>12.1%</td><td>12.6%</td><td>8.6%</td><td>85.2%</td><td>19.9%</td></tr><tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">七站合计</td><td colspan="7" style="font-weight:600;font-size:13px;text-align:left;">新增 <span class="warn">2,928</span> &nbsp;|&nbsp; 活跃 <span class="ok">30,885</span> &nbsp;|&nbsp; 已审核 <span style="color:#2563eb;font-weight:600;">2,884</span> &nbsp;|&nbsp; 平均新增/活跃比 <span class="warn">9.5%</span>（健康值应&gt;15%）</td></tr></tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 七站新增简历全线下降58%-73%</strong>，没有任何一站幸免，是系统性问题。固镇降幅最深（-73%）。<br>
+              <strong>2. 七站活跃简历基本持平</strong>——老用户在撑，但新血断供，下月活跃也会掉。<br>
+              <strong>3. 怀远/固镇新增/活跃比异常</strong>：怀远85.2%（活跃仅486，池子极小），固镇19.9%——冷启动站简历库本就薄弱，新血一断更严重。<br>
+              <strong>4. 已审核率七站均健康</strong>——除凤阳96.5%、怀远96.1%、固镇94.5%外，其余100%。
+            </div>
+          </div>
+        </div>
+        <!-- 板块四：7月 vs 8月趋势对照 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块四 · 7月 vs 8月趋势对照 <span class="pill">月度对照 · 全量数据</span></div>
+          <table>
+            <thead><tr><th>站点</th><th>7月投递量</th><th>8月投递量<span style="font-size:10px;font-weight:400;">(1-19日)</span></th><th>8月折算<span style="font-size:10px;font-weight:400;">(全月)</span></th><th>环比</th><th>7月个人登录</th><th>8月个人登录<span style="font-size:10px;font-weight:400;">(1-19日)</span></th><th>7月企业登录</th><th>8月企业登录<span style="font-size:10px;font-weight:400;">(1-19日)</span></th><th>7月新增简历</th><th>8月新增简历<span style="font-size:10px;font-weight:400;">(1-20日)</span></th><th>新增环比</th></tr></thead>
+            <tbody><tr><td style="font-weight:600;">凤阳</td><td>25,877</td><td>10,629</td><td>~17,342</td><td class="warn">-33%</td><td>12,943</td><td>9,321</td><td>515</td><td>425</td><td>1,425</td><td>395</td><td class="warn">-72%</td></tr><tr><td style="font-weight:600;">桐城</td><td>21,005</td><td>9,757</td><td>~15,919</td><td class="warn">-24%</td><td>9,982</td><td>7,523</td><td>698</td><td>580</td><td>933</td><td>383</td><td class="warn">-59%</td></tr><tr><td style="font-weight:600;">忻州</td><td>16,085</td><td>7,379</td><td>~12,039</td><td class="warn">-25%</td><td>7,262</td><td>5,175</td><td>516</td><td>371</td><td>1,359</td><td>572</td><td class="warn">-58%</td></tr><tr><td style="font-weight:600;">界首</td><td>15,372</td><td>6,701</td><td>~10,933</td><td class="warn">-29%</td><td>6,690</td><td>4,619</td><td>302</td><td>249</td><td>1,291</td><td>510</td><td class="warn">-60%</td></tr><tr><td style="font-weight:600;">涡阳</td><td>14,965</td><td>6,708</td><td>~10,945</td><td class="warn">-27%</td><td>7,285</td><td>5,182</td><td>462</td><td>374</td><td>1,040</td><td>400</td><td class="warn">-62%</td></tr><tr><td style="font-weight:600;">怀远</td><td>4,783</td><td>1,791</td><td>~2,922</td><td class="warn">-39%</td><td>2,725</td><td>1,974</td><td>172</td><td>140</td><td>1,192</td><td>414</td><td class="warn">-65%</td></tr><tr><td style="font-weight:600;">固镇</td><td>4,299</td><td>1,747</td><td>~2,850</td><td class="warn">-34%</td><td>2,251</td><td>1,512</td><td>217</td><td>150</td><td>939</td><td>254</td><td class="warn">-73%</td></tr><tr style="background:#fafbfc;font-weight:700;"><td>七站合计</td><td>102,386</td><td>44,712</td><td>~72,951</td><td class="warn">-29%</td><td>49,138</td><td>35,306</td><td>2,882</td><td>2,289</td><td>8,179</td><td>2,928</td><td class="warn">-64%</td></tr></tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 投递量全线下滑24%-39%</strong>——系统性问题。季节性因素（暑期求职者减少）？还是职位供给普遍不够？<br>
+              <strong>2. 新增简历断崖最深（-58%~-73%，合计-64%）</strong>——比投递量下滑更严重，新血问题比活跃度问题更紧迫。<br>
+              <strong>3. 怀远降幅最大（投递-39%）</strong>——冷启动站最脆弱，B端拓客要优先。<br>
+              <strong>4. 桐城降幅最小（投递-24%）且企业登录逆势最高（580）</strong>——B端运营做得好，值得其他站学习。
+            </div>
+          </div>
+        </div>
+        <!-- 板块五：结论与动作建议 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块五 · 结论与动作建议 <span class="pill">可执行清单</span></div>
+          <div style="padding:18px;">
+            <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin-bottom:12px;">
+              <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">七站共性问题（系统性）</div>
+              <div style="font-size:13px;color:#374151;line-height:1.7;">
+                <strong>1. 投递量全线下滑24%-39%</strong>——先查是不是季节性因素（暑期），还是职位供给普遍不够。<br>
+                <strong>2. 七站新增简历全线下降58%-73%</strong>——凤阳根因已锁定：小程序渠道-71%（社群→小程序链路断了，机器人发但没人扫=话术疲劳）。<br>
+                <strong>3. 怀远/固镇被投未登录率最高（69.7%/60.5%）</strong>——冷启动站B端运营最薄弱，会员渗透率仅10%，续费压力大。
+              </div>
+            </div>
+            <div style="background:#fef3c7;border-left:4px solid #d97706;padding:14px 18px;border-radius:0 10px 10px 0;margin-bottom:16px;">
+              <div style="font-size:13px;font-weight:600;color:#d97706;margin-bottom:6px;">本周必做（按优先级）</div>
+              <ul style="list-style:none;padding:0;font-size:13px;color:#374151;line-height:1.7;">
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P0 · 查社群拉新转化（凤阳紧急）：</strong>机器人推送话术更新了吗？群活跃度降了吗？按群拆掉量原因</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P0 · 怀远/固镇B端唤醒：</strong>246+188家被投未登录紧急触达，非会员优先</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P1 · 七站渠道排查：</strong>其他6站新增简历是否也在掉？跑渠道拆解确认</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P2 · 桐城经验推广：</strong>桐城企业登录580最高，B端运营怎么做到的？</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P3 · 建立预警机制：</strong>每周监控"新增/活跃比"，低于10%触发预警</li>
+              </ul>
+            </div>
+            <table>
+              <thead><tr><th>站点</th><th>健康度</th><th>核心问题</th><th>本周动作</th></tr></thead>
+              <tbody><tr><td style="font-weight:600;">凤阳</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-72% + 企业登录425 + 被投未登录201家 + 新增/活跃比4.5%</td><td style="text-align:left;font-size:12px;">1. 查机器人推送话术/频次/群活跃<br>2. 201家被投未登录逐家触达</td></tr><tr><td style="font-weight:600;">桐城</td><td><span class="stage s-mature">健康</span></td><td style="text-align:left;font-size:12px;">七站最健康，企业登录580最高，降幅最小</td><td style="text-align:left;font-size:12px;">1. 经验输出：B端运营怎么做<br>2. 分享其他站</td></tr><tr><td style="font-weight:600;">忻州</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-58%但新增/活跃比12%+相对健康；有1个兼职销售</td><td style="text-align:left;font-size:12px;">1. 兼职销售考虑转全职<br>2. 渠道拆解待跑</td></tr><tr><td style="font-weight:600;">界首</td><td><span class="stage s-grow">成长期</span></td><td style="text-align:left;font-size:12px;">新增-61%；被投未登录率60.1%；企业登录249偏低</td><td style="text-align:left;font-size:12px;">1. 291家被投未登录触达<br>2. B端运营需加强</td></tr><tr><td style="font-weight:600;">涡阳</td><td><span class="stage s-cold">对比</span></td><td style="text-align:left;font-size:12px;">新增-62%；会员率47%较高</td><td style="text-align:left;font-size:12px;">1. 渠道拆解待跑<br>2. 保续费，到期前90天跟进</td></tr><tr><td style="font-weight:600;">怀远</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-65% + 被投未登录率69.7%最严重 + 会员率仅10.4%</td><td style="text-align:left;font-size:12px;">1. 246家被投未登录紧急触达<br>2. 会员渗透率提升（仅10.4%）</td></tr><tr><td style="font-weight:600;">固镇</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-73%最深 + 被投未登录率60.5% + 会员率仅10.9%</td><td style="text-align:left;font-size:12px;">1. 188家被投未登录紧急触达<br>2. 会员渗透率提升（仅10.9%）</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="note" style="font-size:11px;color:#6b7585;text-align:center;padding:16px;">
+          数据来源：talents-admin 主后台 · 流量走 dashboard/total API（8/1-8/19）· 登录被投走 precise-business-opportunities API（8/1-8/20）· 简历数据走后台简历库实筛（8月）<br>
+          简历口径：新增=注册时间本月，活跃=更新时间本月，已审核=简历审核已通过+注册时间本月 | 8月折算 = 8/1-19实际值 ÷ 19 × 31 | 桐城/涡阳为对比站（非保罗管）
+        </div>
+      </div>
+
+      <!-- ①-销售数据 -->
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "siteMeta": {
+    "fengyang": {
+      "name": "凤阳",
+      "stage": "成熟",
+      "stageClass": "s-mature",
+      "color": "#1a9c5b",
+      "bg": "#e8f4ee",
+      "monthTarget": 100000,
+      "dailyTarget": 3226
+    },
+    "xinzhou": {
+      "name": "忻州",
+      "stage": "瓶颈",
+      "stageClass": "s-bottleneck",
+      "color": "#e0483e",
+      "bg": "#fdeaea",
+      "monthTarget": 50000,
+      "dailyTarget": 1613
+    },
+    "jieshou": {
+      "name": "界首",
+      "stage": "成长",
+      "stageClass": "s-grow",
+      "color": "#2f6fed",
+      "bg": "#eaf1fd",
+      "monthTarget": 60000,
+      "dailyTarget": 1935
+    },
+    "huaiyuan": {
+      "name": "怀远",
+      "stage": "冷启动",
+      "stageClass": "s-cold",
+      "color": "#7c3aed",
+      "bg": "#f0eafd",
+      "monthTarget": 30000,
+      "dailyTarget": 968
+    },
+    "guzhen": {
+      "name": "固镇",
+      "stage": "冷启动",
+      "stageClass": "s-cold",
+      "color": "#7c3aed",
+      "bg": "#f0eafd",
+      "monthTarget": 25000,
+      "dailyTarget": 806
+    }
+  },
+  "salespeople": {
+    "fengyang": [
+      "杨维志",
+      "朱愿愿",
+      "吴凤",
+      "孙念婷",
+      "陈方运"
+    ],
+    "xinzhou": [
+      "王强",
+      "李梅",
+      "张伟",
+      "刘洋"
+    ],
+    "jieshou": [
+      "陈晨",
+      "周杰",
+      "赵敏",
+      "孙丽"
+    ],
+    "huaiyuan": [
+      "吴刚",
+      "郑华",
+      "钱波"
+    ],
+    "guzhen": [
+      "黄磊",
+      "林涛",
+      "何静"
+    ]
+  },
+  "sites": {}
+}

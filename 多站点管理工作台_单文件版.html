@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多站点管理工作台 · 框架效果展示</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1f2329; font-size: 14px; }
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 244px; background: #1d2530; color: #c5ccd6; flex-shrink: 0; padding: 18px 0; }
+  .logo { padding: 0 20px 18px; border-bottom: 1px solid #2c3542; margin-bottom: 12px; }
+  .logo h1 { font-size: 16px; color: #fff; font-weight: 600; }
+  .logo p { font-size: 11px; color: #7a8699; margin-top: 4px; }
+  .nav-group { font-size: 11px; color: #6b7585; padding: 12px 20px 6px; letter-spacing: 1px; }
+  .nav-item { padding: 9px 20px; cursor: pointer; font-size: 13.5px; display: flex; align-items: center; gap: 8px; transition: .15s; }
+  .nav-item:hover { background: #283142; color: #fff; }
+  .nav-item.active { background: #2f6fed; color: #fff; }
+  .nav-item .tag { font-size: 10px; background: #3a4350; color: #aab4c2; padding: 1px 6px; border-radius: 8px; margin-left: auto; }
+  .nav-item.active .tag { background: rgba(255,255,255,.2); color:#fff; }
+  .nav-parent { margin: 2px 0; }
+  .nav-item.parent { font-weight: 600; color: #e7ebf2; }
+  .caret { display:inline-block; width: 14px; font-size: 11px; transition: transform .15s; }
+  .nav-parent.collapsed .caret { transform: rotate(-90deg); }
+  .nav-children { overflow: hidden; }
+  .nav-parent.collapsed .nav-children { display: none; }
+  .nav-item.child { padding-left: 42px; font-size: 13px; color: #aeb6c2; }
+  .nav-item.child.active { color: #fff; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid #e6e8eb; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+  .topbar select { padding: 6px 10px; border: 1px solid #d4d7dd; border-radius: 6px; font-size: 13px; background: #fff; }
+  .topbar .spacer { flex: 1; }
+  .topbar .who { font-size: 13px; color: #5a6472; }
+  .topbar .who b { color: #1f2329; }
+  .content { padding: 24px; overflow-y: auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .page-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 12.5px; color: #7a8699; margin-bottom: 16px; }
+  .calib { background:#e8f4ee; border:1px solid #bfe3cd; color:#1a7a47; padding:9px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px; }
+  .cards { display: flex; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .kpi { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; padding: 16px 18px; min-width: 150px; flex: 1; }
+  .kpi .label { font-size: 12px; color: #8a93a2; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .kpi .delta { font-size: 12px; margin-top: 4px; }
+  .up { color: #1a9c5b; } .down { color: #e0483e; }
+  .panel { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .panel-head { padding: 13px 18px; border-bottom: 1px solid #eef0f3; font-weight: 600; font-size: 14px; display:flex; align-items:center; gap:8px;}
+  .panel-head .pill { font-size: 11px; font-weight: 400; color: #7a8699; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f2f4f7; }
+  th { background: #fafbfc; color: #6b7585; font-weight: 600; font-size: 12px; }
+  tr:hover td { background: #f8fafc; }
+  .stage { display:inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .s-mature { background:#e8f4ee; color:#1a9c5b; }
+  .s-bottleneck { background:#fdeee9; color:#e0483e; }
+  .s-grow { background:#eaf2fe; color:#2f6fed; }
+  .s-cold { background:#f3eefb; color:#7b54d4; }
+  .warn { color:#e0483e; font-weight:600; }
+  .ok { color:#1a9c5b; }
+  .pend { color:#9aa3b0; font-style:italic; }
+  .placeholder { background:#fff; border:1px dashed #d4d7dd; border-radius:10px; padding:40px; text-align:center; color:#9aa3b0; }
+  .note { background:#fff8e9; border:1px solid #ffe2a8; color:#9a6b00; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px;}
+  .bar { height: 6px; background:#eef0f3; border-radius:3px; overflow:hidden; margin-top:6px;}
+  .bar > span { display:block; height:100%; background:#2f6fed; }
+
+  /* 看板样式 */
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 800px) { .chart-row { grid-template-columns: 1fr; } }
+  .chart-box { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; }
+  .chart-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 12px; color: #86868b; margin-bottom: 12px; }
+  .chart-wrap { position: relative; width: 100%; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: #555; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .section-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+  .highlight-flag { color: #ea580c; font-weight: 500; }
+  .highlight-good { color: #16a34a; font-weight: 500; }
+  .highlight-bad { color: #dc2626; font-weight: 500; }
+  .temp-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 800px) { .temp-cards { grid-template-columns: repeat(2, 1fr); } }
+  .temp-card { border-radius: 10px; padding: 16px; text-align: center; }
+  .temp-card .site-name { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .temp-card .temp-row { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-top: 6px; }
+  .temp-card .temp-val { font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .temp-card .temp-label { font-size: 11px; color: #666; }
+  .temp-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-top: 10px; }
+  .temp-bar-hot { background: #E24B4B; }
+  .temp-bar-warm { background: #FAC775; }
+  .temp-bar-cold { background: #B0C4DE; }
+  .rolling-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 800px) { .rolling-grid { grid-template-columns: repeat(2, 1fr); } }
+  .rolling-card { background: #f9f9fb; border-radius: 8px; padding: 14px; text-align: center; border: 0.5px solid #eee; }
+  .rolling-card .site-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .rolling-card .rolling-nums { display: flex; justify-content: center; gap: 10px; }
+  .rolling-card .rolling-num { font-size: 18px; font-weight: 600; }
+  .rolling-card .rolling-lbl { font-size: 10px; color: #888; }
+  .insight-box { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 13px; color: #444; line-height: 1.7; }
+  .insight-box strong { color: #1d1d1f; }
+  .trend-area { background: #fafafa; border: 1px dashed #d0d0d2; border-radius: 8px; padding: 20px; text-align: center; color: #86868b; font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <h1>多站点管理工作台</h1>
+      <p>节点人才 · 5站统一运营</p>
+    </div>
+    <div class="nav-group">数据看板</div>
+    <div class="nav-item active" data-target="rev">营收数据</div>
+    <div class="nav-item" data-target="work">站点数据</div>
+    <div class="nav-item" data-target="ops">运营数据</div>
+    <div class="nav-item" data-target="sales">销售数据</div>
+    <div class="nav-group">过程管理</div>
+    <div class="nav-item" data-target="chance">销售排名</div>
+    <div class="nav-item" data-target="staff">员工看板</div>
+    <div class="nav-group">资产经营</div>
+    <div class="nav-item" data-target="asset">资产盘点</div>
+    <div class="nav-item" data-target="biz">经营盘点</div>
+    <div class="nav-group">专项</div>
+    <div class="nav-item" data-target="stage">分层指标板块</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="spacer"></div>
+      <div class="who">当前身份：<b>保罗（负责人）</b> ｜ 数据月份 2026-08</div>
+    </div>
+    <div class="content">
+
+
+      <!-- ①-营收数据 -->
+      <div class="section" id="rev">
+        <iframe src="营收数据.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ②-站点数据 -->
+      <div class="section" id="work">
+        <iframe src="站点数据.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ③-运营数据 -->
+      <div class="section" id="ops">
+        <iframe src="运营数据.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ④-销售数据 -->
+      <div class="section" id="sales">
+        <iframe src="销售数据.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑤ 销售排名 -->
+      <div class="section" id="chance">
+        <iframe src="销售排名.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑥ 员工看板 -->
+      <div class="section" id="staff">
+        <div class="page-title">员工看板</div>
+        <div class="page-sub">入职 / 离职 / 业绩 / 走势（HR 维度）· 真实数据（在职销售 18 人，按站点分组，含年度业绩同比）</div>
+        <iframe id="staffFrame" src="员工看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑦ 资产盘点 -->
+      <div class="section" id="asset">
+        <div class="page-title">资产盘点</div>
+        <div class="page-sub">地面团队实体资产 · 站点资产信息统计（微信/企微 · 手机卡 · 电脑&手机 · 账号管理 · 员工 · 物料采购）· 真实数据</div>
+        <iframe id="assetFrame" src="资产盘点.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑧ 经营盘点 -->
+      <div class="section" id="biz">
+        <div class="page-title">经营盘点</div>
+        <div class="page-sub">各站营收 / 支出 / 成本 · 完整经营盘点看板（真实数据 2026 年 1-7 月）</div>
+        <iframe id="bizFrame" src="经营盘点.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑨ 分层指标 -->
+      <div class="section" id="stage">
+        <iframe src="分层指标板块.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+    </div>
+  </div>
+</div>
+            <table><tbody><tr><td>SOP执行率(日报提交)</td><td><b>92%</b></td><td>客户积累速度</td><td><b>+49/月</b></td><td>地面推广量</td><td><b>120</b></td><td>新签破零</td><td><b>已破零</b></td></tr></tbody></table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+  // iframe 高度自适应：内容加载后撑到实际高度（部署到 HTTP 后同源可读）
+  function fitFrame(id){
+    try {
+      var f = document.getElementById(id);
+      if (f && f.contentWindow && f.contentWindow.document && f.contentWindow.document.body) {
+        var h = f.contentWindow.document.body.scrollHeight;
+        if (h > 200) f.style.height = (h + 60) + 'px';
+      }
+    } catch(e) {}
+  }
+  ['staffFrame','assetFrame','bizFrame'].forEach(function(id){
+    var f = document.getElementById(id);
+    if (f) f.addEventListener('load', function(){ fitFrame(id); });
+  });
+  document.querySelectorAll('.nav-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      var target = el.getAttribute('data-target');
+      if (!target) return;
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(target).classList.add('active');
+      var frameMap = { biz:'bizFrame', asset:'assetFrame', staff:'staffFrame' };
+      if (frameMap[target]) setTimeout(function(){ fitFrame(frameMap[target]); }, 60);
+    });
+  });
+</script>
+
+</body>
+

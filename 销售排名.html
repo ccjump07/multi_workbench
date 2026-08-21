@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>销售排名</title>
+</head>
+<body>
+<div class="section" id="chance">
+<div class="page-title">销售排名</div>
+        <div class="page-sub">月度出单热力 + 本站当日销售排行 + 当日套餐订单 · 点击日期可同步切换排行与订单明细</div>
+        <div class="calib">✅ 已接入后台「订单管理」真实成交数据（2026-08，来源 orders.json = /order/list；口径 status==1 且 amount>0；日期用 created_at 真实下单日、金额用 amount；含未进商机的签单回款）。销售按 admin_id 全局映射姓名，客户按 user_id 映射公司名。点击日期可同步切换排行与订单明细。</div>
+
+        <style>
+          .sr-wrap { display:grid; grid-template-columns: 1.2fr 1fr; gap:18px; }
+          @media (max-width:1100px){ .sr-wrap { grid-template-columns: 1fr; } }
+          .sr-site-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+          .sr-tab { border-radius:8px; padding:12px; cursor:pointer; text-align:center; border:1.5px solid transparent; transition:.15s; }
+          .sr-tab:hover { transform:translateY(-1px); }
+          .sr-tab.active { box-shadow:0 2px 8px rgba(0,0,0,.08); }
+          .sr-tab .name { font-size:13px; font-weight:700; }
+          .sr-tab .stage { font-size:9px; margin:2px 0; }
+          .sr-tab .amt { font-size:18px; font-weight:700; }
+          .sr-calendar { background:#fff; border:1px solid #e6e8eb; border-radius:10px; padding:16px; }
+          .sr-cal-head { display:flex; align-items:center; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+          .sr-target { font-size:12px; color:#5a6472; }
+          .sr-target b { color:#1f2329; font-size:14px; }
+          .sr-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+          .sr-cal-th { text-align:center; font-size:12px; color:#8a93a2; padding:6px 0; }
+          .sr-cal-day { min-height:64px; border-radius:8px; padding:8px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; transition:.15s; border:1.5px solid transparent; }
+          .sr-cal-day:hover { filter:brightness(.98); }
+          .sr-cal-day.active { border-color:#2f6fed; box-shadow:0 2px 6px rgba(47,111,237,.15); }
+          .sr-cal-day .d { font-size:12px; font-weight:600; }
+          .sr-cal-day .money { font-size:13px; font-weight:700; }
+          .sr-cal-day .orders { font-size:11px; opacity:.85; }
+          .sr-cal-day.zero { background:#f5f6f8; color:#9aa3b0; }
+          .sr-cal-day.low { background:#fdeeea; color:#c0392b; }
+          .sr-cal-day.mid { background:#fff4e6; color:#d97706; }
+          .sr-cal-day.high { background:#e8f4ee; color:#1a7a47; }
+          .sr-side { display:flex; flex-direction:column; gap:14px; }
+          .sr-panel { background:#fff; border:1px solid #e6e8eb; border-radius:10px; overflow:hidden; }
+          .sr-panel-head { padding:12px 14px; border-bottom:1px solid #f2f4f7; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+          .sr-panel-head .sub { font-size:11px; color:#8a93a2; font-weight:400; }
+          .sr-champ { background:#fff8e9; border-bottom:1px solid #ffe2a8; padding:10px 14px; font-size:12px; color:#9a6b00; }
+          .sr-rank-item { padding:12px 14px; border-bottom:1px solid #f2f4f7; display:flex; align-items:center; gap:12px; }
+          .sr-rank-item:last-child { border-bottom:none; }
+          .sr-rank-num { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:#f2f4f7; color:#5a6472; flex-shrink:0; }
+          .sr-rank-num.top1 { background:#fff3e0; color:#e65100; }
+          .sr-rank-num.top2 { background:#f2f4f7; color:#1f2329; }
+          .sr-rank-num.top3 { background:#fff8e9; color:#9a6b00; }
+          .sr-rank-info { flex:1; min-width:0; }
+          .sr-rank-name { font-weight:600; font-size:13px; }
+          .sr-rank-meta { font-size:11px; color:#8a93a2; margin-top:2px; }
+          .sr-rank-bar { height:5px; background:#eef0f3; border-radius:3px; margin-top:6px; overflow:hidden; }
+          .sr-rank-bar > span { display:block; height:100%; background:#2f6fed; border-radius:3px; }
+          .sr-rank-amt { text-align:right; font-weight:700; font-size:14px; }
+          .sr-order-item { padding:12px 14px; border-bottom:1px solid #f2f4f7; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+          .sr-order-item:last-child { border-bottom:none; }
+          .sr-order-main { flex:1; min-width:0; }
+          .sr-order-company { font-size:13px; font-weight:600; }
+          .sr-order-meta { font-size:11px; color:#8a93a2; margin-top:3px; }
+          .sr-order-amt { font-weight:700; font-size:14px; color:#1a7a47; white-space:nowrap; }
+          .sr-empty { padding:30px; text-align:center; color:#9aa3b0; font-size:13px; }
+        </style>
+
+        <div class="sr-site-tabs" id="srSiteTabs"></div>
+
+        <div class="sr-wrap">
+          <div class="sr-calendar">
+            <div class="sr-cal-head">
+              <div style="font-weight:600;">2026年8月</div>
+              <div class="sr-target">月目标 <b id="srMonthTarget">¥100,000</b></div>
+              <div class="sr-target">日目标 <b id="srDayTarget">¥3,226</b></div>
+              <div class="sr-target">本月累计 <b id="srMonthSum" style="color:#1a9c5b;">¥68,400</b></div>
+              <div class="sr-target">今日累计 <b id="srTodaySum" style="color:#2f6fed;">¥2,000</b></div>
+            </div>
+            <div class="sr-cal-grid" id="srCalGrid">
+              <div class="sr-cal-th">一</div><div class="sr-cal-th">二</div><div class="sr-cal-th">三</div><div class="sr-cal-th">四</div><div class="sr-cal-th">五</div><div class="sr-cal-th">六</div><div class="sr-cal-th">日</div>
+            </div>
+          </div>
+
+          <div class="sr-side">
+            <div class="sr-panel">
+              <div class="sr-panel-head">
+                <span id="srRankTitle">2026-08-19 · 本站当日销售排行</span>
+                <span class="sub">个人明细已接入</span>
+              </div>
+              <div class="sr-champ" id="srChamp">冠军 杨维志</div>
+              <div class="sr-rank-list" id="srRankList"></div>
+            </div>
+
+            <div class="sr-panel">
+              <div class="sr-panel-head">
+                <span id="srOrderTitle">2026-08-19 · 当日套餐订单</span>
+                <span class="sub" id="srOrderSub">仅展示已勾选人员的套餐成交</span>
+              </div>
+              <div class="sr-order-list" id="srOrderList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 后台抓取数据注入点：scrape_sales.py 会替换此区块 -->
+        <script id="sr-data">
+/*__SALES_DATA_START__*/
+window.SALES_DATA = {"sites": {"fengyang": {"1": {"amount": 50.0, "orders": 1, "list": [{"name": "朱愿愿", "amount": 50.0, "company": "中邮通建设咨询有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "2": {"amount": 2200.0, "orders": 4, "list": [{"name": "吴凤", "amount": 1200.0, "company": "鑫鑫鑫劳务", "plan": "开通季度推广会员", "kind": "新签"}, {"name": "朱愿愿", "amount": 900.0, "company": "凤阳县大海预制品加工有限公司", "plan": "购买季度推广会员", "kind": "新签"}, {"name": "朱愿愿", "amount": 50.0, "company": "安徽成斌建工集团有限公司/成斌建筑", "plan": "购买50个直豆", "kind": "其他"}, {"name": "朱愿愿", "amount": 50.0, "company": "安徽成斌建工集团有限公司/成斌建筑", "plan": "购买50个直豆", "kind": "其他"}]}, "3": {"amount": 1300.0, "orders": 3, "list": [{"name": "杨维志", "amount": 600.0, "company": "锤子烧烤（东环路店）", "plan": "开通单岗位季度会员", "kind": "新签"}, {"name": "吴凤", "amount": 400.0, "company": "供销超市（嘉惠坊店）", "plan": "开通月度推广会员", "kind": "新签"}, {"name": "朱愿愿", "amount": 300.0, "company": "凤阳朗洁玻璃有限公司", "plan": "续开通单岗月度会员", "kind": "续费"}]}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 1550.0, "orders": 3, "list": [{"name": "朱愿愿", "amount": 1000.0, "company": "安徽信和电子科技有限公司", "plan": "赠送两个月暂停 (续开通季度推广会员)", "kind": "续费"}, {"name": "杨维志", "amount": 500.0, "company": "安徽省凤宝粮油食品（集团）有限公司", "plan": "续开通单岗位季度会员", "kind": "续费"}, {"name": "未分配", "amount": 50.0, "company": "经纬服装有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "6": {"amount": 1400.0, "orders": 2, "list": [{"name": "吴凤", "amount": 1000.0, "company": "中都城特色土锅", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "吴凤", "amount": 400.0, "company": "烟台集训家电售后服务有限公司", "plan": "开通月度推广会员", "kind": "新签"}]}, "7": {"amount": 1000.0, "orders": 1, "list": [{"name": "吴凤", "amount": 1000.0, "company": "虾巢香辣虾", "plan": "续开通季度转年度", "kind": "续费"}]}, "8": {"amount": 1050.0, "orders": 2, "list": [{"name": "吴凤", "amount": 1000.0, "company": "临淮赵一鸣", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "杨维志", "amount": 50.0, "company": "凤阳县繁星点点烘培坊", "plan": "购买50个直豆", "kind": "其他"}]}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 2580.0, "orders": 4, "list": [{"name": "朱愿愿", "amount": 1080.0, "company": "水邻产后护理中心", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "孙念婷", "amount": 600.0, "company": "凤阳县府城智佳广告设计制作部", "plan": "续开通单岗位季度会员", "kind": "续费"}, {"name": "杨维志", "amount": 600.0, "company": "凤阳一呼百诺信息科技有限公司", "plan": "赠送暂停 (续开通单岗位季度会员)", "kind": "续费"}, {"name": "吴凤", "amount": 300.0, "company": "临淮张泼辣老鸭铺", "plan": "开通月度推广会员", "kind": "新签"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 850.0, "orders": 5, "list": [{"name": "孙念婷", "amount": 600.0, "company": "安徽凯信机电科技有限公司", "plan": "开通单岗位季度会员", "kind": "新签"}, {"name": "吴凤", "amount": 100.0, "company": "想美了网络科技有限公司", "plan": "充值直豆110个", "kind": "其他"}, {"name": "朱愿愿", "amount": 50.0, "company": "齐鑫服装厂", "plan": "购买50个直豆", "kind": "其他"}, {"name": "朱愿愿", "amount": 50.0, "company": "府城镇任朵服装店", "plan": "购买50个直豆", "kind": "其他"}, {"name": "朱愿愿", "amount": 50.0, "company": "淮南众林营销服务有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "13": {"amount": 1987.0, "orders": 2, "list": [{"name": "吴凤", "amount": 1980.0, "company": "凤阳摩羯网络科技有限公司（淘宝闪购）", "plan": "续开通年度普通会员", "kind": "续费"}, {"name": "未分配", "amount": 7.0, "company": "企业#19287", "plan": "购买置顶简历7天，花费7元", "kind": "其他"}]}, "14": {"amount": 4200.0, "orders": 2, "list": [{"name": "杨维志", "amount": 3600.0, "company": "凤阳良欣企业服务有限公司", "plan": "续开通年度钻石会员", "kind": "续费"}, {"name": "孙念婷", "amount": 600.0, "company": "凤阳吴小劲火锅店", "plan": "开通单岗位季度会员", "kind": "新签"}]}, "15": {"amount": 2500.0, "orders": 2, "list": [{"name": "杨维志", "amount": 1500.0, "company": "安徽礼宜家居用品有限公司", "plan": "续开通年度特惠会员", "kind": "续费"}, {"name": "吴凤", "amount": 1000.0, "company": "连兴硅胶厂", "plan": "续开通季度转年度", "kind": "续费"}]}, "16": {"amount": 1007.0, "orders": 2, "list": [{"name": "孙念婷", "amount": 1000.0, "company": "翡丽雅致窗帘厂", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "未分配", "amount": 7.0, "company": "企业#62837", "plan": "购买置顶简历7天，花费7元", "kind": "其他"}]}, "17": {"amount": 2000.0, "orders": 2, "list": [{"name": "孙念婷", "amount": 1000.0, "company": "古茗奶茶店", "plan": "赠送2次暂停时长各一个月 (续开通季度转年度)", "kind": "续费"}, {"name": "吴凤", "amount": 1000.0, "company": "不恼熊电子商务有限公司", "plan": "续开通季度转年度", "kind": "续费"}]}, "18": {"amount": 8392.0, "orders": 6, "list": [{"name": "杨维志", "amount": 3600.0, "company": "安徽中体新材料科技有限公司", "plan": "续开通年度钻石会员", "kind": "续费"}, {"name": "杨维志", "amount": 2400.0, "company": "安徽恒安家居用品有限公司", "plan": "赠送企业置顶6个月 (续开通年度钻石会员)", "kind": "续费"}, {"name": "未分配", "amount": 1980.0, "company": "华路运输", "plan": "开通年度普通会员", "kind": "新签"}, {"name": "吴凤", "amount": 300.0, "company": "淘宝乐园", "plan": "续开通单岗月度会员", "kind": "续费"}, {"name": "吴凤", "amount": 100.0, "company": "想美了网络科技有限公司", "plan": "充值直豆120个", "kind": "其他"}, {"name": "未分配", "amount": 12.0, "company": "企业#2664", "plan": "购买置顶简历14天，花费12元", "kind": "其他"}]}, "19": {"amount": 150.0, "orders": 2, "list": [{"name": "朱愿愿", "amount": 100.0, "company": "凤阳县龙祥快递有限公司刘府镇营业部", "plan": "续开通3天试用会员", "kind": "续费"}, {"name": "朱愿愿", "amount": 50.0, "company": "孕婴世界", "plan": "购买50个直豆", "kind": "其他"}]}, "20": {"amount": 300.0, "orders": 1, "list": [{"name": "吴凤", "amount": 300.0, "company": "中国移动（门台）", "plan": "开通单岗月度会员", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "xinzhou": {"1": {"amount": 98.0, "orders": 1, "list": [{"name": "王俊", "amount": 98.0, "company": "忻州市忻府区娇丫头粗粮馆", "plan": "购买100个网站币", "kind": "其他"}]}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 3080.0, "orders": 3, "list": [{"name": "范蕾", "amount": 1780.0, "company": "阳光财产保险股份有限公司忻州中心支公司", "plan": "微信，网站币1500，简历夹450 (续开通普通年度会员)", "kind": "续费"}, {"name": "徐磊", "amount": 800.0, "company": "大疆忻州古城店", "plan": "微信，补差价升级 (续开通普通年度会员)", "kind": "续费"}, {"name": "范蕾", "amount": 500.0, "company": "忻州市忻府区张俊利眉妆设计馆", "plan": "微信，升级，送一个月广告 (续开通急聘季度会员)", "kind": "续费"}]}, "4": {"amount": 1878.0, "orders": 2, "list": [{"name": "范蕾", "amount": 1780.0, "company": "忻州市忻府区购物五八零商城", "plan": "微信 (续开通普通年度会员)", "kind": "续费"}, {"name": "徐磊", "amount": 98.0, "company": "海芋商务服务有限公司", "plan": "购买100个网站币", "kind": "其他"}]}, "5": {"amount": 1060.0, "orders": 2, "list": [{"name": "王俊", "amount": 580.0, "company": "忻州市忻府区邢玉星粮油有限公司/尤富粮油", "plan": "微信，送1次暂停，一个岗位 (开通单岗季度会员)", "kind": "新签"}, {"name": "赵杨", "amount": 480.0, "company": "河曲小媳妇粗粮馆", "plan": "微信，赠送7天岗位置顶 (开通急聘月度会员)", "kind": "新签"}]}, "6": {"amount": 0.0, "orders": 0, "list": []}, "7": {"amount": 2140.0, "orders": 3, "list": [{"name": "张浩", "amount": 1280.0, "company": "忻州市忻府区小霞商贸店", "plan": "微信 (续开通特惠半年会员)", "kind": "续费"}, {"name": "王俊", "amount": 580.0, "company": "山西省忻启科技有限公司", "plan": "微信，送1次暂停（不限制时间），老客户续费送1个月会员时长 (续开通单岗季度会员)", "kind": "续费"}, {"name": "王俊", "amount": 280.0, "company": "山西启辉物流有限公司", "plan": "微信 (续开通单岗月度会员)", "kind": "续费"}]}, "8": {"amount": 280.0, "orders": 1, "list": [{"name": "范蕾", "amount": 280.0, "company": "忻州市忻府区车复原汽车修复服务中心", "plan": "微信。送多一个岗位。 (续开通单岗月度会员)", "kind": "续费"}]}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 840.0, "orders": 3, "list": [{"name": "范蕾", "amount": 280.0, "company": "忻州市忻府区包带粥餐饮店", "plan": "微信，赠送一个岗位 (开通单岗月度会员)", "kind": "新签"}, {"name": "张浩", "amount": 280.0, "company": "中国国际能源幸福加油站", "plan": "微信 (续开通单岗月度会员)", "kind": "续费"}, {"name": "张浩", "amount": 280.0, "company": "山西精英之星托管有限公司", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "11": {"amount": 1458.0, "orders": 4, "list": [{"name": "范蕾", "amount": 600.0, "company": "省运出行", "plan": "转账 (开通急聘月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 480.0, "company": "忻州繁源食品有限公司", "plan": "微信 (开通急聘月度会员)", "kind": "新签"}, {"name": "徐磊", "amount": 280.0, "company": "忻州隆鼎财税", "plan": "微信，赠送7天轮播广告 (开通单岗月度会员)", "kind": "新签"}, {"name": "赵杨", "amount": 98.0, "company": "齐齐哈尔烤肉", "plan": "购买100个网站币", "kind": "其他"}]}, "12": {"amount": 580.0, "orders": 1, "list": [{"name": "徐磊", "amount": 580.0, "company": "经纶电子商务有限公司", "plan": "微信。赠送暂停 (续开通单岗季度会员)", "kind": "续费"}]}, "13": {"amount": 1176.0, "orders": 3, "list": [{"name": "赵杨", "amount": 980.0, "company": "忻州市雨璐素质教育有限公司", "plan": "微信，赠送7天时长，200个金币 (开通急聘季度会员)", "kind": "新签"}, {"name": "徐磊", "amount": 98.0, "company": "忻州市忻府区艺雅天下文化艺术传媒有限公司", "plan": "购买100个网站币", "kind": "其他"}, {"name": "范蕾", "amount": 98.0, "company": "忻州古城温沐瑶池", "plan": "购买100个网站币", "kind": "其他"}]}, "14": {"amount": 1478.0, "orders": 3, "list": [{"name": "徐磊", "amount": 1100.0, "company": "康馨体检中心", "plan": "对公，送600金币和半个月时长 (开通单岗半年会员)", "kind": "新签"}, {"name": "张浩", "amount": 280.0, "company": "忻州市职业技术学院", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 98.0, "company": "忻州忻府区赵老师爱心托育中心", "plan": "购买100个网站币", "kind": "其他"}]}, "15": {"amount": 560.0, "orders": 2, "list": [{"name": "赵杨", "amount": 280.0, "company": "忻州响叮当托管", "plan": "微信，赠送50个金币 (开通单岗月度会员)", "kind": "新签"}, {"name": "范蕾", "amount": 280.0, "company": "勾魂臭豆腐", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 1256.0, "orders": 4, "list": [{"name": "张浩", "amount": 580.0, "company": "太原市博冉商贸有限公司忻州分公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}, {"name": "范蕾", "amount": 480.0, "company": "忻州忻泰医疗器械有限公司", "plan": "对公，送网站币100. (开通急聘月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 98.0, "company": "忻州市忻府区秀容街道容锦温泉度假酒店/松松噗噗甜品店", "plan": "购买100个网站币", "kind": "其他"}, {"name": "范蕾", "amount": 98.0, "company": "UCC国际洗衣（荣盛秀荣府店）", "plan": "购买100个网站币", "kind": "其他"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 98.0, "orders": 1, "list": [{"name": "张浩", "amount": 98.0, "company": "生隆火锅大全", "plan": "购买100个网站币", "kind": "其他"}]}, "20": {"amount": 560.0, "orders": 2, "list": [{"name": "徐磊", "amount": 280.0, "company": "搂席小馆·明厨家宴", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 280.0, "company": "忻州晋北跤乡挠羊文化有限责任公司", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "jieshou": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 580.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 580.0, "company": "界首市卓诗尼鞋店", "plan": "微信，送暂停 (开通单岗季度会员)", "kind": "新签"}]}, "4": {"amount": 380.0, "orders": 2, "list": [{"name": "徐磊", "amount": 280.0, "company": "界首市区国寿", "plan": "微信 (续开通单岗位月度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "界首市东城爱车坊汽车美容会所", "plan": "套餐", "kind": "其他"}]}, "5": {"amount": 0.0, "orders": 0, "list": []}, "6": {"amount": 1100.0, "orders": 3, "list": [{"name": "潘云", "amount": 900.0, "company": "沈丘县共赢货运有限公司", "plan": "微信补差价升级，赠送金币500个，一个岗位置顶1个月，名企置顶3个月，10桶水，额外再赠送10天会员时长 (续开通特惠年度会员)", "kind": "续费"}, {"name": "鲁露", "amount": 100.0, "company": "润东餐饮有限公司", "plan": "购买100个金币", "kind": "其他"}, {"name": "鲁露", "amount": 100.0, "company": "润东餐饮有限公司", "plan": "套餐", "kind": "其他"}]}, "7": {"amount": 2440.0, "orders": 3, "list": [{"name": "佘玉凤", "amount": 980.0, "company": "文昌府颖河府", "plan": "微信 (开通单岗年度会员)", "kind": "新签"}, {"name": "鲁露", "amount": 780.0, "company": "润东餐饮有限公司", "plan": "微信，冲金币补差价 (开通单岗年度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 680.0, "company": "界首阿明互娱/酒柒传媒", "plan": "微信， 赠送500金币，后台的在线聊调到30 (开通特惠季度会员)", "kind": "新签"}]}, "8": {"amount": 1580.0, "orders": 1, "list": [{"name": "徐磊", "amount": 1580.0, "company": "界首极胜货物运输代理有限公司", "plan": "微信，送159个金币 (续开通特惠年度会员)", "kind": "续费"}]}, "9": {"amount": 100.0, "orders": 1, "list": [{"name": "潘云", "amount": 100.0, "company": "红贞商贸", "plan": "购买100个金币", "kind": "其他"}]}, "10": {"amount": 1080.0, "orders": 2, "list": [{"name": "潘云", "amount": 980.0, "company": "界首市刘记香米蛋糕店", "plan": "微信，赠送300个金币，6桶水，三个月企业置顶 (续开通单岗年度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "徐州烧烤店夜市", "plan": "购买100个金币", "kind": "其他"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 480.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 480.0, "company": "界首市飞帆服饰有限公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}]}, "14": {"amount": 980.0, "orders": 1, "list": [{"name": "潘云", "amount": 980.0, "company": "安徽瑞琦塑胶科技有限公司", "plan": "微信 (开通单岗年度会员)", "kind": "新签"}]}, "15": {"amount": 280.0, "orders": 1, "list": [{"name": "鲁露", "amount": 280.0, "company": "海盐东东服装厂", "plan": "微信 (开通单岗位月度会员)", "kind": "新签"}]}, "16": {"amount": 1980.0, "orders": 3, "list": [{"name": "潘云", "amount": 980.0, "company": "吉舜牧业", "plan": "微信，送随用随停  赠送6桶水 (开通单岗年度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 900.0, "company": "界首优圣房产经纪有限公司", "plan": "微信，补差价升级 (续开通特惠年度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "冠羚羊行（光明路店）", "plan": "购买100个金币", "kind": "其他"}]}, "17": {"amount": 2080.0, "orders": 2, "list": [{"name": "佘玉凤", "amount": 1600.0, "company": "界首市百姿文化传媒有限公司", "plan": "微信，补差价升级，金币保留 (续开通名企年度套餐)", "kind": "续费"}, {"name": "潘云", "amount": 480.0, "company": "东景服饰厂", "plan": "微信，赠送100金币，三桶水 (续开通单岗季度会员)", "kind": "续费"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 1640.0, "orders": 5, "list": [{"name": "佘玉凤", "amount": 480.0, "company": "界首鸣镝五金衣架厂", "plan": "微信，金币一共700 (开通单岗季度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 480.0, "company": "界首市承远塑料制品有限公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}, {"name": "潘云", "amount": 480.0, "company": "界首农贸市场鱼行", "plan": "微信，送暂停，送两桶水 (开通单岗季度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 100.0, "company": "界首市统领盛世娱乐有限公司", "plan": "购买100个金币", "kind": "其他"}, {"name": "佘玉凤", "amount": 100.0, "company": "界首市米嘉家居定制有限公司", "plan": "购买100个金币", "kind": "其他"}]}, "20": {"amount": 1060.0, "orders": 3, "list": [{"name": "潘云", "amount": 480.0, "company": "安徽华宇机械制造有限公司", "plan": "微信，送三桶水 (开通单岗季度会员)", "kind": "新签"}, {"name": "潘云", "amount": 480.0, "company": "东鹏瓷砖(界首达实商贸城店)", "plan": "微信，送暂停 (开通单岗季度会员)", "kind": "新签"}, {"name": "鲁露", "amount": 100.0, "company": "界光路幸运咖", "plan": "购买100个金币", "kind": "其他"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "huaiyuan": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 0.0, "orders": 0, "list": []}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 0.0, "orders": 0, "list": []}, "6": {"amount": 2560.0, "orders": 2, "list": [{"name": "刘平", "amount": 1980.0, "company": "蚌埠三餐四季商贸有限公司", "plan": "送500金币，3次暂停 (续开通特惠年度会员)", "kind": "续费"}, {"name": "刘平", "amount": 580.0, "company": "云织冬暖枕皮工厂", "plan": "季度错开成单岗位季度了", "kind": "新签"}]}, "7": {"amount": 0.0, "orders": 0, "list": []}, "8": {"amount": 0.0, "orders": 0, "list": []}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 1060.0, "orders": 2, "list": [{"name": "杜紫依", "amount": 780.0, "company": "安徽东冶建设工程有限公司", "plan": "续开通季度会员", "kind": "续费"}, {"name": "刘平", "amount": 280.0, "company": "五毛串串地摊涮锅", "plan": "开通单岗位月度", "kind": "新签"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 1500.0, "orders": 1, "list": [{"name": "刘平", "amount": 1500.0, "company": "蚌埠鸿卫服饰有限公司", "plan": "开通特惠年度会员", "kind": "新签"}]}, "14": {"amount": 280.0, "orders": 1, "list": [{"name": "杜紫依", "amount": 280.0, "company": "鸡柳大人（大操场/远大未来城）", "plan": "送15天 (开通单岗位月度)", "kind": "新签"}]}, "15": {"amount": 0.0, "orders": 0, "list": []}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 380.0, "orders": 1, "list": [{"name": "刘平", "amount": 380.0, "company": "越豹新能源科技蚌埠分公司", "plan": "续开通月度会员", "kind": "续费"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 580.0, "orders": 1, "list": [{"name": "刘平", "amount": 580.0, "company": "蚌埠水晶酒店餐饮管理有限公司", "plan": "开通单岗位季度", "kind": "新签"}]}, "20": {"amount": 300.0, "orders": 1, "list": [{"name": "刘平", "amount": 300.0, "company": "怀远县小明瓷砖批发", "plan": "续开通单岗位季度", "kind": "续费"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "guzhen": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 0.0, "orders": 0, "list": []}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 1980.0, "orders": 1, "list": [{"name": "张雪", "amount": 1980.0, "company": "安徽朗诗德科技有限公司", "plan": "开通特惠年度会员", "kind": "新签"}]}, "6": {"amount": 0.0, "orders": 0, "list": []}, "7": {"amount": 1360.0, "orders": 2, "list": [{"name": "张雪", "amount": 780.0, "company": "宝城汽修", "plan": "开通季度会员", "kind": "新签"}, {"name": "张雪", "amount": 580.0, "company": "固镇铭哲渔具厂", "plan": "开通单岗位季度", "kind": "新签"}]}, "8": {"amount": 0.0, "orders": 0, "list": []}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 0.0, "orders": 0, "list": []}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 0.0, "orders": 0, "list": []}, "14": {"amount": 0.0, "orders": 0, "list": []}, "15": {"amount": 0.0, "orders": 0, "list": []}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "固镇县金语良言艺术培训", "plan": "开通单岗位季度", "kind": "新签"}]}, "18": {"amount": 500.0, "orders": 1, "list": [{"name": "张雪", "amount": 500.0, "company": "网约车", "plan": "开通单岗位季度", "kind": "新签"}]}, "19": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "周姐美学中心", "plan": "开通单岗位季度", "kind": "新签"}]}, "20": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "蚌埠市星之派装饰设计有限公司", "plan": "开通单岗位季度", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "tongcheng": {"1": {"amount": 2400.0, "orders": 3, "list": [{"name": "葛家珊", "amount": 1500.0, "company": "安徽旺来无纺布有限公司", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "杨学晶", "amount": 600.0, "company": "桐城盛景环境科技有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "赵北平", "amount": 300.0, "company": "韵达快运（范岗店）", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}]}, "2": {"amount": 600.0, "orders": 1, "list": [{"name": "杨学晶", "amount": 600.0, "company": "富腾泰塑业", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}]}, "3": {"amount": 900.0, "orders": 2, "list": [{"name": "杨学晶", "amount": 600.0, "company": "熊大大鲜货烧烤", "plan": "微信收款 (续开通特惠季度套餐)", "kind": "续费"}, {"name": "赵北平", "amount": 300.0, "company": "跨境电商工作室", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}]}, "4": {"amount": 5800.0, "orders": 6, "list": [{"name": "杨学晶", "amount": 2200.0, "company": "安徽日升塑料有限公司", "plan": "对公转账 (续开通普通年度会员)", "kind": "续费"}, {"name": "葛家珊", "amount": 1500.0, "company": "联华超市", "plan": "对公， 特惠年度会员，赠送4个万人朋友圈和公众号推广 (续开通特惠年度会员)", "kind": "续费"}, {"name": "杨学晶", "amount": 900.0, "company": "桐城市博信物流有限公司", "plan": "季度升特惠年度，微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "赵北平", "amount": 600.0, "company": "安安炸货铺", "plan": "微信收款，多送100金币 (续开通特惠季度套餐)", "kind": "续费"}, {"name": "林琼", "amount": 300.0, "company": "桐城兴旺果品店", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}, {"name": "赵北平", "amount": 300.0, "company": "华夏石材厂", "plan": "微信支付 (续开通特惠月度)", "kind": "续费"}]}, "5": {"amount": 950.0, "orders": 3, "list": [{"name": "林琼", "amount": 600.0, "company": "桐城市一家财务咨询有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "林琼", "amount": 300.0, "company": "山东国信电力科技有限公司", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}, {"name": "杨学晶", "amount": 50.0, "company": "安徽程欣建设有限公司", "plan": "购买50个金币", "kind": "其他"}]}, "6": {"amount": 2400.0, "orders": 3, "list": [{"name": "林琼", "amount": 900.0, "company": "安徽友拓环保包装科技有限公司", "plan": "微信支付 (续开通季度升级年度)", "kind": "续费"}, {"name": "林琼", "amount": 900.0, "company": "安徽锦之鑫包装材料有限公司", "plan": "微信收款 (续开通季度升级年度)", "kind": "续费"}, {"name": "赵北平", "amount": 600.0, "company": "金特包装", "plan": "微信扫码支付 (开通特惠季度套餐)", "kind": "新签"}]}, "7": {"amount": 1200.0, "orders": 2, "list": [{"name": "未分配", "amount": 900.0, "company": "桐城市浩源纸制品有限公司", "plan": "购买普通季度", "kind": "新签"}, {"name": "林琼", "amount": 300.0, "company": "桐城市天顺物流有限公司", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}]}, "8": {"amount": 1500.0, "orders": 3, "list": [{"name": "林琼", "amount": 600.0, "company": "柳霸王螺蛳煲（桐城店）", "plan": "微信支付 (续开通特惠季度套餐)", "kind": "续费"}, {"name": "葛家珊", "amount": 600.0, "company": "桐城市康洁尔塑业有限公司", "plan": "微信支付 (续开通特惠季度套餐)", "kind": "续费"}, {"name": "葛家珊", "amount": 300.0, "company": "丈母娘家私房菜馆(双港店)", "plan": "微信收款 (续开通特惠月度)", "kind": "续费"}]}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 3300.0, "orders": 3, "list": [{"name": "赵北平", "amount": 1500.0, "company": "桐城星汉马文化发展有限公司", "plan": "对公 (开通特惠年度会员)", "kind": "新签"}, {"name": "赵北平", "amount": 1500.0, "company": "大松物流", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "林琼", "amount": 300.0, "company": "桐城市少儿康复中心", "plan": "微信支付 (续开通特惠季度套餐)", "kind": "续费"}]}, "11": {"amount": 6050.0, "orders": 5, "list": [{"name": "葛家珊", "amount": 1500.0, "company": "桐城市鲲鹏塑业有限公司", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "杨学晶", "amount": 1500.0, "company": "桐城市维科德塑业有限公司", "plan": "对公支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "赵北平", "amount": 1500.0, "company": "安徽新求精新材料科技有限公司", "plan": "对公支付 (开通特惠年度会员)", "kind": "新签"}, {"name": "杨学晶", "amount": 1500.0, "company": "安徽正意包装有限公司", "plan": "微信支付 (开通特惠年度会员)", "kind": "新签"}, {"name": "杨学晶", "amount": 50.0, "company": "桐城市旭伟塑业有限公司", "plan": "购买50个金币", "kind": "其他"}]}, "12": {"amount": 2200.0, "orders": 1, "list": [{"name": "赵北平", "amount": 2200.0, "company": "千千工作室", "plan": "微信支付 (开通特殊行业套餐)", "kind": "新签"}]}, "13": {"amount": 3600.0, "orders": 3, "list": [{"name": "葛家珊", "amount": 1500.0, "company": "恒洁卫浴(同安北路店)", "plan": "微信支付，赠送1个月小程序广告位和4次万人朋友圈推广 (续开通特惠年度会员)", "kind": "续费"}, {"name": "葛家珊", "amount": 1500.0, "company": "安徽省佳伟五金制品科技有限公司", "plan": "对公 (续开通特惠年度会员)", "kind": "续费"}, {"name": "葛家珊", "amount": 600.0, "company": "杭州力鸣档案管理咨询有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}]}, "14": {"amount": 5100.0, "orders": 4, "list": [{"name": "杨学晶", "amount": 1500.0, "company": "歪串串", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "杨学晶", "amount": 1500.0, "company": "桐城市念一雨具有限公司", "plan": "微信收款 (续开通特惠年度会员)", "kind": "续费"}, {"name": "葛家珊", "amount": 1500.0, "company": "安徽琪琪包装有限公司", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "葛家珊", "amount": 600.0, "company": "桐城市梦之武网络科技有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}]}, "15": {"amount": 3300.0, "orders": 4, "list": [{"name": "杨学晶", "amount": 1500.0, "company": "赵一鸣零食店", "plan": "微信支付 (开通特惠年度会员)", "kind": "新签"}, {"name": "赵北平", "amount": 900.0, "company": "广东罗巴克实业有限公司", "plan": "微信支付 (续开通季度升级年度)", "kind": "续费"}, {"name": "葛家珊", "amount": 600.0, "company": "桐城市华阳包装有限公司", "plan": "微信支付 (续开通特惠季度套餐)", "kind": "续费"}, {"name": "杨学晶", "amount": 300.0, "company": "桐城市徽桐校外托管服务中心", "plan": "微信支付 (续开通特惠月度)", "kind": "续费"}]}, "16": {"amount": 300.0, "orders": 1, "list": [{"name": "杨学晶", "amount": 300.0, "company": "龙凤果园", "plan": "微信支付 (续开通特惠月度)", "kind": "续费"}]}, "17": {"amount": 3000.0, "orders": 4, "list": [{"name": "赵北平", "amount": 1500.0, "company": "欣然塑业", "plan": "微信支付 (续开通特惠年度会员)", "kind": "续费"}, {"name": "杨学晶", "amount": 900.0, "company": "老庙黄金", "plan": "微信支付 (续开通普通季度)", "kind": "续费"}, {"name": "葛家珊", "amount": 300.0, "company": "桐城市徽源新能源电动车销售有限公司", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}, {"name": "葛家珊", "amount": 300.0, "company": "安徽乐承新材料有限公司", "plan": "微信支付 (开通特惠月度)", "kind": "新签"}]}, "18": {"amount": 1200.0, "orders": 2, "list": [{"name": "赵北平", "amount": 600.0, "company": "安徽钰艺环保设备有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "林琼", "amount": 600.0, "company": "象蕉园水果店", "plan": "支付宝支付 (开通特惠季度套餐)", "kind": "新签"}]}, "19": {"amount": 2000.0, "orders": 4, "list": [{"name": "赵北平", "amount": 600.0, "company": "未来科技", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "赵北平", "amount": 600.0, "company": "美赞家居有限公司", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "葛家珊", "amount": 600.0, "company": "菜根香", "plan": "微信支付 (开通特惠季度套餐)", "kind": "新签"}, {"name": "林琼", "amount": 200.0, "company": "桐城市一元钢铁销售部", "plan": "微信支付，充值金币200个", "kind": "其他"}]}, "20": {"amount": 2800.0, "orders": 2, "list": [{"name": "林琼", "amount": 2200.0, "company": "安徽远达后勤管理服务有限公司", "plan": "对公 (开通普通年度会员)", "kind": "新签"}, {"name": "赵北平", "amount": 600.0, "company": "茗众塑业", "plan": "微信扫码支付 (续开通特惠季度套餐)", "kind": "续费"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "guoyang": {"1": {"amount": 1880.0, "orders": 1, "list": [{"name": "任张妍", "amount": 1880.0, "company": "涡阳县精印堂文化传媒有限公司", "plan": "微信收款，送400金币，一次暂停 (开通特惠年度)", "kind": "新签"}]}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 2858.0, "orders": 3, "list": [{"name": "周兴亮", "amount": 1880.0, "company": "歪马送酒（涡阳店）", "plan": "开通特惠年度套餐，微信收款1880，赠送金币300 (续开通特惠年度)", "kind": "续费"}, {"name": "任张妍", "amount": 880.0, "company": "雅迪电动车", "plan": "开通季度会员，多送一次暂停，微信880 (续开通普通季度)", "kind": "续费"}, {"name": "王莉", "amount": 98.0, "company": "鸽子汤馄饨", "plan": "微信收款 (开通单岗位一周置顶卡)", "kind": "新签"}]}, "4": {"amount": 4700.0, "orders": 6, "list": [{"name": "任张妍", "amount": 2580.0, "company": "亳州市欣冉汽车租赁有限公司", "plan": "普通年度，多送400金币，对公转账 (续开通普通年度)", "kind": "续费"}, {"name": "周兴亮", "amount": 680.0, "company": "乐泰集团涡阳分公司", "plan": "微信收款680，开通特惠季度 (续开通特惠季度)", "kind": "续费"}, {"name": "任张妍", "amount": 500.0, "company": "安徽容欣科技有限公司", "plan": "月度会员补差价升级普通季度会员，微信500 (续开通普通季度)", "kind": "续费"}, {"name": "任张妍", "amount": 380.0, "company": "辉朋汽配连锁", "plan": "开通普通月度会员，微信380 (开通普通月度)", "kind": "新签"}, {"name": "任张妍", "amount": 380.0, "company": "曙光胶业皖北运营", "plan": "开通普通月度会员，微信380 (续开通普通月度)", "kind": "续费"}, {"name": "王莉", "amount": 180.0, "company": "综合快递驿站", "plan": "开通单岗位15天会员，微信收款180 (续开通15天会员)", "kind": "续费"}]}, "5": {"amount": 2200.0, "orders": 7, "list": [{"name": "王莉", "amount": 680.0, "company": "涡阳华明日用品销售有限公司", "plan": "微信收款 (续开通特惠季度)", "kind": "续费"}, {"name": "任张妍", "amount": 380.0, "company": "安徽鑫冻力餐饮服务有限公司", "plan": "微信收款 (开通普通月度)", "kind": "新签"}, {"name": "王莉", "amount": 380.0, "company": "宜家优选【福万家超市】", "plan": "微信收款 (开通普通月度)", "kind": "新签"}, {"name": "任张妍", "amount": 330.0, "company": "亳州市保翔金属制品有限公司", "plan": "金币50，补差价升级普通月度会员，微信330 (开通普通月度)", "kind": "新签"}, {"name": "王超", "amount": 280.0, "company": "涡阳欧杰森家具加工有限公司", "plan": "充值了100金币补差价280 升级普通月度会员 微信付款 (开通普通月度)", "kind": "新签"}, {"name": "未分配", "amount": 100.0, "company": "涡阳欧杰森家具加工有限公司", "plan": "购买100个金币", "kind": "其他"}, {"name": "任张妍", "amount": 50.0, "company": "亳州市保翔金属制品有限公司", "plan": "购买50个金币", "kind": "其他"}]}, "6": {"amount": 4238.0, "orders": 4, "list": [{"name": "任张妍", "amount": 1880.0, "company": "博泓商贸冻品批发", "plan": "多送金币300，微信1880 (续开通特惠年度)", "kind": "续费"}, {"name": "周兴亮", "amount": 1880.0, "company": "莱安蓬布厂", "plan": "微信收款，赠送300金币 (续开通特惠年度)", "kind": "续费"}, {"name": "王莉", "amount": 380.0, "company": "欧呦奶茶店", "plan": "微信收款 (开通普通月度)", "kind": "新签"}, {"name": "王莉", "amount": 98.0, "company": "涡阳县兰居酒店管理有限公司", "plan": "微信收款 (开通单岗位一周置顶卡)", "kind": "新签"}]}, "7": {"amount": 1480.0, "orders": 4, "list": [{"name": "任张妍", "amount": 880.0, "company": "安徽路城艺宅乡墅建设有限公司", "plan": "开通普通季度会员，多送一次暂停，另送金币100，微信880 (开通普通季度)", "kind": "新签"}, {"name": "任张妍", "amount": 500.0, "company": "怡庭商务酒店", "plan": "月度会员补差价升级普通季度会员，多送100金币，微信500 (续开通普通季度)", "kind": "续费"}, {"name": "王莉", "amount": 50.0, "company": "涡阳县牛力食品有限公司", "plan": "购买50个金币", "kind": "其他"}, {"name": "周兴亮", "amount": 50.0, "company": "潮洪卤隆江猪脚饭", "plan": "购买50个金币", "kind": "其他"}]}, "8": {"amount": 1640.0, "orders": 3, "list": [{"name": "周兴亮", "amount": 680.0, "company": "涡阳县华商食品有限公司", "plan": "送100金币，一个暂停 (开通特惠季度)", "kind": "新签"}, {"name": "任张妍", "amount": 680.0, "company": "鸿路集团-涡阳一期制造公司", "plan": "微信收款，送100金币 (续开通特惠季度)", "kind": "续费"}, {"name": "王超", "amount": 280.0, "company": "晨旭门业", "plan": "微信收款 (开通单岗位月度)", "kind": "新签"}]}, "9": {"amount": 300.0, "orders": 1, "list": [{"name": "王莉", "amount": 300.0, "company": "圆通快递【阳光花园】", "plan": "微信收款 (开通半个月转租)", "kind": "新签"}]}, "10": {"amount": 2080.0, "orders": 3, "list": [{"name": "任张妍", "amount": 1000.0, "company": "盛世豪门", "plan": "微信收款，赠送100金币 (续开通特惠年度)", "kind": "续费"}, {"name": "王莉", "amount": 900.0, "company": "涡阳睿智文化传媒公司", "plan": "开通特殊行业季度会员 赠送200金币，微信收款 (续开通特殊行业季度)", "kind": "续费"}, {"name": "王莉", "amount": 180.0, "company": "纯寿司", "plan": "微信收款 (续开通15天会员)", "kind": "续费"}]}, "11": {"amount": 2440.0, "orders": 3, "list": [{"name": "王莉", "amount": 1880.0, "company": "涡阳县红凯奇门窗加工店", "plan": "赠送300金币，微信付款 (续开通特惠年度)", "kind": "续费"}, {"name": "王莉", "amount": 280.0, "company": "安徽惠万家物业服务有限公司", "plan": "微信收款 (开通单岗位月度)", "kind": "新签"}, {"name": "王超", "amount": 280.0, "company": "湘八爷辣椒炒肉", "plan": "微信付款 (开通单岗位月度)", "kind": "新签"}]}, "12": {"amount": 2560.0, "orders": 3, "list": [{"name": "王莉", "amount": 1000.0, "company": "芯伊人美容", "plan": "送300金币 (续开通季度升年度套餐)", "kind": "续费"}, {"name": "任张妍", "amount": 880.0, "company": "十月馨涡阳店", "plan": "开通普通季度会员，多送一次暂停，另外赠送金币100，微信880 (续开通普通季度)", "kind": "续费"}, {"name": "周兴亮", "amount": 680.0, "company": "涡福康餐饮服务有限公司", "plan": "微信收款，多送100金币，1次暂停 (续开通特惠季度)", "kind": "续费"}]}, "13": {"amount": 3140.0, "orders": 4, "list": [{"name": "周兴亮", "amount": 1700.0, "company": "豫然传媒小鱼团队", "plan": "补差价升特殊行业年度，赠送400金币  微信收款 1700 (续开通特殊行业年度会员)", "kind": "续费"}, {"name": "王莉", "amount": 680.0, "company": "安徽黑娃食品科技有限公司", "plan": "微信收款 (续开通特惠季度)", "kind": "续费"}, {"name": "任张妍", "amount": 380.0, "company": "家和楼美食汇", "plan": "微信收款380开通普通月度 (续开通普通月度)", "kind": "续费"}, {"name": "王超", "amount": 380.0, "company": "涡阳星隆食品有限公司", "plan": "微信付款 (开通普通月度)", "kind": "新签"}]}, "14": {"amount": 380.0, "orders": 1, "list": [{"name": "任张妍", "amount": 380.0, "company": "涡阳县樽酒贸易商行", "plan": "开通普通月度会员，微信380 (开通普通月度)", "kind": "新签"}]}, "15": {"amount": 760.0, "orders": 2, "list": [{"name": "王超", "amount": 380.0, "company": "马家羊肉汤家常菜", "plan": "微信收款 (开通普通月度)", "kind": "新签"}, {"name": "任张妍", "amount": 380.0, "company": "安徽小米功夫酒业销售有限责任公司", "plan": "微信收款 (续开通普通月度)", "kind": "续费"}]}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 380.0, "orders": 1, "list": [{"name": "任张妍", "amount": 380.0, "company": "森一品建材家居【兔宝宝板材】", "plan": "普通月度会员，微信380 (续开通普通月度)", "kind": "续费"}]}, "18": {"amount": 1060.0, "orders": 2, "list": [{"name": "任张妍", "amount": 880.0, "company": "涡阳华强系统门窗", "plan": "开通普通季度会员，多送一次暂停，另外赠送金币200，微信880 (开通普通季度)", "kind": "新签"}, {"name": "任张妍", "amount": 180.0, "company": "万润气体", "plan": "15天会员，微信收款 (续开通15天会员)", "kind": "续费"}]}, "19": {"amount": 350.0, "orders": 2, "list": [{"name": "王莉", "amount": 300.0, "company": "电商服务中心", "plan": "微信收款 (开通半个月转租)", "kind": "新签"}, {"name": "未分配", "amount": 50.0, "company": "涡阳县全速运输有限责任公司", "plan": "购买50个金币", "kind": "其他"}]}, "20": {"amount": 500.0, "orders": 1, "list": [{"name": "王莉", "amount": 500.0, "company": "涡阳县鸿路建材有限公司", "plan": "年度会员付定金500，微信收款，尾款一个月内补齐（先开的普通月度） (开通普通月度)", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}}, "salespeople": {"fengyang": ["杨维志", "吴凤", "孙念婷", "朱愿愿", "未分配"], "xinzhou": ["范蕾", "徐磊", "张浩", "王俊", "赵杨"], "jieshou": ["佘玉凤", "潘云", "徐磊", "鲁露"], "huaiyuan": ["刘平", "杜紫依"], "guzhen": ["张雪"], "tongcheng": ["杨学晶", "赵北平", "葛家珊", "林琼", "未分配"], "guoyang": ["任张妍", "王莉", "周兴亮", "王超", "未分配"]}};
+/*__SALES_DATA_END__*/
+</script>
+
+        <script>
+          (function(){
+            var sites = ['fengyang','xinzhou','jieshou','huaiyuan','guzhen'];
+            var EXT = (window.SALES_DATA && window.SALES_DATA.sites) ? window.SALES_DATA : null;
+            var siteMeta = (EXT && EXT.siteMeta) ? EXT.siteMeta : {
+              fengyang:{name:'凤阳',stage:'成熟',stageClass:'s-mature',color:'#1a9c5b',bg:'#e8f4ee',monthTarget:100000,dailyTarget:3226},
+              xinzhou:{name:'忻州',stage:'瓶颈',stageClass:'s-bottleneck',color:'#e0483e',bg:'#fdeaea',monthTarget:50000,dailyTarget:1613},
+              jieshou:{name:'界首',stage:'成长',stageClass:'s-grow',color:'#2f6fed',bg:'#eaf1fd',monthTarget:60000,dailyTarget:1935},
+              huaiyuan:{name:'怀远',stage:'冷启动',stageClass:'s-cold',color:'#7c3aed',bg:'#f0eafd',monthTarget:30000,dailyTarget:968},
+              guzhen:{name:'固镇',stage:'冷启动',stageClass:'s-cold',color:'#7c3aed',bg:'#f0eafd',monthTarget:25000,dailyTarget:806}
+            };
+            var currentSite = 'fengyang';
+            var currentDay = 21;
+
+            var salespeople = (EXT && EXT.salespeople) ? EXT.salespeople : {
+              fengyang:['杨维志','朱愿愿','吴凤','孙念婷','陈方运'],
+              xinzhou:['王强','李梅','张伟','刘洋'],
+              jieshou:['陈晨','周杰','赵敏','孙丽'],
+              huaiyuan:['吴刚','郑华','钱波'],
+              guzhen:['黄磊','林涛','何静']
+            };
+
+            function fmt(n){ return '¥'+n.toLocaleString('zh-CN'); }
+            function heatColor(amount, target){
+              if(amount===0) return 'zero';
+              if(amount < target*0.5) return 'low';
+              if(amount < target) return 'mid';
+              return 'high';
+            }
+
+            function genDayData(site){
+              var target = siteMeta[site].dailyTarget;
+              var data = {};
+              var rng = function(d){ return Math.sin(d*7+site.length)*0.5+0.5; };
+              for(var d=1; d<=31; d++){
+                var base;
+                if(site==='fengyang'){
+                  var hardcoded = {1:2400,2:600,3:1200,4:5900,5:950,6:2400,7:1500,8:900,9:3300,10:3200,11:1200,12:3600,13:3300,14:5100,15:300,16:200,17:1200,18:2400,19:2000,20:0,21:0,22:0,23:0,24:0,25:0,26:0,27:0,28:0,29:0,30:0,31:0};
+                  base = hardcoded[d] || 0;
+                } else {
+                  base = Math.round((rng(d)*target)/100)*100;
+                  if(d>18) base = 0;
+                }
+                var orders = base===0 ? 0 : Math.max(1, Math.round(base/(site==='fengyang'?600:500)));
+                var list = [];
+                var names = salespeople[site];
+                var remain = base;
+                for(var i=0; i<orders && remain>0; i++){
+                  var amt = i===orders-1 ? remain : Math.min(remain, Math.round(base/orders/100)*100 + (i%2===0?200:-100));
+                  if(amt<=0) break;
+                  list.push({name:names[i%names.length], amount:amt, company:'企业名称待补采'});
+                  remain -= amt;
+                }
+                data[d] = {amount:base, orders:orders, list:list};
+              }
+              return data;
+            }
+
+            var allData = (EXT && EXT.sites) ? EXT.sites : {};
+            if(!EXT){ sites.forEach(function(s){ allData[s] = genDayData(s); }); }
+
+            function renderTabs(){
+              var box = document.getElementById('srSiteTabs');
+              box.innerHTML = '';
+              sites.forEach(function(s){
+                var m = siteMeta[s];
+                var monthSum = 0;
+                for(var d=1; d<=31; d++) monthSum += allData[s][d].amount;
+                var div = document.createElement('div');
+                div.className = 'sr-tab' + (s===currentSite?' active':'');
+                div.style.background = m.bg;
+                div.style.borderColor = s===currentSite ? m.color : 'transparent';
+                div.innerHTML = '<div class="name" style="color:'+m.color+'">'+m.name+'</div>'+
+                  '<div class="stage"><span class="stage '+m.stageClass+'">'+m.stage+'</span></div>'+
+                  '<div class="amt" style="color:#1f2329">'+fmt(monthSum)+'</div>';
+                div.onclick = function(){ currentSite=s; currentDay=19; renderAll(); };
+                box.appendChild(div);
+              });
+            }
+
+            function renderCalendar(){
+              var m = siteMeta[currentSite];
+              var data = allData[currentSite];
+              document.getElementById('srMonthTarget').textContent = fmt(m.monthTarget);
+              document.getElementById('srDayTarget').textContent = fmt(m.dailyTarget);
+              var monthSum = 0;
+              for(var d=1; d<=31; d++) monthSum += data[d].amount;
+              document.getElementById('srMonthSum').textContent = fmt(monthSum);
+              document.getElementById('srTodaySum').textContent = fmt(data[currentDay].amount);
+
+              var grid = document.getElementById('srCalGrid');
+              grid.innerHTML = '<div class="sr-cal-th">一</div><div class="sr-cal-th">二</div><div class="sr-cal-th">三</div><div class="sr-cal-th">四</div><div class="sr-cal-th">五</div><div class="sr-cal-th">六</div><div class="sr-cal-th">日</div>';
+              var start = 5; // 2026-08-01 是周六，周一为第0列
+              for(var i=0; i<start; i++){ grid.appendChild(document.createElement('div')); }
+              for(var d=1; d<=31; d++){
+                var cell = document.createElement('div');
+                var day = data[d];
+                cell.className = 'sr-cal-day ' + heatColor(day.amount, m.dailyTarget) + (d===currentDay?' active':'');
+                cell.innerHTML = '<div class="d">'+d+'日</div>'+
+                  '<div style="text-align:right"><div class="money">'+fmt(day.amount)+'</div><div class="orders">'+day.orders+'单</div></div>';
+                cell.onclick = (function(dd){ return function(){ currentDay=dd; renderDetail(); }; })(d);
+                grid.appendChild(cell);
+              }
+            }
+
+            function renderDetail(){
+              var m = siteMeta[currentSite];
+              var data = allData[currentSite][currentDay];
+              document.getElementById('srTodaySum').textContent = fmt(data.amount);
+              document.getElementById('srRankTitle').textContent = '2026-08-'+String(currentDay).padStart(2,'0')+' · '+m.name+'当日销售排行';
+              document.getElementById('srOrderTitle').textContent = '2026-08-'+String(currentDay).padStart(2,'0')+' · 当日套餐订单';
+
+              var rankList = document.getElementById('srRankList');
+              rankList.innerHTML = '';
+              if(data.amount===0){
+                rankList.innerHTML = '<div class="sr-empty">当日暂无出单</div>';
+                document.getElementById('srChamp').textContent = '暂无冠军数据';
+                return;
+              }
+              var byName = {};
+              data.list.forEach(function(o){
+                if(!byName[o.name]) byName[o.name] = {amount:0, orders:0};
+                byName[o.name].amount += o.amount;
+                byName[o.name].orders += 1;
+              });
+              var arr = salespeople[currentSite].map(function(name){
+                var it = byName[name] || {amount:0, orders:0};
+                return {name:name, amount:it.amount, orders:it.orders};
+              });
+              arr.sort(function(a,b){ return b.amount - a.amount; });
+              var total = data.amount;
+              var top = arr[0];
+              document.getElementById('srChamp').textContent = '冠军 '+top.name+' '+fmt(top.amount)+' · 出单 '+arr.filter(function(x){return x.amount>0;}).length+'/'+salespeople[currentSite].length+'人 · 贡献 '+Math.round(top.amount/total*100)+'%';
+              arr.forEach(function(p, idx){
+                var numCls = 'sr-rank-num ' + (idx===0?'top1':idx===1?'top2':idx===2?'top3':'');
+                var pct = total>0 ? Math.round(p.amount/total*100) : 0;
+                var div = document.createElement('div');
+                div.className = 'sr-rank-item';
+                div.innerHTML = '<div class="'+numCls+'">'+(idx+1)+'</div>'+
+                  '<div class="sr-rank-info">'+
+                    '<div class="sr-rank-name">'+p.name+'</div>'+
+                    '<div class="sr-rank-meta">'+p.orders+'单 · 贡献 '+pct+'%</div>'+
+                    '<div class="sr-rank-bar"><span style="width:'+pct+'%;background:'+m.color+'"></span></div>'+
+                  '</div>'+
+                  '<div class="sr-rank-amt">'+fmt(p.amount)+'</div>';
+                rankList.appendChild(div);
+              });
+
+              var orderList = document.getElementById('srOrderList');
+              orderList.innerHTML = '';
+              if(data.list.length===0){
+                orderList.innerHTML = '<div class="sr-empty">当日暂无订单</div>';
+              } else {
+                data.list.forEach(function(o){
+                  var div = document.createElement('div');
+                  div.className = 'sr-order-item';
+                  div.innerHTML = '<div class="sr-order-main">'+
+                    '<div class="sr-order-company">'+(o.company||'企业名称待补采')+'</div>'+
+                    '<div class="sr-order-meta">'+(o.plan||'套餐')+' · '+(o.kind||'')+' · 销售 '+o.name+'</div>'+
+                    '</div>'+
+                    '<div class="sr-order-amt">'+fmt(o.amount)+'</div>';
+                  orderList.appendChild(div);
+                });
+              }
+              renderCalendar();
+            }
+
+            function renderAll(){
+              renderTabs();
+              renderCalendar();
+              renderDetail();
+            }
+
+            document.addEventListener('DOMContentLoaded', renderAll);
+          })();
+        </script>
+      </div>
+
+      <!-- ⑤ 员工看板 -->
+</div>
+</body>
+</html>

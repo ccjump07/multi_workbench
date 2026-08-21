@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自营站点经营盘点 · 工作台</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    min-height: 100vh;
+    padding: 24px 20px 48px;
+  }
+  .container { max-width: 1240px; margin:0 auto; }
+
+  /* 头部 */
+  header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:12px; }
+  header h1 { font-size:22px; font-weight:700; }
+  header h1 small { font-size:13px; font-weight:400; color:#64748b; margin-left:10px; }
+  header .meta { font-size:12px; color:#64748b; text-align:right; line-height:1.7; }
+
+  /* Tab */
+  .tabs { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .tab {
+    padding:8px 18px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;
+    font-size:14px; color:#475569; cursor:pointer; transition:all .15s; font-weight:500;
+  }
+  .tab:hover { border-color:#2563eb; color:#2563eb; }
+  .tab.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+
+  /* KPI */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
+  .kpi {
+    background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.04);
+  }
+  .kpi .l { font-size:12px; color:#64748b; }
+  .kpi .v { font-size:26px; font-weight:700; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .kpi .v.red { color:#dc2626; }
+  .kpi .v.green { color:#16a34a; }
+  .kpi .v.blue { color:#2563eb; }
+  .kpi .v.small { font-size:20px; }
+  .kpi .h { font-size:11px; color:#94a3b8; margin-top:4px; }
+
+  /* 站点卡片 */
+  .site-cards { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
+  .site-card {
+    background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;
+    border-top:3px solid #2563eb; box-shadow:0 1px 3px rgba(15,23,42,.04);
+  }
+  .site-card .name { font-size:15px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+  .site-card .badge { font-size:11px; padding:2px 8px; border-radius:99px; font-weight:500; }
+  .badge.green { background:#dcfce7; color:#15803d; }
+  .badge.red { background:#fee2e2; color:#b91c1c; }
+  .badge.gray { background:#f1f5f9; color:#64748b; }
+  .site-card .exp { font-size:22px; font-weight:700; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .site-card .exp .u { font-size:11px; color:#94a3b8; font-weight:400; }
+  .site-card .row { display:flex; justify-content:space-between; font-size:12px; margin-top:6px; color:#64748b; }
+  .site-card .row b { color:#0f172a; font-variant-numeric:tabular-nums; }
+  .site-card .hr { font-size:12px; margin-top:8px; color:#64748b; }
+  .site-card .hr b { color:#475569; }
+  .site-card .biz { font-size:11px; margin-top:10px; padding-top:8px; border-top:1px dashed #e2e8f0; color:#64748b; line-height:1.8; }
+  .site-card .biz b { color:#0f172a; font-variant-numeric:tabular-nums; }
+
+  /* 卡片通用 */
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(15,23,42,.04); }
+  .card h2 { font-size:15px; font-weight:600; margin-bottom:2px; }
+  .card .desc { font-size:12px; color:#94a3b8; margin-bottom:10px; }
+  .chart { width:100%; }
+  .grid { display:grid; gap:14px; margin-bottom:14px; }
+  .grid-2 { grid-template-columns: 3fr 2fr; }
+  .grid-2eq { grid-template-columns: 1fr 1fr; }
+
+  /* 表格 */
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 10px; text-align:right; border-bottom:1px solid #f1f5f9; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { background:#f8fafc; color:#64748b; font-weight:500; font-size:12px; position:sticky; top:0; }
+  td.total, th.total { font-weight:700; color:#0f172a; }
+  tr.sumrow td { background:#f8fafc; font-weight:700; }
+  .pct { color:#94a3b8; font-size:11px; }
+  .table-wrap { overflow-x:auto; max-height:420px; overflow-y:auto; }
+  td.good { color:#16a34a; font-weight:600; }
+  td.bad { color:#dc2626; font-weight:600; }
+
+  .section-title { font-size:14px; font-weight:700; color:#475569; margin:22px 0 12px; display:flex; align-items:center; gap:8px; }
+  .section-title::before { content:''; width:4px; height:16px; background:#2563eb; border-radius:2px; }
+
+  footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:20px; }
+
+  .hidden { display:none !important; }
+  @media (max-width: 1000px) {
+    .kpi-row { grid-template-columns: repeat(2,1fr); }
+    .site-cards { grid-template-columns: repeat(2,1fr); }
+    .grid-2, .grid-2eq { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>自营站点经营盘点 <small>工作台 · 支出与经营认知版</small></h1>
+    <div class="meta">数据区间：2026年 1–7 月<br>覆盖站点：凤阳 · 忻州 · 界首 · 怀远 · 固镇</div>
+  </header>
+
+  <!-- Tab -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- ===== 全部视图 ===== -->
+  <div id="view-all">
+    <div class="kpi-row">
+      <div class="kpi"><div class="l">5 站合计支出</div><div class="v red" id="ka-expense">--</div><div class="h">盈亏平衡点：每月需收入 <span id="ka-breakeven">--</span></div></div>
+      <div class="kpi"><div class="l">5 站合计收入</div><div class="v" id="ka-income">--</div><div class="h">收入覆盖率 <span id="ka-cover">--</span>%（收 1 块覆盖 <span id="ka-cover2">--</span> 块支出）</div></div>
+      <div class="kpi"><div class="l">5 站合计净利润</div><div class="v red" id="ka-profit">--</div><div class="h">1–7 月累计亏损 · 月均缺口 <span id="ka-gap">--</span></div></div>
+      <div class="kpi"><div class="l">人力成本占比</div><div class="v" id="ka-human">--</div><div class="h">固定工资类 <span id="ka-fixed">--</span>% · 绩效类 <span id="ka-perf">--</span>%</div></div>
+    </div>
+
+    <div class="site-cards" id="site-cards"></div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>5 站收支对比</h2>
+        <div class="desc">收入 vs 支出 vs 净利润 · 悬停查看明细</div>
+        <div class="chart" id="chart-acc" style="height:320px;"></div>
+      </div>
+      <div class="card">
+        <h2>收支剪刀差（5 站合计）</h2>
+        <div class="desc">收入曲线与支出曲线的缺口 · 缺口 = 每月净亏损</div>
+        <div class="chart" id="chart-scissor" style="height:320px;"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>5 站月度支出趋势</h2>
+        <div class="desc">每月支出走势 · 判断支出是收紧还是扩大</div>
+        <div class="chart" id="chart-att" style="height:320px;"></div>
+      </div>
+      <div class="card">
+        <h2>业务动作趋势：钱换回了什么</h2>
+        <div class="desc">电话量（柱，动作密度） vs 新增企业（线，获客产出）</div>
+        <div class="chart" id="chart-biz" style="height:320px;"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>各站成本结构拆解</h2>
+        <div class="desc">按总支出排序 · 关注人力（工资/社保/公积金/绩效）在总成本中的占比</div>
+        <div class="chart" id="chart-acs" style="height:340px;"></div>
+      </div>
+    </div>
+
+    <div class="section-title">经营效率总表（财务 × 业务）</div>
+    <div class="grid">
+      <div class="card">
+        <div class="desc">每花 1 万元换回多少新增企业 · 续费率 = 续费 ÷ 到期 · 接通率按通话量加权</div>
+        <div class="table-wrap">
+          <table id="table-eff"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>支出科目明细</h2>
+        <div class="desc">5 站 × 主要支出科目 · 同科目跨站对比</div>
+        <div class="table-wrap">
+          <table id="table-all"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 单站视图 ===== -->
+  <div id="view-site" class="hidden">
+    <div class="kpi-row">
+      <div class="kpi"><div class="l">本站累计支出</div><div class="v red" id="ks-expense">--</div><div class="h">月均 <span id="ks-avg-expense">--</span></div></div>
+      <div class="kpi"><div class="l">本站累计收入</div><div class="v" id="ks-income">--</div><div class="h">收入覆盖支出的 <span id="ks-cover">--</span>%</div></div>
+      <div class="kpi"><div class="l">本站累计净利润</div><div class="v red" id="ks-profit">--</div><div class="h" id="ks-profit-hint">--</div></div>
+      <div class="kpi"><div class="l">人力成本</div><div class="v" id="ks-human">--</div><div class="h">占营业成本 <span id="ks-human-pct">--</span></div></div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="l">盈亏平衡点</div><div class="v blue small" id="ks-breakeven">--</div><div class="h">每月至少需收入这么多才能打平</div></div>
+      <div class="kpi"><div class="l">人力成本结构</div><div class="v small" id="ks-hr-struct">--</div><div class="h" id="ks-hr-lever">--</div></div>
+      <div class="kpi"><div class="l">续费率</div><div class="v small" id="ks-renew">--</div><div class="h" id="ks-renew-h">--</div></div>
+      <div class="kpi"><div class="l">万元支出换新增</div><div class="v small" id="ks-new10k">--</div><div class="h">获客效率 · 与其他站对比</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2 id="ks-trend-title">月度支出趋势</h2>
+        <div class="desc">本站支出 vs 5 站均值 vs 凤阳（成熟标杆）</div>
+        <div class="chart" id="chart-stt" style="height:320px;"></div>
+      </div>
+      <div class="card">
+        <h2 id="ks-pie-title">成本构成</h2>
+        <div class="desc">钱主要花在了哪里</div>
+        <div class="chart" id="chart-spie" style="height:320px;"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2eq">
+      <div class="card">
+        <h2 id="ks-biz-title">业务月度趋势</h2>
+        <div class="desc">新增企业（柱）与电话量（线）· 动作是否换回了产出</div>
+        <div class="chart" id="chart-sbiz" style="height:300px;"></div>
+      </div>
+      <div class="card">
+        <h2 id="ks-scissor-title">本站收支剪刀差</h2>
+        <div class="desc">收入曲线与支出曲线 · 两条线的距离就是每月亏损</div>
+        <div class="chart" id="chart-sscissor" style="height:300px;"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>本站支出科目明细</h2>
+        <div class="desc">逐科目金额与占本站总支出比例</div>
+        <div class="table-wrap">
+          <table id="table-site"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>数据来源：2026年自营站点经营统计表 · 运营数据取自站点系统 · 生成时间 2026-08-19</footer>
+</div>
+
+<script>window.DASHBOARD_DATA = {"sites":["凤阳","忻州","界首","怀远","固镇"],"meta":{"凤阳":{"income":373657,"expense":338012.59,"profit":35644.41,"avgExpense":48287.51,"mIncome":[48060,83899,63414,48527,44004,46442,39311],"mExpense":[52730.13,52550.3,51862.12,42711.84,49628.92,43626.9,44902.39],"mProfit":[-4670.13,31348.7,11551.88,5815.16,-5624.92,2815.1,-5591.39],"costTotal":338012.59,"humanCost":254499.38,"humanPct":75.3,"groups":{"工资":94402.35,"社保费":61204.63,"公积金":8704,"月度绩效":90188.4,"运营成本":83513.21,"房租及水电":6605.54,"拉新":22684.78,"广告":5000,"其他":0},"costIncomeRatio":0.9,"coverRatio":110.5,"breakeven":48288.0,"humanFixed":164311.0,"humanPerf":90188.0,"humanFixedPct":64.6,"humanPerfPct":35.4,"incentiveLeverage":"高","mExpenseVsFengyang":[0.0,0.0,0.0,0.0,0.0,0.0,0.0],"mIncomeVsFengyang":[0,0,0,0,0,0,0],"mExpenseMoM":[null,-0.3,-1.3,-17.6,16.2,-12.1,2.9]},"怀远":{"income":13240,"expense":196731,"profit":-183491,"avgExpense":28104.43,"mIncome":[0,0,960,0,840,5620,5820],"mExpense":[21844.87,18225.06,31518.2,27468.09,31365.54,34416.27,31892.98],"mProfit":[-21844.87,-18225.06,-30558.2,-27468.09,-30525.54,-28796.27,-26072.98],"costTotal":196731,"humanCost":140000.57,"humanPct":71.2,"groups":{"工资":86440.29,"社保费":18038.88,"公积金":2568,"月度绩效":32953.4,"运营成本":56730.43,"房租及水电":0,"拉新":30293.39,"广告":2000,"其他":0},"costIncomeRatio":14.86,"coverRatio":6.7,"breakeven":28104.0,"humanFixed":107047.0,"humanPerf":32953.0,"humanFixedPct":76.5,"humanPerfPct":23.5,"incentiveLeverage":"中","mExpenseVsFengyang":[-30885.0,-34325.0,-20344.0,-15244.0,-18263.0,-9211.0,-13009.0],"mIncomeVsFengyang":[-48060,-83899,-62454,-48527,-43164,-40822,-33491],"mExpenseMoM":[null,-16.6,72.9,-12.9,14.2,9.7,-7.3]},"固镇":{"income":14770,"expense":155093.38,"profit":-140323.38,"avgExpense":22156.2,"mIncome":[0,0,580,1080,3760,5570,3780],"mExpense":[23257.65,15719.23,17387.51,28194.42,22066.02,21871.87,26596.69],"mProfit":[-23257.65,-15719.23,-16807.51,-27114.42,-18306.02,-16301.87,-22816.69],"costTotal":155093.38,"humanCost":85607.44,"humanPct":55.2,"groups":{"工资":55393.5,"社保费":9023.94,"公积金":1284,"月度绩效":19906,"运营成本":69485.94,"房租及水电":0,"拉新":35933.9,"广告":4872.6,"其他":0},"costIncomeRatio":10.5,"coverRatio":9.5,"breakeven":22156.0,"humanFixed":65701.0,"humanPerf":19906,"humanFixedPct":76.7,"humanPerfPct":23.3,"incentiveLeverage":"中","mExpenseVsFengyang":[-29472.0,-36831.0,-34475.0,-14517.0,-27563.0,-21755.0,-18306.0],"mIncomeVsFengyang":[-48060,-83899,-62834,-47447,-40244,-40872,-35531],"mExpenseMoM":[null,-32.4,10.6,62.2,-21.7,-0.9,21.6]},"界首":{"income":77261,"expense":230994.29,"profit":-153733.29,"avgExpense":32999.18,"mIncome":[7120,9300,10047,9320,13634,16770,11070],"mExpense":[21647.3,32066.73,31140.59,29689.43,29062.64,44900.63,42486.98],"mProfit":[-14527.3,-22766.73,-21093.59,-20369.43,-15428.64,-28130.63,-31416.98],"costTotal":230994.29,"humanCost":148934.37,"humanPct":64.5,"groups":{"工资":101390.95,"社保费":16131.9,"公积金":2140,"月度绩效":29271.52,"运营成本":82059.92,"房租及水电":0,"拉新":39601.64,"广告":2000,"其他":0},"costIncomeRatio":2.99,"coverRatio":33.4,"breakeven":32999.0,"humanFixed":119663.0,"humanPerf":29272.0,"humanFixedPct":80.3,"humanPerfPct":19.7,"incentiveLeverage":"中","mExpenseVsFengyang":[-31083.0,-20484.0,-20722.0,-13022.0,-20566.0,1274.0,-2415.0],"mIncomeVsFengyang":[-40940,-74599,-53367,-39207,-30370,-29672,-28241],"mExpenseMoM":[null,48.1,-2.9,-4.7,-2.1,54.5,-5.4]},"忻州":{"income":146830.69,"expense":187467.88,"profit":-40637.19,"avgExpense":26781.13,"mIncome":[11554,26012,34309.2,20592,16892.49,22361,15110],"mExpense":[32741.94,18275.13,16818.63,27127.82,31842.83,34203.04,26458.5],"mProfit":[-21187.94,7736.87,17490.57,-6535.82,-14950.34,-11842.04,-11348.5],"costTotal":187467.88,"humanCost":139050.69,"humanPct":74.2,"groups":{"工资":75678.6,"社保费":25019.79,"公积金":1926,"月度绩效":36426.3,"运营成本":48417.19,"房租及水电":0,"拉新":32424.38,"广告":0,"其他":0},"costIncomeRatio":1.28,"coverRatio":78.3,"breakeven":26781.0,"humanFixed":102624.0,"humanPerf":36426.0,"humanFixedPct":73.8,"humanPerfPct":26.2,"incentiveLeverage":"中","mExpenseVsFengyang":[-19988.0,-34275.0,-35043.0,-15584.0,-17786.0,-9424.0,-18444.0],"mIncomeVsFengyang":[-36506,-57887,-29105.0,-27935,-27112.0,-24081,-24201],"mExpenseMoM":[null,-44.2,-8.0,61.3,17.4,7.4,-22.6]}},"total":{"income":625758.69,"expense":1108299.14,"profit":-482540.45,"avgExpense":158328.45,"mExpense":[152221.89,136836.45,148727.05,155191.6,163965.95,179018.71,172337.54],"mIncome":[66734,119211,109310.2,79519,79130.49,96763,75091],"mProfit":[-85487.89,-17625.45,-39416.85,-75672.6,-84835.46,-82255.71,-97246.54],"scissorGap":[85488.0,17625.0,39417.0,75673.0,84835.0,82256.0,97247.0],"mExpenseVsFengyang":[-111429.0,-125915.0,-110584.0,-58368.0,-84179.0,-39116.0,-52174.0],"breakeven":158328.0,"coverRatio":56.5},"costLabels":["工资","社保费","公积金","月度绩效","运营成本","房租及水电","拉新","广告","其他"],"ops":{"凤阳":{"new_companies":[51,59,70,76,80,82,78],"audited_companies":[36,36,61,63,62,69,67],"expired_customers":[26,29,37,42,46,44,35],"renewed":[0,3,11,14,17,18,17],"followups":[6866,3608,8706,7975,7543,9613,12147],"calls":[6234,3142,8075,7270,6920,8787,11283],"connected":[4502,2263,5760,4495,3810,5489,7155],"connect_rate":[72.2,72.0,71.3,61.8,55.1,62.5,63.4],"login_customers":[465,522,599,530,520,540,510],"applied_customers":[457,445,504,515,520,569,572],"recruitingVip":294,"recruitingNormal":130,"totNew":496,"totAudited":394,"totCalls":51711,"totConnected":33474,"totFollowups":56458,"totExpired":259,"totRenewed":80,"avgConnectRate":64.7,"renewRate":30.9,"newPer10k":14.7,"callsPer10k":1530.0},"怀远":{"new_companies":[209,251,576,298,354,257,178],"audited_companies":[209,251,576,298,354,257,178],"expired_customers":[0,0,6,12,0,6,18],"renewed":[0,0,0,0,0,0,0],"followups":[0,1,2536,6799,6728,6670,5414],"calls":[0,1,2254,6487,6218,6191,5003],"connected":[0,0,1542,4252,3427,4090,3517],"connect_rate":[0.0,0.0,68.4,65.5,55.1,66.1,70.3],"login_customers":[1,1,69,148,192,203,164],"applied_customers":[133,160,614,477,547,541,462],"recruitingVip":23,"recruitingNormal":507,"totNew":2123,"totAudited":2123,"totCalls":26154,"totConnected":16828,"totFollowups":28148,"totExpired":42,"totRenewed":0,"avgConnectRate":64.3,"renewRate":0.0,"newPer10k":107.9,"callsPer10k":1329.0},"固镇":{"new_companies":[186,214,363,284,152,86,79],"audited_companies":[186,214,363,284,152,86,79],"expired_customers":[0,0,3,10,0,6,10],"renewed":[0,0,0,0,0,1,2],"followups":[0,20,2245,6379,6298,5291,5922],"calls":[0,0,1670,6281,6194,5168,5623],"connected":[0,0,1109,4163,2811,2834,3491],"connect_rate":[0.0,0.0,66.4,66.3,45.4,54.8,62.1],"login_customers":[6,0,49,141,189,170,209],"applied_customers":[16,0,367,371,467,351,365],"recruitingVip":19,"recruitingNormal":388,"totNew":1364,"totAudited":1364,"totCalls":24936,"totConnected":14408,"totFollowups":26155,"totExpired":29,"totRenewed":3,"avgConnectRate":57.8,"renewRate":10.3,"newPer10k":87.9,"callsPer10k":1608.0},"界首":{"new_companies":[37,30,105,72,69,78,120],"audited_companies":[29,21,79,56,61,66,107],"expired_customers":[8,5,10,5,4,14,11],"renewed":[0,0,3,0,2,4,2],"followups":[4562,3343,12657,9320,6708,8868,8466],"calls":[4533,3271,12386,9054,6456,8501,8004],"connected":[2911,2637,9031,6890,4764,5639,5845],"connect_rate":[64.2,80.6,72.9,76.1,73.8,66.3,73.0],"login_customers":[156,187,381,334,296,304,289],"applied_customers":[935,581,864,725,542,436,541],"recruitingVip":69,"recruitingNormal":408,"totNew":511,"totAudited":419,"totCalls":52205,"totConnected":37717,"totFollowups":53924,"totExpired":57,"totRenewed":11,"avgConnectRate":72.2,"renewRate":19.3,"newPer10k":22.1,"callsPer10k":2260.0},"忻州":{"new_companies":[309,88,242,229,135,152,117],"audited_companies":[295,75,213,215,120,149,113],"expired_customers":[4,5,20,10,16,20,20],"renewed":[0,0,3,3,4,4,0],"followups":[5901,3099,9311,10027,8812,10025,9199],"calls":[5473,2889,8741,9480,8179,9063,8315],"connected":[4123,2215,6519,6454,5467,6023,5531],"connect_rate":[75.3,76.7,74.6,68.1,66.8,66.5,66.5],"login_customers":[472,428,729,631,629,521,486],"applied_customers":[914,711,1217,1029,979,758,652],"recruitingVip":101,"recruitingNormal":382,"totNew":1272,"totAudited":1180,"totCalls":52140,"totConnected":36332,"totFollowups":56374,"totExpired":95,"totRenewed":14,"avgConnectRate":69.7,"renewRate":14.7,"newPer10k":67.9,"callsPer10k":2781.0}},"opsTotal":{"m_new_companies":[792,642,1356,959,790,655,572],"m_audited_companies":[755,597,1292,916,749,627,544],"m_expired_customers":[38,39,76,79,66,90,94],"m_renewed":[0,3,17,17,23,27,21],"m_followups":[17329,10071,35455,40500,36089,40467,41148],"m_calls":[16240,9303,33126,38572,33967,37710,38228],"m_connected":[11536,7115,23961,26254,20279,24075,25539],"m_login_customers":[1100,1138,1827,1784,1826,1738,1658],"m_applied_customers":[2455,1897,3566,3117,3055,2655,2592],"totNew":5766,"totCalls":207146,"totConnected":138759,"totFollowups":221059,"totExpired":482,"totRenewed":108,"avgConnectRate":67.0,"renewRate":22.4}};</script>
+<script>
+const D = window.DASHBOARD_DATA;
+const SITES = D.sites;
+const M = D.meta;
+const T = D.total;
+const OPS = D.ops;
+const OT = D.opsTotal;
+
+const fmt = v => {
+  const n = Number(v)||0;
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return (n/1e4).toFixed(0) + '万';
+  if (abs >= 1e4) return (n/1e4).toFixed(1) + '万';
+  return n.toLocaleString('zh-CN');
+};
+const fmtFull = v => (Number(v)||0).toLocaleString('zh-CN', {maximumFractionDigits:2});
+const pct = (a,b) => b ? (Number(a)/Number(b)*100).toFixed(1) : '0.0';
+const MONTHS = ['1月','2月','3月','4月','5月','6月','7月'];
+const fmtInt = v => (Number(v)||0).toLocaleString('zh-CN');
+
+// ===== Tab =====
+const tabsBox = document.getElementById('tabs');
+const allTab = document.createElement('div');
+allTab.className = 'tab active'; allTab.dataset.site = '__all'; allTab.textContent = '全部站点';
+tabsBox.appendChild(allTab);
+SITES.forEach(s => {
+  const t = document.createElement('div');
+  t.className = 'tab'; t.dataset.site = s; t.textContent = s;
+  tabsBox.appendChild(t);
+});
+tabsBox.addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  const site = t.dataset.site;
+  document.getElementById('view-all').classList.toggle('hidden', site !== '__all');
+  document.getElementById('view-site').classList.toggle('hidden', site === '__all');
+  if (site !== '__all') showSite(site);
+  setTimeout(() => { Object.values(charts).forEach(c => c && c.resize && c.resize()); }, 50);
+});
+const charts = {};
+
+// ===== 全部视图 =====
+function renderAll() {
+  // KPI
+  document.getElementById('ka-expense').textContent = fmtFull(T.expense);
+  document.getElementById('ka-breakeven').textContent = fmtFull(T.breakeven) + ' 元';
+  document.getElementById('ka-income').textContent = fmtFull(T.income);
+  document.getElementById('ka-cover').textContent = pct(T.income, T.expense);
+  document.getElementById('ka-cover2').textContent = (T.income/T.expense).toFixed(2);
+  document.getElementById('ka-profit').textContent = fmtFull(T.profit);
+  document.getElementById('ka-gap').textContent = fmtFull(Math.abs(T.profit)/7);
+  const totalCost = SITES.reduce((s,x)=>s+Number(M[x].costTotal),0);
+  const totalHuman = SITES.reduce((s,x)=>s+Number(M[x].humanCost),0);
+  const totalFixed = SITES.reduce((s,x)=>s+Number(M[x].humanFixed),0);
+  const totalPerf = SITES.reduce((s,x)=>s+Number(M[x].humanPerf),0);
+  document.getElementById('ka-human').textContent = pct(totalHuman, totalCost) + '%';
+  document.getElementById('ka-fixed').textContent = (totalFixed/(totalFixed+totalPerf)*100).toFixed(1);
+  document.getElementById('ka-perf').textContent = (totalPerf/(totalFixed+totalPerf)*100).toFixed(1);
+
+  // 站点卡片（含业务摘要）
+  const box = document.getElementById('site-cards');
+  box.innerHTML = SITES.map(s => {
+    const m = M[s], o = OPS[s];
+    const p = Number(m.profit);
+    const badge = p > 0 ? '<span class="badge green">盈利</span>' : (p < -100000 ? '<span class="badge red">深度亏损</span>' : '<span class="badge gray">亏损</span>');
+    return `<div class="site-card">
+      <div class="name">${s} ${badge}</div>
+      <div class="exp">${fmt(m.expense)}<span class="u"> 元</span></div>
+      <div class="row"><span>收入</span><b>${fmt(m.income)}</b></div>
+      <div class="row"><span>净利润</span><b class="${p>=0?'green':'red'}">${fmt(m.profit)}</b></div>
+      <div class="row"><span>盈亏平衡点</span><b>${fmt(m.breakeven)}/月</b></div>
+      <div class="hr">人力 <b>${fmt(m.humanCost)}</b> · 占支出 <b>${m.humanPct}%</b></div>
+      <div class="hr">运营 <b>${fmt(m.groups['运营成本'])}</b> · 占支出 <b>${(Number(m.groups['运营成本'])/Number(m.costTotal)*100).toFixed(1)}%</b></div>
+      <div class="biz">新增企业 <b>${o.totNew}</b> 家 · 电话 <b>${fmtInt(o.totCalls)}</b> 通<br>接通率 <b>${o.avgConnectRate}%</b> · 续费率 <b>${o.renewRate==null?'--':o.renewRate+'%'}</b></div>
+    </div>`;
+  }).join('');
+
+  // 收支对比
+  const c1 = echarts.init(document.getElementById('chart-acc'));
+  charts.c1 = c1;
+  c1.setOption({
+    grid:{left:60,right:20,top:35,bottom:30},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:fmtFull},
+    legend:{data:['收入','支出','净利润'],top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:SITES,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:[
+      {name:'收入',type:'bar',data:SITES.map(s=>M[s].income),itemStyle:{color:'#38bdf8'},barWidth:18},
+      {name:'支出',type:'bar',data:SITES.map(s=>M[s].expense),itemStyle:{color:'#f87171'},barWidth:18},
+      {name:'净利润',type:'bar',data:SITES.map(s=>M[s].profit),barWidth:18,
+        itemStyle:{color:p=>p.value>=0?'#16a34a':'#dc2626',borderRadius:[4,4,0,0]}}
+    ]
+  });
+
+  // 收支剪刀差（全局）
+  const c2 = echarts.init(document.getElementById('chart-scissor'));
+  charts.c2 = c2;
+  c2.setOption({
+    grid:{left:60,right:20,top:45,bottom:30},
+    tooltip:{trigger:'axis',valueFormatter:fmtFull},
+    legend:{data:['收入','支出','每月缺口'],top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:[
+      {name:'每月缺口',type:'bar',data:T.scissorGap.map(v=>-v),barWidth:30,
+       itemStyle:{color:'rgba(220,38,38,.18)',borderRadius:[4,4,0,0]},tooltip:{valueFormatter:v=>fmtFull(Math.abs(v))}},
+      {name:'收入',type:'line',data:T.mIncome,smooth:true,symbolSize:6,
+       lineStyle:{width:3,color:'#2563eb'},itemStyle:{color:'#2563eb'}},
+      {name:'支出',type:'line',data:T.mExpense,smooth:true,symbolSize:6,
+       lineStyle:{width:3,color:'#dc2626'},itemStyle:{color:'#dc2626'}}
+    ]
+  });
+
+  // 月度支出趋势
+  const c3 = echarts.init(document.getElementById('chart-att'));
+  charts.c3 = c3;
+  const series3 = [{
+    name:'5站合计', type:'line', data:T.mExpense, smooth:true, symbolSize:6,
+    lineStyle:{width:3,color:'#2563eb'}, itemStyle:{color:'#2563eb'}
+  }];
+  SITES.forEach(s => series3.push({
+    name:s, type:'line', data:M[s].mExpense, smooth:true, symbolSize:4,
+    lineStyle:{width:1.5,opacity:.55}, emphasis:{focus:'series'}
+  }));
+  c3.setOption({
+    grid:{left:60,right:20,top:35,bottom:30},
+    tooltip:{trigger:'axis',valueFormatter:fmtFull},
+    legend:{type:'scroll',top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:series3
+  });
+
+  // 业务动作趋势：电话量堆叠柱 + 新增企业线（双轴）
+  const c4 = echarts.init(document.getElementById('chart-biz'));
+  charts.c4 = c4;
+  const bizPalette = ['#2563eb','#0ea5e9','#8b5cf6','#10b981','#f97316'];
+  c4.setOption({
+    grid:{left:60,right:55,top:45,bottom:30},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},
+      formatter: function(params){
+        let total = 0;
+        params.forEach(p=>{ if (p.seriesType==='bar') total += (p.value||0); });
+        let html = params[0].axisValue + '<br><b>电话合计：' + total.toLocaleString('zh-CN') + ' 通</b><br>';
+        params.forEach(p=>{
+          const unit = p.seriesType==='bar' ? ' 通' : ' 家';
+          html += p.marker + p.seriesName + '：' + (p.value==null?0:p.value).toLocaleString('zh-CN') + unit + '<br>';
+        });
+        return html;
+      }},
+    legend:{data:[...SITES,'新增企业'],top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:[
+      {type:'value',name:'电话',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+      {type:'value',name:'新增',axisLabel:{color:'#94a3b8'},splitLine:{show:false}}
+    ],
+    series: SITES.map((s,i)=>({
+      name:s, type:'bar', stack:'call', barWidth:36,
+      itemStyle:{color:bizPalette[i], opacity:.85},
+      data:OPS[s].calls
+    })).concat([{
+      name:'新增企业',type:'line',yAxisIndex:1,data:OT.m_new_companies,smooth:true,symbolSize:7,
+      lineStyle:{width:3,color:'#f59e0b'},itemStyle:{color:'#f59e0b'}
+    }])
+  });
+
+  // 成本结构堆叠
+  const c5 = echarts.init(document.getElementById('chart-acs'));
+  charts.c5 = c5;
+  const labels = D.costLabels;
+  const palette = ['#2563eb','#0ea5e9','#8b5cf6','#ec4899','#f97316','#f59e0b','#10b981','#06b6d4','#94a3b8'];
+  const order = SITES.slice().sort((a,b)=>M[b].costTotal-M[a].costTotal);
+  c5.setOption({
+    grid:{left:60,right:20,top:35,bottom:30},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:fmtFull},
+    legend:{type:'scroll',top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:order,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series: labels.map((lab,i)=>({
+      name:lab, type:'bar', stack:'t', barWidth:26,
+      itemStyle:{color:palette[i]},
+      data: order.map(s=>Math.round(M[s].groups[lab]*100)/100)
+    }))
+  });
+
+  // 经营效率总表（财务 × 业务）
+  const effTh = ['站点','累计支出','收入覆盖率','成本收入比','盈亏平衡点/月','人力占比','人力结构(固:绩)','新增企业','已审核','电话量','接通率','跟进量','续费率','万元换新增','登录客户(7月)'];
+  const effRows = order.map(s => {
+    const m = M[s], o = OPS[s];
+    const cover = m.coverRatio;
+    const coverCls = cover >= 100 ? 'good' : (cover < 15 ? 'bad' : '');
+    const renew = o.renewRate;
+    const renewTxt = renew==null ? '--' : renew+'%';
+    const renewCls = renew!=null && renew < 15 ? 'bad' : (renew!=null && renew >= 30 ? 'good' : '');
+    return `<tr>
+      <td><b>${s}</b></td>
+      <td>${fmtFull(m.expense)}</td>
+      <td class="${coverCls}">${cover}%</td>
+      <td>${m.costIncomeRatio==null?'--':'1 : '+m.costIncomeRatio}</td>
+      <td>${fmtFull(m.breakeven)}</td>
+      <td>${m.humanPct}%</td>
+      <td>${m.humanFixedPct} : ${m.humanPerfPct}</td>
+      <td>${o.totNew}</td>
+      <td>${o.totAudited} <span class="pct">(${pct(o.totAudited,o.totNew)}%)</span></td>
+      <td>${fmtInt(o.totCalls)}</td>
+      <td>${o.avgConnectRate}%</td>
+      <td>${fmtInt(o.totFollowups)}</td>
+      <td class="${renewCls}">${renewTxt}</td>
+      <td>${o.newPer10k==null?'--':o.newPer10k+' 家'}</td>
+      <td>${fmtInt(o.login_customers[6])}</td>
+    </tr>`;
+  }).join('');
+  // 合计行
+  const sumCover = pct(T.income, T.expense);
+  const sumCIR = (T.expense/T.income).toFixed(2);
+  const sumFixedPct = pct(SITES.reduce((a,s)=>a+M[s].humanFixed,0), SITES.reduce((a,s)=>a+M[s].humanFixed+M[s].humanPerf,0));
+  const sumPerfPct = pct(SITES.reduce((a,s)=>a+M[s].humanPerf,0), SITES.reduce((a,s)=>a+M[s].humanFixed+M[s].humanPerf,0));
+  const totNew10k = (OT.totNew/(T.expense/10000)).toFixed(1);
+  const sumRow = `<tr class="sumrow">
+    <td>5 站合计</td><td>${fmtFull(T.expense)}</td><td>${sumCover}%</td><td>1 : ${sumCIR}</td>
+    <td>${fmtFull(T.breakeven)}</td>
+    <td>${pct(SITES.reduce((a,s)=>a+M[s].humanCost,0), totalCost)}%</td>
+    <td>${sumFixedPct} : ${sumPerfPct}</td>
+    <td>${OT.totNew}</td>
+    <td>${SITES.reduce((a,s)=>a+OPS[s].totAudited,0)} <span class="pct">(${pct(SITES.reduce((a,s)=>a+OPS[s].totAudited,0),OT.totNew)}%)</span></td>
+    <td>${fmtInt(OT.totCalls)}</td><td>${OT.avgConnectRate}%</td>
+    <td>${fmtInt(OT.totFollowups)}</td><td>${OT.renewRate}%</td>
+    <td>${totNew10k} 家</td><td>${fmtInt(SITES.reduce((a,s)=>a+OPS[s].login_customers[6],0))}</td>
+  </tr>`;
+  document.getElementById('table-eff').innerHTML =
+    `<thead><tr>${effTh.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${effRows}${sumRow}</tbody>`;
+
+  // 支出科目明细表
+  const th = ['站点','工资','社保费','公积金','月度绩效','运营成本','拉新','房租水电','广告','其他','合计','人力占比'];
+  const rows = order.map(s => {
+    const m = M[s], g = m.groups;
+    return `<tr>
+      <td><b>${s}</b></td>
+      <td>${fmtFull(g['工资'])}</td>
+      <td>${fmtFull(g['社保费'])}</td>
+      <td>${fmtFull(g['公积金'])}</td>
+      <td>${fmtFull(g['月度绩效'])}</td>
+      <td>${fmtFull(g['运营成本'])}</td>
+      <td>${fmtFull(g['拉新'])}</td>
+      <td>${fmtFull(g['房租及水电'])}</td>
+      <td>${fmtFull(g['广告'])}</td>
+      <td>${fmtFull(g['其他'])}</td>
+      <td class="total">${fmtFull(m.costTotal)}</td>
+      <td>${m.humanPct}%</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('table-all').innerHTML =
+    `<thead><tr><th>站点</th><th>工资</th><th>社保费</th><th>公积金</th><th>月度绩效</th><th>运营成本</th><th>拉新</th><th>房租水电</th><th>广告</th><th>其他</th><th class="total">合计</th><th>人力占比</th></tr></thead>
+     <tbody>${rows}</tbody>`;
+}
+renderAll();
+
+// ===== 单站视图 =====
+let curSite = null;
+function showSite(site) {
+  curSite = site;
+  const m = M[site], o = OPS[site];
+  document.getElementById('ks-expense').textContent = fmtFull(m.expense);
+  document.getElementById('ks-avg-expense').textContent = fmtFull(m.avgExpense);
+  document.getElementById('ks-income').textContent = fmtFull(m.income);
+  document.getElementById('ks-cover').textContent = pct(m.income, m.expense);
+  const pe = document.getElementById('ks-profit');
+  pe.textContent = fmtFull(m.profit);
+  pe.className = 'v ' + (m.profit>=0?'green':'red');
+  document.getElementById('ks-profit-hint').textContent = m.profit>=0 ? '本站已实现盈利' : '1–7 月累计亏损';
+  document.getElementById('ks-human').textContent = fmt(m.humanCost);
+  document.getElementById('ks-human-pct').textContent = m.humanPct + '%';
+
+  // KPI 第二行
+  document.getElementById('ks-breakeven').textContent = fmtFull(m.breakeven) + ' 元';
+  document.getElementById('ks-hr-struct').textContent = m.humanFixedPct + '% : ' + m.humanPerfPct + '%';
+  document.getElementById('ks-hr-struct').className = 'v small ' + (m.humanPerfPct>=30?'green':'');
+  document.getElementById('ks-hr-lever').textContent = '固定工资 vs 绩效 · 激励杠杆' + (m.incentiveLeverage==='高'?'（高，激励灵活）':'');
+  const rn = document.getElementById('ks-renew');
+  rn.textContent = o.renewRate==null ? '--' : o.renewRate + '%';
+  rn.className = 'v small ' + (o.renewRate!=null && o.renewRate>=30?'green':(o.renewRate!=null&&o.renewRate<15?'red':''));
+  document.getElementById('ks-renew-h').textContent = `到期 ${o.totExpired} 家 · 续费 ${o.totRenewed} 家`;
+  const n10 = document.getElementById('ks-new10k');
+  n10.textContent = o.newPer10k==null ? '--' : o.newPer10k + ' 家';
+  n10.className = 'v small ' + (o.newPer10k!=null && o.newPer10k >= 50 ? 'green' : '');
+
+  document.getElementById('ks-trend-title').textContent = site + ' · 月度支出趋势';
+  document.getElementById('ks-pie-title').textContent = site + ' · 成本构成';
+  document.getElementById('ks-biz-title').textContent = site + ' · 业务月度趋势';
+  document.getElementById('ks-scissor-title').textContent = site + ' · 收支剪刀差';
+
+  // 单站趋势（本站 vs 5站均值 vs 凤阳）
+  const avg = T.mExpense.map(x => Math.round(x/5*100)/100);
+  const fy = M['凤阳'].mExpense;
+  const c1 = charts.s1 || (charts.s1 = echarts.init(document.getElementById('chart-stt')));
+  const isFy = site === '凤阳';
+  const trendSeries = [{
+    name:site,type:'line',data:m.mExpense,smooth:true,symbolSize:7,
+    lineStyle:{width:3,color:'#dc2626'},itemStyle:{color:'#dc2626'},
+    areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(220,38,38,.15)'},{offset:1,color:'rgba(220,38,38,0)'}]}}
+  },{
+    name:'5站均值',type:'line',data:avg,smooth:true,symbolSize:5,
+    lineStyle:{width:2,color:'#94a3b8',type:'dashed'},itemStyle:{color:'#94a3b8'}
+  }];
+  if (!isFy) trendSeries.push({
+    name:'凤阳(标杆)',type:'line',data:fy,smooth:true,symbolSize:5,
+    lineStyle:{width:2,color:'#16a34a',type:'dotted'},itemStyle:{color:'#16a34a'}
+  });
+  c1.setOption({
+    grid:{left:60,right:20,top:35,bottom:30},
+    tooltip:{trigger:'axis',valueFormatter:fmtFull},
+    legend:{top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:trendSeries
+  }, true);
+
+  // 单站成本饼图
+  const c2 = charts.s2 || (charts.s2 = echarts.init(document.getElementById('chart-spie')));
+  const g = m.groups;
+  const pieData = Object.entries(g).map(([k,v])=>({name:k,value:Math.round(v*100)/100})).filter(x=>x.value>0);
+  c2.setOption({
+    tooltip:{trigger:'item',formatter:p=>`${p.name}：${fmtFull(p.value)} 元（${p.percent}%）`},
+    legend:{type:'scroll',bottom:0,textStyle:{color:'#64748b',fontSize:11}},
+    series:[{
+      type:'pie', radius:['42%','68%'], center:['50%','45%'],
+      label:{formatter:'{d}%',fontSize:11,color:'#475569'},
+      itemStyle:{borderRadius:6,borderColor:'#fff',borderWidth:2},
+      data:pieData
+    }]
+  }, true);
+
+  // 单站业务趋势：新增企业柱 + 电话量线（双轴）
+  const c6 = charts.s3 || (charts.s3 = echarts.init(document.getElementById('chart-sbiz')));
+  c6.setOption({
+    grid:{left:55,right:60,top:40,bottom:30},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{data:['新增企业','电话量'],top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:[
+      {type:'value',name:'新增',axisLabel:{color:'#94a3b8'},splitLine:{lineStyle:{color:'#eef2f7'}}},
+      {type:'value',name:'电话',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{show:false}}
+    ],
+    series:[
+      {name:'新增企业',type:'bar',data:o.new_companies,barWidth:26,
+       itemStyle:{color:'#38bdf8',borderRadius:[4,4,0,0]}},
+      {name:'电话量',type:'line',yAxisIndex:1,data:o.calls,smooth:true,symbolSize:6,
+       lineStyle:{width:3,color:'#f59e0b'},itemStyle:{color:'#f59e0b'}}
+    ]
+  }, true);
+
+  // 单站收支剪刀差
+  const c7 = charts.s4 || (charts.s4 = echarts.init(document.getElementById('chart-sscissor')));
+  const gap = m.mExpense.map((e,i)=>Math.round((e - m.mIncome[i])*100)/100);
+  c7.setOption({
+    grid:{left:55,right:20,top:45,bottom:30},
+    tooltip:{trigger:'axis',valueFormatter:fmtFull},
+    legend:{data:['收入','支出','每月缺口'],top:0,right:0,textStyle:{color:'#64748b'}},
+    xAxis:{type:'category',data:MONTHS,axisLabel:{color:'#475569'},axisLine:{lineStyle:{color:'#cbd5e1'}}},
+    yAxis:{type:'value',axisLabel:{color:'#94a3b8',formatter:fmt},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:[
+      {name:'每月缺口',type:'bar',data:gap.map(v=>-v),barWidth:24,
+       itemStyle:{color:'rgba(220,38,38,.18)',borderRadius:[4,4,0,0]},tooltip:{valueFormatter:v=>fmtFull(Math.abs(v))}},
+      {name:'收入',type:'line',data:m.mIncome,smooth:true,symbolSize:6,
+       lineStyle:{width:3,color:'#2563eb'},itemStyle:{color:'#2563eb'}},
+      {name:'支出',type:'line',data:m.mExpense,smooth:true,symbolSize:6,
+       lineStyle:{width:3,color:'#dc2626'},itemStyle:{color:'#dc2626'}}
+    ]
+  }, true);
+
+  // 单站表格
+  const rows = Object.entries(g).map(([k,v])=>{
+    const val = Math.round(v*100)/100;
+    const ratio = m.costTotal ? (val/m.costTotal*100).toFixed(1) : '0.0';
+    return `<tr><td>${k}</td><td>${fmtFull(val)}</td><td>${ratio}%</td></tr>`;
+  }).join('');
+  document.getElementById('table-site').innerHTML =
+    `<thead><tr><th>科目</th><th>金额（元）</th><th>占本站支出比</th></tr></thead>
+     <tbody>${rows}<tr><td class="total">合计</td><td class="total">${fmtFull(m.costTotal)}</td><td>100%</td></tr></tbody>`;
+}
+
+window.addEventListener('resize', () => Object.values(charts).forEach(c => c && c.resize && c.resize()));
+</script>
+</body>
+</html>

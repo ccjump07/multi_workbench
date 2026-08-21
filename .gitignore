@@ -1,0 +1,14 @@
+# 备份和临时文件
+_archive/
+_*.html
+_*.bak
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

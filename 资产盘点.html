@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>站点资产信息盘点看板</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --line: #e2e8f0;
+    --primary: #2563eb;
+    --primary-d: #1e40af;
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --amber: #f59e0b;
+    --amber-bg: #fffbeb;
+    --blue: #3b82f6;
+    --blue-bg: #eff6ff;
+    --gray: #64748b;
+    --gray-bg: #f1f5f9;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,.08);
+    --mono: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 0 28px;
+    height: 62px;
+    display: flex; align-items: center; gap: 18px;
+    box-shadow: 0 4px 20px rgba(15,23,42,.25);
+  }
+  .topbar .logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+  .topbar .logo .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 0 0 4px rgba(16,185,129,.25); }
+  .topbar .src-info { font-size: 12px; color: rgba(255,255,255,.6); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .chip { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 14px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .chip .n { font-weight: 700; }
+  .chip.dirty { background: rgba(251,191,36,.18); border-color: rgba(251,191,36,.45); color: #fbbf24; }
+  .btn { border: none; border-radius: 9px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; display: inline-flex; align-items: center; gap: 7px; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: #10b981; color: #052e16; }
+  .btn.primary:hover { background: #34d399; box-shadow: 0 4px 14px rgba(16,185,129,.4); }
+  .btn.primary:disabled { background: #64748b; color: #e2e8f0; cursor: not-allowed; box-shadow: none; }
+  .btn.ghost { background: transparent; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.35); }
+  .btn.ghost:hover { background: rgba(255,255,255,.1); }
+  .btn.solid { background: var(--primary); color: #fff; }
+  .btn.solid:hover { background: var(--primary-d); }
+  .btn.lite { background: var(--blue-bg); color: var(--primary-d); }
+
+  /* ===== 主容器 ===== */
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 24px 28px 60px; }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--ink-2); margin: 26px 0 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .section-title::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--primary); }
+  .tt-note { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+
+  /* ===== KPI 卡片 ===== */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .kpi::after { content: ""; position: absolute; right: -22px; top: -22px; width: 72px; height: 72px; border-radius: 50%; background: var(--kpi-bg, var(--blue-bg)); opacity: .7; }
+  .kpi .label { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+  .kpi .value { font-size: 30px; font-weight: 800; line-height: 1.2; margin-top: 2px; letter-spacing: -.5px; }
+  .kpi .sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .kpi.bad { --kpi-bg: var(--red-bg); } .kpi.bad .value { color: var(--red); }
+  .kpi.good { --kpi-bg: var(--green-bg); } .kpi.good .value { color: var(--green); }
+  .kpi.blue .value { color: var(--primary); }
+  .kpi.corp { --kpi-bg: var(--blue-bg); } .kpi.corp .value { color: var(--primary-d); }
+
+  /* ===== 站点卡片 ===== */
+  .site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .site-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; position: relative; }
+  .site-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .site-card .head { display: flex; align-items: center; gap: 10px; }
+  .site-card .name { font-size: 17px; font-weight: 800; }
+  .site-card .stage { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--blue-bg); color: var(--primary-d); }
+  .site-card .stage.warn { background: var(--amber-bg); color: #b45309; }
+  .site-card .stage.new { background: var(--gray-bg); color: var(--gray); }
+  .site-card .badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--red-bg); color: var(--red); }
+  .site-card .badge.zero { background: var(--green-bg); color: var(--green); }
+  .site-card .desc { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .site-card .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .site-card .stat { text-align: center; background: var(--bg); border-radius: 10px; padding: 8px 4px; }
+  .site-card .stat .num { font-size: 16px; font-weight: 800; }
+  .site-card .stat .lbl { font-size: 10px; color: var(--ink-3); margin-top: 1px; }
+  .site-card .stat .num.bad { color: var(--red); }
+  .site-card .stat .num.good { color: var(--green); }
+  .site-card .stat .num.corp { color: var(--primary-d); }
+
+  /* ===== 数据框架（公众号/小程序） ===== */
+  .df-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .df-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .df-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #f8fafc, #fff); }
+  .df-title { font-size: 15px; font-weight: 800; }
+  .df-badge { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--amber-bg); color: #b45309; }
+  .df-dim { font-size: 12px; color: var(--ink-2); padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--blue-bg); line-height: 1.9; }
+  .df-dim b { color: var(--primary-d); }
+  .df-card .tbl-scroll { overflow: auto; max-height: 320px; }
+  .df-card table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .df-card th { background: #f8fafc; color: var(--ink-2); font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  .df-card td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: var(--ink-3); text-align: center; }
+  .df-card .empty-hint { padding: 30px; text-align: center; color: var(--ink-3); }
+
+  /* ===== Tab 栏 ===== */
+  .tabbar { display: flex; gap: 6px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow); margin-top: 26px; }
+  .tab { border: none; background: transparent; padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; display: flex; align-items: center; gap: 7px; transition: background .12s, color .12s; }
+  .tab:hover { background: var(--bg); }
+  .tab.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(37,99,235,.3); }
+  .tab .cnt { font-size: 11px; background: rgba(0,0,0,.08); padding: 1px 7px; border-radius: 999px; }
+  .tab.active .cnt { background: rgba(255,255,255,.25); }
+
+  /* ===== 表格 ===== */
+  .table-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 14px; overflow: hidden; }
+  .table-toolbar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .table-toolbar .tt-title { font-weight: 700; font-size: 14px; }
+  .table-toolbar .tt-hint { font-size: 12px; color: var(--ink-3); flex: 1; min-width: 220px; }
+  .search-box { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 13px; background: var(--bg); }
+  .search-box:focus { outline: 2px solid var(--primary); background: #fff; }
+  .search-input { width: 190px; }
+  .tbl-scroll { overflow: auto; max-height: 560px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  thead th { position: sticky; top: 0; z-index: 5; background: #f8fafc; color: var(--ink-2); font-weight: 600; font-size: 12px; text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  tbody td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  tbody tr:hover { background: #eff6ff; }
+  td.cell { cursor: text; position: relative; }
+  td.cell:hover { background: #fef9c3; outline: 1px dashed #fbbf24; outline-offset: -1px; }
+  td.cell.dirty { background: #fefce8 !important; box-shadow: inset 3px 0 0 #f59e0b; }
+  td.cell.readonly { cursor: default; }
+  td.cell.readonly:hover { background: transparent; outline: none; }
+  td.num { font-family: var(--mono); font-size: 12.5px; }
+  .cell-input { width: 100%; border: 2px solid var(--primary); border-radius: 6px; padding: 4px 6px; font-size: 13px; font-family: inherit; box-shadow: 0 0 0 3px rgba(37,99,235,.15); background: #fff; z-index: 10; position: relative; min-width: 90px; }
+  textarea.cell-input { resize: vertical; min-height: 44px; line-height: 1.5; }
+
+  /* ===== 状态徽章 ===== */
+  .badge-st { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.5; }
+  .badge-st.ok { background: var(--green-bg); color: #047857; }
+  .badge-st.bad { background: var(--red-bg); color: #b91c1c; }
+  .badge-st.warn { background: var(--amber-bg); color: #b45309; }
+  .badge-st.info { background: var(--blue-bg); color: #1d4ed8; }
+  .badge-st.off { background: var(--gray-bg); color: var(--gray); }
+  .badge-exp { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--red-bg); color: #b91c1c; margin-left: 6px; }
+
+  /* ===== Toast ===== */
+  .toast-wrap { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+  .toast { background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; animation: toastIn .25s ease; transition: opacity .3s; }
+  .toast.ok { background: #065f46; }
+  .toast.err { background: #7f1d1d; }
+  @keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* ===== 新增记录弹窗 ===== */
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; z-index: 90; }
+  .modal { background: #fff; border-radius: 16px; box-shadow: var(--shadow-lg); width: 520px; max-width: 92vw; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .modal-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .mf { display: flex; flex-direction: column; gap: 4px; }
+  .mf.full { grid-column: 1 / -1; }
+  .mf label { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .mf input { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+  .mf input:focus { outline: 2px solid var(--primary); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+  .empty-hint { padding: 40px; text-align: center; color: var(--ink-3); }
+  .footnote { margin-top: 30px; text-align: center; color: var(--ink-3); font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .df-grid { grid-template-columns: 1fr; }
+    .wrap { padding: 16px; }
+    .topbar { padding: 0 16px; gap: 8px; }
+    .src-info { display: none; }
+    .chip { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="dot"></span>资产盘点看板</div>
+  <div class="src-info" id="srcInfo">数据源：站点资产信息统计-保罗.xlsx · 12 张工作表</div>
+  <div class="right">
+    <span class="chip" id="editChip">未保存修改 <span class="n" id="editCount">0</span></span>
+    <button class="btn primary" id="btnSync" disabled>同步到 Excel</button>
+    <button class="btn ghost" id="btnExport">导出备份</button>
+    <button class="btn ghost" id="btnReset" title="撤销全部看板内修改">重置</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="section-title">全局总览</div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="section-title">站点资产分布</div>
+  <div class="site-grid" id="siteGrid"></div>
+
+  <div class="section-title">公众号 &amp; 小程序数据分析
+    <span class="tt-note">（维度框架已就绪，数据待接入——后续提供账号密码后定时抓取，也可先手工补充）</span>
+  </div>
+  <div class="df-grid" id="dfGrid"></div>
+
+  <div class="section-title">资产明细 · 点击单元格直接编辑，Enter 确认，修改自动保存在本机浏览器</div>
+  <div class="tabbar" id="tabbar"></div>
+  <div class="table-card">
+    <div class="table-toolbar">
+      <span class="tt-title" id="ttTitle"></span>
+      <span class="tt-hint">黄色底 = 已修改未同步；「同步到 Excel」将修改写回源表；「导出备份」可存档</span>
+      <select class="search-box" id="siteFilter" title="按站点筛选"></select>
+      <select class="search-box" id="statusFilter" title="按状态筛选" style="display:none"></select>
+      <input class="search-box search-input" id="searchBox" placeholder="搜索关键字…">
+      <button class="btn lite" id="btnAddRow" style="display:none">＋ 新增记录</button>
+    </div>
+    <div class="tbl-scroll" id="tblScroll"></div>
+  </div>
+</div>
+
+<!-- 新增记录弹窗 -->
+<div class="modal-mask" id="addModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">新增记录</div>
+    <div class="modal-body" id="addModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnAddCancel" style="color:var(--ink-2);border-color:var(--line)">取消</button>
+      <button class="btn solid" id="btnAddSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="siteList"></datalist>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="data/data.js"></script>
+<script>
+"use strict";
+
+/* ================= 基础 ================= */
+const D = window.ASSETS_DATA;
+const VIEWS = D.views;
+const SITES = D.meta.sites;
+const SITE_META = D.meta.site_meta || {};
+const VIRTUAL_UPDATE_COLS = D.meta.virtual_cols || {};   // 视图 -> 更新时间列索引
+const APPEND_POINTS = D.meta.append_points || {};        // 视图 -> {sheet, start_row, columns}
+const LS_KEY = "wb_assets_changes_v2";
+
+let changes = {};        // "view:row:col" -> value
+let currentTab = "wechat";
+let editing = null;      // {mode, view, rowIdx, colIdx, td, input}
+
+/* ================= 视图表定义 ================= */
+const TABS = [
+  { id: "wechat", label: "微信账号", siteCol: 0, statusCol: 5, statusFilter: true },
+  { id: "phone", label: "手机卡", siteCol: 0 },
+  { id: "recharge", label: "手机充值", siteCol: 0 },
+  { id: "hardware", label: "电脑&手机", siteCol: 0 },
+  { id: "account", label: "账号管理", siteCol: 1 },
+  { id: "staff", label: "员工", siteCol: 1 },
+  { id: "purchase", label: "物料采购", siteCol: 0, addRow: true },
+];
+/* 派生列：仅展示、不可编辑（即便有值） */
+const DERIVED_COLS = { phone: [7] };
+const STATUS_OPTIONS = ["正常", "在用", "封停", "需处理", "注销", "空号", "AI外呼", "中台", "备用", "新号"];
+/* 账号管理按平台类型分组展示的顺序 */
+const PLATFORM_ORDER = ["企业微信", "微信", "服务号", "公众号", "小程序", "抖音小程序", "抖音", "视频号", "企微社群"];
+function platformRank(name) {
+  const i = PLATFORM_ORDER.indexOf(name);
+  return i === -1 ? PLATFORM_ORDER.length : i;
+}
+const columnsOf = t => t.columns || (VIEWS[t.id] && VIEWS[t.id].columns) || [];
+
+/* ================= 变更管理 ================= */
+function loadChanges() {
+  try {
+    const s = localStorage.getItem(LS_KEY);
+    if (!s) return {};
+    const obj = JSON.parse(s);
+    // 清理旧版"原始表格"残留的修改记录
+    Object.keys(obj).forEach(k => { if (k.startsWith("raw:")) delete obj[k]; });
+    return obj;
+  } catch (e) { return {}; }
+}
+function saveChanges() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(changes)); } catch (e) {}
+  const n = Object.keys(changes).length;
+  document.getElementById("editCount").textContent = n;
+  document.getElementById("editChip").classList.toggle("dirty", n > 0);
+  document.getElementById("btnSync").disabled = n === 0;
+}
+function appliedValue(key, original) {
+  return (key in changes) ? changes[key] : original;
+}
+
+/* ================= 工具 ================= */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function parseNum(s) {
+  if (!s) return 0;
+  const m = String(s).replace(/,/g, "").match(/[\d.]+/);
+  return m ? parseFloat(m[0]) : 0;
+}
+function parseDateStr(s) {
+  const m = String(s || "").match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function daysUntil(s) {
+  const d = parseDateStr(s);
+  return d ? Math.round((d - new Date()) / 86400000) : null;
+}
+function nowStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* ================= 统计 ================= */
+function siteStats() {
+  const stats = {};
+  SITES.forEach(s => stats[s] = { wechat: 0, corp: 0, phone: 0, phone_dev: 0, computer: 0, staff: 0, gzh: 0, video: 0, douyin: 0, bad: 0 });
+  VIEWS.wechat.rows.forEach(r => {
+    const s = r.cells[0];
+    if (!stats[s]) return;
+    if (r.cells[2] === "企微") stats[s].corp++;
+    else stats[s].wechat++;
+    if (r.cells[5] === "封停" || r.cells[5] === "需处理") stats[s].bad++;
+  });
+  VIEWS.phone.rows.forEach(r => { const s = r.cells[0]; if (stats[s]) stats[s].phone++; });
+  VIEWS.hardware.rows.forEach(r => {
+    const s = r.cells[0]; if (!stats[s]) return;
+    if (String(r.cells[1] || "") === "手机") stats[s].phone_dev++;
+    else stats[s].computer++;
+  });
+  VIEWS.staff.rows.forEach(r => { const s = r.cells[1]; if (stats[s]) stats[s].staff++; });
+  VIEWS.account.rows.forEach(r => {
+    const s = r.cells[1], p = r.cells[0];
+    if (!stats[s]) return;
+    if (p === "企业微信") stats[s].corp++;
+    else if (p === "公众号" || p === "服务号") stats[s].gzh++;
+    else if (p === "视频号") stats[s].video++;
+    else if (p === "抖音") stats[s].douyin++;
+  });
+  return stats;
+}
+function badgeClass(st) {
+  const s = String(st || "");
+  if (["正常", "在用", "正常（在用）"].includes(s)) return "ok";
+  if (["封停", "注销", "空号", "AI外呼注销"].includes(s)) return "bad";
+  if (s === "需处理" || s === "中台" || s === "运营" || s === "AI外呼" || s === "新号") return "warn";
+  if (!s) return "off";
+  return "info";
+}
+function statusBadge(st) {
+  return '<span class="badge-st ' + badgeClass(st) + '">' + esc(st || "—") + '</span>';
+}
+
+/* ================= KPI（微信/企微分开，无新媒体聚合） ================= */
+function renderKPI() {
+  let ge = 0, corp = 0, bad = 0, hwPhone = 0, hwPc = 0;
+  VIEWS.wechat.rows.forEach(r => {
+    if (r.cells[2] === "企微") corp++;
+    else ge++;
+    if (r.cells[5] === "封停" || r.cells[5] === "需处理") bad++;
+  });
+  VIEWS.account.rows.forEach(r => { if (r.cells[0] === "企业微信") corp++; });
+  VIEWS.hardware.rows.forEach(r => {
+    if (String(r.cells[1] || "") === "手机") hwPhone++;
+    else hwPc++;
+  });
+  const cards = [
+    { label: "站点", value: SITES.length, sub: "凤阳 · 忻州 · 界首 · 怀远 · 固镇 · 高平", cls: "blue" },
+    { label: "微信（个微）", value: ge, sub: "个人微信号", cls: "good" },
+    { label: "企业微信", value: corp, sub: "含企微明细 + 认证企微", cls: "corp" },
+    { label: "异常账号", value: bad, sub: "封停 / 需处理", cls: "bad" },
+    { label: "手机卡", value: VIEWS.phone.rows.length, sub: "含话费充值记录", cls: "" },
+    { label: "工作手机", value: hwPhone, sub: "硬件设备 · 手机", cls: "" },
+    { label: "电脑", value: hwPc, sub: "台式 + 笔记本", cls: "" },
+    { label: "员工", value: VIEWS.staff.rows.length, sub: "各站花名册", cls: "" },
+  ];
+  document.getElementById("kpiGrid").innerHTML = cards.map(c =>
+    '<div class="kpi ' + c.cls + '"><div class="label">' + c.label + '</div><div class="value">' + c.value + '</div><div class="sub">' + esc(c.sub) + '</div></div>'
+  ).join("");
+}
+
+/* ================= 站点卡片 ================= */
+function renderSites() {
+  const stats = siteStats();
+  document.getElementById("siteGrid").innerHTML = SITES.map(s => {
+    const m = SITE_META[s] || { stage: "", desc: "" };
+    const st = stats[s] || {};
+    let stageCls = "";
+    if ((m.stage || "").includes("瓶颈")) stageCls = "warn";
+    else if ((m.stage || "").includes("冷启动") || (m.stage || "").includes("新")) stageCls = "new";
+    const bad = st.bad || 0;
+    return '<div class="site-card">' +
+      '<div class="head"><span class="name">' + s + '</span>' +
+      '<span class="stage ' + stageCls + '">' + esc(m.stage || "—") + '</span>' +
+      '<span class="badge ' + (bad ? "" : "zero") + '">' + (bad ? "⚠ " + bad + " 个异常" : "全部正常") + '</span></div>' +
+      '<div class="desc">' + esc(m.desc || "") + '</div>' +
+      '<div class="stats">' +
+      statItem(st.wechat, "微信", "") +
+      statItem(st.corp, "企业微信", "corp") +
+      statItem(st.phone, "手机卡", "") +
+      statItem(st.phone_dev, "工作手机", "") +
+      statItem(st.computer, "电脑", "") +
+      statItem(st.staff, "人员", "") +
+      statItem(st.gzh, "公众号", "") +
+      statItem(st.video, "视频号", "") +
+      statItem(st.douyin, "抖音号", "") +
+      '</div></div>';
+  }).join("");
+}
+function statItem(n, l, cls) {
+  return '<div class="stat"><div class="num ' + (cls || "") + '">' + (n || 0) + '</div><div class="lbl">' + l + '</div></div>';
+}
+
+/* ================= 公众号 & 小程序数据框架 ================= */
+function renderDFrame() {
+  const gzhCols = VIEWS.gzh_data.columns;
+  const xcxCols = VIEWS.xcx_data.columns;
+  document.getElementById("dfGrid").innerHTML =
+    dfCard("公众号数据", "待接入", "覆盖订阅号 + 服务号",
+      '<b>粉丝增长：</b>粉丝总数 · 新增关注 · 取消关注 · 净增关注<br>' +
+      '<b>内容表现：</b>发文数 · 总阅读 · 平均阅读 · 转发 · 点赞 · 在看<br>' +
+      '<b>建议：</b>按周 / 月出报表，重点盯净增关注与平均阅读趋势',
+      gzhCols, "暂无数据 · 接入公众号后台后自动更新") +
+    dfCard("小程序数据", "待接入", "覆盖招聘小程序",
+      '<b>流量表现：</b>访问人数 · 访问次数 · 新增用户 · 人均时长<br>' +
+      '<b>转化效果：</b>职位浏览 · 投递数 · 收藏数 · 分享数<br>' +
+      '<b>建议：</b>盯「访问 → 投递」转化率，投递量即招聘平台的收益核心',
+      xcxCols, "暂无数据 · 接入小程序后台后自动更新");
+}
+function dfCard(title, badge, sub, dim, cols, emptyTxt) {
+  return '<div class="df-card">' +
+    '<div class="df-head"><span class="df-title">' + title + '</span><span class="df-badge">' + badge + '</span><span style="font-size:12px;color:var(--ink-3);flex:1;text-align:right">' + sub + '</span></div>' +
+    '<div class="df-dim">' + dim + '</div>' +
+    '<div class="tbl-scroll"><table><thead><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead>' +
+    '<tbody><tr><td colspan="' + cols.length + '" class="empty-hint">' + emptyTxt + '</td></tr></tbody></table></div>' +
+    '</div>';
+}
+
+/* ================= Tab ================= */
+function renderTabbar() {
+  let html = TABS.map(t => {
+    const cnt = VIEWS[t.id] ? VIEWS[t.id].rows.length : 0;
+    return '<button class="tab' + (t.id === currentTab ? " active" : "") + '" data-tab="' + t.id + '">' +
+      t.label + ' <span class="cnt">' + cnt + '</span></button>';
+  }).join("");
+  document.getElementById("tabbar").innerHTML = html;
+  document.querySelectorAll(".tab").forEach(b => {
+    b.addEventListener("click", () => {
+      if (editing) commitEdit();
+      currentTab = b.dataset.tab;
+      renderTabbar();
+      renderTable();
+    });
+  });
+}
+
+/* ================= 表格渲染 ================= */
+function renderSiteFilter() {
+  const sel = document.getElementById("siteFilter");
+  let html = '<option value="">全部站点</option>';
+  SITES.forEach(s => { html += '<option value="' + esc(s) + '">' + esc(s) + '</option>'; });
+  sel.innerHTML = html;
+  document.getElementById("siteList").innerHTML =
+    SITES.map(s => '<option value="' + esc(s) + '">').join('') +
+    '<option value="AI外呼"><option value="中台">';
+}
+
+function renderStatusFilter() {
+  const sel = document.getElementById("statusFilter");
+  const tab = TABS.find(t => t.id === currentTab);
+  sel.style.display = (tab && tab.statusFilter) ? "" : "none";
+  if (!tab || !tab.statusFilter) return;
+  if (sel.options.length) return;
+  let html = '<option value="">全部状态</option>';
+  STATUS_OPTIONS.forEach(o => { html += '<option value="' + esc(o) + '">' + esc(o) + '</option>'; });
+  sel.innerHTML = html;
+}
+
+function renderTable() {
+  const search = document.getElementById("searchBox").value.trim().toLowerCase();
+  const siteF = document.getElementById("siteFilter").value;
+  const statusF = document.getElementById("statusFilter").value;
+  const tblScroll = document.getElementById("tblScroll");
+  const btnAdd = document.getElementById("btnAddRow");
+
+  const tab = TABS.find(t => t.id === currentTab);
+  const view = VIEWS[currentTab];
+  const cols = columnsOf(tab);
+  document.getElementById("ttTitle").textContent = tab.label;
+  btnAdd.style.display = tab.addRow ? "" : "none";
+  renderStatusFilter();
+
+  const rows = view.rows
+    .map((r, idx) => ({ r, idx }))
+    .filter(item => {
+      if (siteF && tab.siteCol !== undefined && item.r.cells[tab.siteCol] !== siteF) return false;
+      if (statusF && tab.statusCol !== undefined && item.r.cells[tab.statusCol] !== statusF) return false;
+      if (search && !item.r.cells.some(c => String(c).toLowerCase().includes(search))) return false;
+      return true;
+    });
+  // 账号管理：同类项上下连在一起展示（按平台分组，组内按站点顺序）
+  if (tab.id === "account") {
+    rows.sort((a, b) => {
+      const pa = platformRank(a.r.cells[0]), pb = platformRank(b.r.cells[0]);
+      if (pa !== pb) return pa - pb;
+      const sa = SITES.indexOf(a.r.cells[tab.siteCol]), sb = SITES.indexOf(b.r.cells[tab.siteCol]);
+      return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
+    });
+  }
+
+  let html = '<table><thead><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach(item => {
+    const { r, idx } = item;
+    html += '<tr>';
+    cols.forEach((c, ci) => {
+      const key = currentTab + ":" + idx + ":" + ci;
+      const rawV = r.cells[ci] || "";
+      const val = appliedValue(key, rawV);
+      const src = r.src && r.src[ci];
+      // 可编辑：有源坐标（可写回），或 无源坐标但有非空推断值（如界首电信卡的"电信"运营商、状态推断列）——可在看板改，同步时跳过
+      const isDerived = DERIVED_COLS[view] && DERIVED_COLS[view].includes(ci);
+      const isEditable = !isDerived && (!!src || rawV.trim() !== "");
+      const dirty = (key in changes) ? " dirty" : "";
+      let inner;
+      if (tab.statusCol === ci) {
+        inner = statusBadge(val);
+      } else {
+        inner = esc(val);
+      }
+      // 账号管理：到期时间列到期提醒（ci===10）
+      if (currentTab === "account" && ci === 10 && val) {
+        const d = daysUntil(val);
+        if (d !== null && d <= 90) inner += ' <span class="badge-exp">' + (d < 0 ? "已到期" : d + " 天后到期") + '</span>';
+      }
+      html += '<td class="cell' + (isEditable ? "" : " readonly") + dirty + '" data-mode="view" data-view="' + currentTab +
+        '" data-row="' + idx + '" data-col="' + ci + '">' + inner + '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  if (rows.length === 0) {
+    html = '<div class="empty-hint">' +
+      (view.rows.length === 0 && !siteF && !search ? '暂无数据' + (tab.addRow ? '，点击右上角「＋ 新增记录」添加' : '') : '没有匹配的记录') +
+      '</div>';
+  }
+  tblScroll.innerHTML = html;
+}
+
+/* ================= 编辑 ================= */
+document.getElementById("tblScroll").addEventListener("click", e => {
+  const td = e.target.closest("td.cell");
+  if (!td) return;
+  if (td.classList.contains("readonly")) return;
+  if (editing) {
+    if (editing.td === td) return;
+    commitEdit();
+  }
+  startEdit(td);
+});
+
+document.addEventListener("keydown", e => {
+  if (!editing) return;
+  if (e.key === "Enter") { e.preventDefault(); commitEdit(); }
+  else if (e.key === "Escape") { cancelEdit(); }
+});
+
+function startEdit(td) {
+  const view = td.dataset.view;
+  const rowIdx = +td.dataset.row, colIdx = +td.dataset.col;
+  const tab = TABS.find(t => t.id === view);
+  const r = VIEWS[view].rows[rowIdx];
+  const original = r.cells[colIdx] || "";
+  const key = view + ":" + rowIdx + ":" + colIdx;
+  let current = appliedValue(key, original);
+  let input;
+  if (tab.statusCol === colIdx) {
+    input = document.createElement("select");
+    ["", "正常", "在用", "封停", "需处理", "注销", "空号", "AI外呼", "中台", "备用", "新号"].forEach(o => {
+      const op = document.createElement("option");
+      op.value = o; op.textContent = o || "（空）";
+      if (o === current) op.selected = true;
+      input.appendChild(op);
+    });
+  } else {
+    input = document.createElement("input");
+    // 账号管理"更新时间"列：默认填入当前时间
+    if (VIRTUAL_UPDATE_COLS[view] === colIdx && !current) current = nowStr();
+    input.value = current;
+    input.classList.add("cell-input");
+  }
+  editing = { mode: "view", view, rowIdx, colIdx, td, input };
+  td.textContent = "";
+  td.appendChild(input);
+  input.focus();
+}
+
+function commitEdit() {
+  if (!editing) return;
+  const { input } = editing;
+  const view = editing.view, rowIdx = editing.rowIdx;
+  const original = VIEWS[view].rows[rowIdx].cells[editing.colIdx] || "";
+  const key = view + ":" + rowIdx + ":" + editing.colIdx;
+  const value = input.value;
+  if (value !== original) changes[key] = value;
+  else delete changes[key];
+
+  // 账号管理：编辑其他字段后，自动给"更新时间"列打时间戳
+  const upCol = VIRTUAL_UPDATE_COLS[view];
+  if (upCol !== undefined && editing.colIdx !== upCol) {
+    changes[view + ":" + rowIdx + ":" + upCol] = nowStr();
+  }
+  editing = null;
+  saveChanges();
+  renderTable();
+  renderKPI(); renderSites();   // 明细修改 → 总览/站点联动
+}
+
+function cancelEdit() {
+  editing = null;
+  renderTable();
+}
+
+/* ================= 新增记录（物料采购） ================= */
+function openAddModal() {
+  const tab = TABS.find(t => t.id === currentTab);
+  const ap = APPEND_POINTS[currentTab];
+  if (!tab || !ap) return;
+  const fields = ap.columns;
+  document.getElementById("addModalBody").innerHTML = fields.map((f, i) => {
+    let ctrl;
+    if (i === 0) {  // 站点列：下拉选择 + 可输入
+      ctrl = '<input list="siteList" id="mf' + i + '" placeholder="选择或输入站点">';
+    } else {
+      ctrl = '<input id="mf' + i + '" placeholder="请输入">';
+    }
+    return '<div class="mf' + (fields.length > 6 && i === fields.length - 1 ? " full" : "") + '"><label>' + esc(f) + '</label>' + ctrl + '</div>';
+  }).join('');
+  document.getElementById("addModal").style.display = "flex";
+  setTimeout(() => { const el = document.getElementById("mf0"); if (el) el.focus(); }, 50);
+}
+function closeAddModal() {
+  document.getElementById("addModal").style.display = "none";
+}
+function submitAddModal() {
+  const ap = APPEND_POINTS[currentTab];
+  if (!ap) return;
+  const values = ap.columns.map((_, i) => {
+    const el = document.getElementById("mf" + i);
+    return el ? el.value.trim() : "";
+  });
+  if (!values.some(v => v)) { toast("请至少填写一项", "err"); return; }
+  fetch("/api/append", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sheet: ap.sheet, values }),
+  }).then(r => r.json()).then(d => {
+    if (d.ok) {
+      // 本地插入新行（src 指向新坐标），保持只读打开也能看到
+      VIEWS[currentTab].rows.push({
+        cells: values,
+        src: values.map((_, i) => [ap.sheet, d.row, i + 1])
+      });
+      closeAddModal();
+      saveChanges();
+      renderTabbar(); renderTable(); renderKPI(); renderSites();
+      toast("已新增记录（Excel 行 " + d.row + "）", "ok");
+    } else {
+      toast("新增失败：" + (d.error || "未知错误"), "err");
+    }
+  }).catch(() => toast("无法连接本地服务：请启动 server.py 后再新增", "err"));
+}
+document.getElementById("btnAddRow").addEventListener("click", openAddModal);
+document.getElementById("btnAddCancel").addEventListener("click", closeAddModal);
+document.getElementById("btnAddSave").addEventListener("click", submitAddModal);
+
+/* ================= 同步 / 导出 / 重置 ================= */
+async function syncToExcel() {
+  const keys = Object.keys(changes);
+  if (keys.length === 0) return;
+  const payload = [];
+  const manual_edits = {};  // 收集拆分行的手动编辑
+  let skipped = 0;   // 看板派生字段 / 推断值 / 更新时间：无源坐标，仅保存在浏览器
+  keys.forEach(k => {
+    const parts = k.split(":");
+    const view = parts[0], rowIdx = +parts[1], colIdx = +parts[2];
+    const src = VIEWS[view].rows[rowIdx].src[colIdx];
+    if (!src) { skipped++; return; }
+    
+    // 拆分行手动编辑：src = ["manual", viewIdx, colIdx]
+    if (src[0] === "manual") {
+      const manual_key = `${view}:${rowIdx}:${colIdx}`;
+      manual_edits[manual_key] = changes[k];
+      return;
+    }
+    
+    if (Array.isArray(src[0])) {
+      // 多单元格字段（如充值记录多列）：按 " / " 或换行拆分写回
+      const partsV = String(changes[k]).split(/\s*\/\s*|\n+/).map(s => s.trim()).filter(Boolean);
+      src.forEach((coord, i) => {
+        payload.push({ sheet: coord[0], row: coord[1], col: coord[2], value: i < partsV.length ? partsV[i] : "" });
+      });
+    } else {
+      payload.push({ sheet: src[0], row: src[1], col: src[2], value: changes[k] });
+    }
+  });
+  
+  if (payload.length === 0 && Object.keys(manual_edits).length === 0) {
+    toast("没有可写回源表的修改" + (skipped ? "（" + skipped + " 处为推断值/派生字段，仅保存在浏览器）" : ""), "err");
+    return;
+  }
+  
+  try {
+    const promises = [];
+    
+    // 1. 保存普通修改到 Excel
+    if (payload.length > 0) {
+      promises.push(
+        fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ changes: payload }),
+        }).then(r => r.json())
+      );
+    }
+    
+    // 2. 保存拆分行手动编辑到服务器
+    if (Object.keys(manual_edits).length > 0) {
+      promises.push(
+        fetch("/api/save_manual", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ edits: manual_edits }),
+        }).then(r => r.json())
+      );
+    }
+    
+    const results = await Promise.all(promises);
+    
+    // 检查所有请求是否成功
+    const failed = results.find(r => !r.ok);
+    if (failed) {
+      toast("同步失败：" + (failed.error || "未知错误"), "err");
+      return;
+    }
+    
+    // 成功提示
+    const messages = [];
+    if (payload.length > 0) {
+      messages.push(`${payload.length} 处修改已同步到 Excel`);
+    }
+    if (Object.keys(manual_edits).length > 0) {
+      messages.push(`${Object.keys(manual_edits).length} 处拆分行编辑已保存`);
+    }
+    if (skipped > 0) {
+      messages.push(`${skipped} 处推断值仅保存在浏览器`);
+    }
+    
+    toast(messages.join("；"), "ok");
+    changes = {};
+    saveChanges();
+    renderTable();
+  } catch (e) {
+    toast("无法连接本地服务：请启动 server.py 后再同步；也可用「导出备份」保留修改。", "err");
+  }
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({
+    exported_at: new Date().toISOString(),
+    data_version: "2026-08-19",
+    changes
+  }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "资产盘点_修改备份_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("已导出修改备份（JSON）", "ok");
+}
+
+function resetChanges() {
+  if (Object.keys(changes).length === 0) return;
+  if (!confirm("确定撤销全部未同步的修改？此操作不可恢复。")) return;
+  changes = {};
+  saveChanges();
+  renderTable();
+  renderKPI();
+  renderSites();
+}
+
+document.getElementById("btnSync").addEventListener("click", syncToExcel);
+document.getElementById("btnExport").addEventListener("click", exportBackup);
+document.getElementById("btnReset").addEventListener("click", resetChanges);
+document.getElementById("searchBox").addEventListener("input", () => {
+  if (editing) commitEdit();
+  renderTable();
+});
+document.getElementById("siteFilter").addEventListener("change", () => {
+  if (editing) commitEdit();
+  renderTable();
+});
+document.getElementById("statusFilter").addEventListener("change", () => {
+  if (editing) commitEdit();
+  renderTable();
+});
+
+/* ================= Toast ================= */
+function toast(msg, type) {
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast " + (type || "");
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; }, 2600);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ================= 初始化 ================= */
+changes = loadChanges();
+renderSiteFilter();
+renderKPI();
+renderSites();
+renderDFrame();
+renderTabbar();
+renderTable();
+saveChanges();
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分层指标板块</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; margin: 0; padding: 20px; background: #f5f7fa; }
+        .section { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .page-title { font-size: 22px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+        .page-sub { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .panel { background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; }
+        .panel-head { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .stage { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+        .s-mature { background: #dbeafe; color: #1e40af; }
+        .s-bottleneck { background: #fee2e2; color: #991b1b; }
+        .s-grow { background: #d1fae5; color: #065f46; }
+        .s-cold { background: #e0e7ff; color: #3730a3; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        td { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; }
+        td:first-child { color: #6b7280; width: 40%; }
+        td:nth-child(2) { font-weight: 600; color: #111827; }
+        td:nth-child(3) { color: #6b7280; width: 40%; }
+        td:nth-child(4) { font-weight: 600; color: #111827; }
+        tr:last-child td { border-bottom: none; }
+        .warn { color: #dc2626; }
+    </style>
+</head>
+<body>
+<div class="section" id="stage">
+    <div class="page-title">分层指标板块</div>
+    <div class="page-sub">独立成栏 · 按站点阶段给不同健康度视角（避免统一 KPI 误判）· 指标重心先以 AI 维度搭，后续优化</div>
+    
+    <script id="layered-data">
+/*__LAYERED_DATA_START__*/
+window.LAYERED_DATA = {
+    "fy_mature": {
+        "renew_rate": "68%",
+        "active_rate": "71%",
+        "arpu": "¥1,180",
+        "expiry_recovery": "54%"
+    },
+    "xz_bottleneck": {
+        "avg_follow": "113",
+        "dist": "360/190/130",
+        "coverage": "61%",
+        "call_quality": "待提升"
+    },
+    "js_growth": {
+        "new_company": "73",
+        "reviewed": "68",
+        "recruiting": "268",
+        "new_sign": "29"
+    },
+    "cold_start": {
+        "sop_rate": "92%",
+        "accumulation": "+49/月",
+        "ground_promo": "120",
+        "zero_break": "已破零"
+    }
+};
+/*__LAYERED_DATA_END__*/
+    </script>
+    
+    <div class="cards" style="flex-direction:column; gap:14px;">
+        <div class="panel"><div class="panel-head"><span class="stage s-mature">成熟期</span> 凤阳 · 存量经营质量</div>
+            <table><tbody><tr>
+                <td>续费率</td><td><b id="fy-renew-rate">68%</b></td>
+                <td>在招会员活跃率</td><td><b id="fy-active-rate">71%</b></td>
+                <td>ARPU</td><td><b id="fy-arpu">¥1,180</b></td>
+                <td>到期回收率</td><td><b id="fy-expiry-recovery">54%</b></td>
+            </tr></tbody></table>
+        </div>
+        
+        <div class="panel"><div class="panel-head"><span class="stage s-bottleneck">瓶颈期</span> 忻州 · 人的行为质量</div>
+            <table><tbody><tr>
+                <td>人均有效跟进</td><td class="warn"><b id="xz-avg-follow">113</b></td>
+                <td>1-2-3次分布</td><td><b id="xz-dist">360/190/130</b></td>
+                <td>客户覆盖率</td><td class="warn"><b id="xz-coverage">61%</b></td>
+                <td>通话质量</td><td class="warn"><b id="xz-call-quality">待提升</b></td>
+            </tr></tbody></table>
+        </div>
+        
+        <div class="panel"><div class="panel-head"><span class="stage s-grow">成长期</span> 界首 · 跑通规模</div>
+            <table><tbody><tr>
+                <td>新增企业</td><td><b id="js-new-company">73</b></td>
+                <td>已审核新增</td><td><b id="js-reviewed">68</b></td>
+                <td>在招客户</td><td><b id="js-recruiting">268</b></td>
+                <td>新签单量</td><td><b id="js-new-sign">29</b></td>
+            </tr></tbody></table>
+        </div>
+        
+        <div class="panel"><div class="panel-head"><span class="stage s-cold">冷启动</span> 怀远 / 固镇 · 验证模式能跑通</div>
+            <table><tbody><tr>
+                <td>SOP执行率(日报提交)</td><td><b id="cold-sop-rate">92%</b></td>
+                <td>客户积累速度</td><td><b id="cold-accumulation">+49/月</b></td>
+                <td>地面推广量</td><td><b id="cold-ground-promo">120</b></td>
+                <td>新签破零</td><td><b id="cold-zero-break">已破零</b></td>
+            </tr></tbody></table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    if (!window.LAYERED_DATA) return;
+    const D = window.LAYERED_DATA;
+    
+    // 凤阳（成熟期）
+    if (D.fy_mature) {
+        const el = (id) => document.getElementById(id);
+        el('fy-renew-rate') && (el('fy-renew-rate').textContent = D.fy_mature.renew_rate);
+        el('fy-active-rate') && (el('fy-active-rate').textContent = D.fy_mature.active_rate);
+        el('fy-arpu') && (el('fy-arpu').textContent = D.fy_mature.arpu);
+        el('fy-expiry-recovery') && (el('fy-expiry-recovery').textContent = D.fy_mature.expiry_recovery);
+    }
+    
+    // 忻州（瓶颈期）
+    if (D.xz_bottleneck) {
+        const el = (id) => document.getElementById(id);
+        el('xz-avg-follow') && (el('xz-avg-follow').textContent = D.xz_bottleneck.avg_follow);
+        el('xz-dist') && (el('xz-dist').textContent = D.xz_bottleneck.dist);
+        el('xz-coverage') && (el('xz-coverage').textContent = D.xz_bottleneck.coverage);
+        el('xz-call-quality') && (el('xz-call-quality').textContent = D.xz_bottleneck.call_quality);
+    }
+    
+    // 界首（成长期）
+    if (D.js_growth) {
+        const el = (id) => document.getElementById(id);
+        el('js-new-company') && (el('js-new-company').textContent = D.js_growth.new_company);
+        el('js-reviewed') && (el('js-reviewed').textContent = D.js_growth.reviewed);
+        el('js-recruiting') && (el('js-recruiting').textContent = D.js_growth.recruiting);
+        el('js-new-sign') && (el('js-new-sign').textContent = D.js_growth.new_sign);
+    }
+    
+    // 冷启动（怀远/固镇）
+    if (D.cold_start) {
+        const el = (id) => document.getElementById(id);
+        el('cold-sop-rate') && (el('cold-sop-rate').textContent = D.cold_start.sop_rate);
+        el('cold-accumulation') && (el('cold-accumulation').textContent = D.cold_start.accumulation);
+        el('cold-ground-promo') && (el('cold-ground-promo').textContent = D.cold_start.ground_promo);
+        el('cold-zero-break') && (el('cold-zero-break').textContent = D.cold_start.zero_break);
+    }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>销售数据看板 2026年8月</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #ffffff;
+    color: #2c3e50;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1500px; margin: 0 auto; }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .header h1 { font-size: 20px; color: #2c3e50; }
+  .header .date { font-size: 12px; color: #7f8c8d; }
+
+  .site-banner {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .site-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    border-top: 4px solid #3498db;
+    min-width: 120px;
+  }
+  .site-card .name { font-size: 14px; color: #2c3e50; font-weight: 700; margin-bottom: 6px; }
+  .site-card .rev { font-size: 26px; font-weight: 800; color: #e67e22; margin-bottom: 2px; }
+  .site-card .rev-amount { font-size: 13px; color: #27ae60; font-weight: 700; margin-bottom: 6px; }
+  .site-card .sub { font-size: 12px; color: #7f8c8d; margin-top: 4px; line-height: 1.8; }
+
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+  .filter-bar label {
+    font-size: 12px;
+    color: #7f8c8d;
+    white-space: nowrap;
+  }
+  .multi-select {
+    position: relative;
+    min-width: 180px;
+  }
+  .multi-select .ms-trigger {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 6px 30px 6px 10px;
+    color: #2c3e50;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+  }
+  .multi-select .ms-trigger::after {
+    content: "▾";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7f8c8d;
+  }
+  .multi-select .ms-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    margin-top: 4px;
+    padding: 6px 0;
+    z-index: 100;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .multi-select.open .ms-dropdown { display: block; }
+  .multi-select .ms-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #2c3e50;
+  }
+  .multi-select .ms-option:hover { background: #f8f9fa; }
+  .multi-select .ms-option input { cursor: pointer; }
+  .multi-select .ms-actions {
+    display: flex;
+    gap: 6px;
+    padding: 4px 12px;
+    border-top: 1px solid #dee2e6;
+    margin-top: 4px;
+  }
+  .multi-select .ms-actions button {
+    background: rgba(52,152,219,0.1);
+    border: 1px solid rgba(52,152,219,0.3);
+    color: #3498db;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .filter-status {
+    font-size: 11px;
+    color: #2ecc71;
+    margin-left: auto;
+  }
+
+  .analysis-box {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .analysis-box.show { display: block; }
+  .analysis-box h3 {
+    font-size: 14px;
+    color: #8e44ad;
+    margin-bottom: 10px;
+  }
+  .analysis-box ul {
+    list-style: none;
+    padding: 0;
+  }
+  .analysis-box li {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #2c3e50;
+    padding-left: 16px;
+    position: relative;
+  }
+  .analysis-box li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: #8e44ad;
+  }
+  .tag-good { color: #27ae60; font-weight: 700; }
+  .tag-bad { color: #e74c3c; font-weight: 700; }
+  .tag-warn { color: #f39c12; font-weight: 700; }
+  .conclusion-cell { font-size: 11px; line-height: 1.6; }
+  .conclusion-cell .tag-good, .conclusion-cell .tag-bad { display: inline-block; margin-right: 4px; font-size: 10px; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .data-table thead th {
+    background: #34495e;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11px;
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #2c3e50;
+  }
+  .data-table thead th .benchmark {
+    display: block;
+    font-size: 9px;
+    color: #f39c12;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .data-table tbody td {
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 13px;
+    border-bottom: 1px solid #e9ecef;
+    font-variant-numeric: tabular-nums;
+    background: #ffffff;
+  }
+  .data-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .data-table tbody tr.row-manager {
+    background: #fff9e6;
+    border-left: 3px solid #f39c12;
+  }
+  .name-cell {
+    text-align: left !important;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .name-cell .site-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 400;
+    color: #7f8c8d;
+    margin-right: 4px;
+  }
+  .name-cell .manager-tag {
+    display: inline-block;
+    font-size: 10px;
+    background: rgba(243,156,18,0.2);
+    color: #e67e22;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+  }
+
+  .data-with-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .data-value {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .arrow {
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .arrow-up { color: #27ae60; }
+  .arrow-down { color: #e74c3c; }
+  .arrow-flat { color: #95a5a6; }
+
+  .cell-green  { background: rgba(46,204,113,0.2); color: #27ae60; }
+  .cell-yellow { background: rgba(241,196,15,0.2); color: #f39c12; }
+  .cell-red    { background: rgba(231,76,60,0.2); color: #e74c3c; }
+  .cell-gray   { background: #f8f9fa; color: #95a5a6; }
+
+  .funnel-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .funnel-section h3 {
+    font-size: 14px;
+    color: #2c3e50;
+    margin-bottom: 12px;
+  }
+  .funnel-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    background: #ffffff;
+    border-radius: 6px;
+  }
+  .funnel-name {
+    min-width: 80px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .funnel-name .site-sub { font-size: 10px; color: #7f8c8d; }
+  .funnel-bars {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .funnel-block {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .funnel-arrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .funnel-arrow .rate {
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .funnel-arrow.cliff {
+    background: rgba(231,76,60,0.2);
+    border: 1px solid rgba(231,76,60,0.4);
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+  .funnel-ranks {
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    text-align: right;
+    padding-left: 12px;
+    white-space: nowrap;
+  }
+
+  .ranking-section {
+    margin-bottom: 16px;
+  }
+  .ranking-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .ranking-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #e9ecef;
+  }
+  .ranking-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    text-align: center;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 6px;
+  }
+  .ranking-group {
+    margin-bottom: 10px;
+  }
+  .ranking-group:last-child {
+    margin-bottom: 0;
+  }
+  .ranking-label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .ranking-label.top {
+    background: rgba(46,204,113,0.15);
+    color: #27ae60;
+  }
+  .ranking-label.bottom {
+    background: rgba(231,76,60,0.15);
+    color: #e74c3c;
+  }
+  .ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    font-size: 12px;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .ranking-item:last-child {
+    border-bottom: none;
+  }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .rank-badge.top1 { background: #f39c12; }
+  .rank-badge.top2 { background: #95a5a6; }
+  .rank-badge.top3 { background: #cd7f32; }
+  .rank-badge.bottom { background: #e74c3c; }
+  .rank-name {
+    flex: 1;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  .rank-value {
+    color: #7f8c8d;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .role-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    font-weight: 500;
+    vertical-align: middle;
+  }
+  .manager-tag {
+    background: rgba(243,156,18,0.2);
+    color: #e67e22;
+  }
+  .part-tag {
+    background: rgba(149,165,166,0.2);
+    color: #7f8c8d;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>销售数据看板</h1>
+    <div class="date">2026年8月 | 数据截止 08/21 14:15</div>
+  </div>
+
+  <div class="site-banner" id="siteBanner">
+    <div class="site-card" data-site="凤阳">
+      <div class="name">凤阳</div>
+      <div class="rev">¥3.3万</div>
+      <div class="rev-amount">¥32,540</div>
+      <div class="sub">👤 5人<br>📝 新签11 · 续费20</div>
+    </div>
+    <div class="site-card" data-site="桐城">
+      <div class="name">桐城</div>
+      <div class="rev">¥4.8万</div>
+      <div class="rev-amount">¥47,700</div>
+      <div class="sub">👤 4人<br>📝 新签24 · 续费28</div>
+    </div>
+    <div class="site-card" data-site="涡阳">
+      <div class="name">涡阳</div>
+      <div class="rev">¥3.3万</div>
+      <div class="rev-amount">¥32,796</div>
+      <div class="sub">👤 4人<br>📝 新签21 · 续费25</div>
+    </div>
+    <div class="site-card" data-site="忻州">
+      <div class="name">忻州</div>
+      <div class="rev">¥1.7万</div>
+      <div class="rev-amount">¥16,542</div>
+      <div class="sub">👤 5人<br>📝 新签16 · 续费10</div>
+    </div>
+    <div class="site-card" data-site="界首">
+      <div class="name">界首</div>
+      <div class="rev">¥1.6万</div>
+      <div class="rev-amount">¥15,760</div>
+      <div class="sub">👤 5人<br>📝 新签13 · 续费7</div>
+    </div>
+    <div class="site-card" data-site="怀远">
+      <div class="name">怀远</div>
+      <div class="rev">¥0.7万</div>
+      <div class="rev-amount">¥6,660</div>
+      <div class="sub">👤 2人<br>📝 新签5 · 续费4</div>
+    </div>
+    <div class="site-card" data-site="固镇">
+      <div class="name">固镇</div>
+      <div class="rev">¥0.6万</div>
+      <div class="rev-amount">¥5,580</div>
+      <div class="sub">👤 2人<br>📝 新签7 · 续费0</div>
+    </div>
+  </div>
+
+  <div class="ranking-section">
+    <div class="ranking-grid">
+      <div class="ranking-card">
+        <div class="ranking-title">营收</div>
+        <div class="ranking-group">
+          <div class="ranking-label top">🏆 前三</div>
+          <div class="ranking-item">
+            <span class="rank-badge top1">1</span>
+            <span class="rank-name">任张妍</span>
+            <span class="rank-value">¥15,760</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top2">2</span>
+            <span class="rank-name">赵北平</span>
+            <span class="rank-value">¥13,600</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top3">3</span>
+            <span class="rank-name">葛家珊</span>
+            <span class="rank-value">¥12,900</span>
+          </div>
+        </div>
+        <div class="ranking-group">
+          <div class="ranking-label bottom">⚠️ 后三</div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">3</span>
+            <span class="rank-name">鲁露</span>
+            <span class="rank-value">¥1,360</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">2</span>
+            <span class="rank-name">杜紫依</span>
+            <span class="rank-value">¥1,060</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">1</span>
+            <span class="rank-name">郭百灵</span>
+            <span class="rank-value">¥0</span>
+          </div>
+        </div>
+      </div>
+      <div class="ranking-card">
+        <div class="ranking-title">跟进量</div>
+        <div class="ranking-group">
+          <div class="ranking-label top">🏆 前三</div>
+          <div class="ranking-item">
+            <span class="rank-badge top1">1</span>
+            <span class="rank-name">王超</span>
+            <span class="rank-value">2,074</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top2">2</span>
+            <span class="rank-name">任张妍</span>
+            <span class="rank-value">2,018</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top3">3</span>
+            <span class="rank-name">王莉</span>
+            <span class="rank-value">2,015</span>
+          </div>
+        </div>
+        <div class="ranking-group">
+          <div class="ranking-label bottom">⚠️ 后三</div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">3</span>
+            <span class="rank-name">张浩</span>
+            <span class="rank-value">1,245</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">2</span>
+            <span class="rank-name">潘云</span>
+            <span class="rank-value">1,229</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">1</span>
+            <span class="rank-name">刘平</span>
+            <span class="rank-value">1,201</span>
+          </div>
+        </div>
+      </div>
+      <div class="ranking-card">
+        <div class="ranking-title">接通时长</div>
+        <div class="ranking-group">
+          <div class="ranking-label top">🏆 前三</div>
+          <div class="ranking-item">
+            <span class="rank-badge top1">1</span>
+            <span class="rank-name">林琼</span>
+            <span class="rank-value">965分</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top2">2</span>
+            <span class="rank-name">赵北平</span>
+            <span class="rank-value">962分</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top3">3</span>
+            <span class="rank-name">葛家珊</span>
+            <span class="rank-value">908分</span>
+          </div>
+        </div>
+        <div class="ranking-group">
+          <div class="ranking-label bottom">⚠️ 后三</div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">3</span>
+            <span class="rank-name">张浩</span>
+            <span class="rank-value">450分</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">2</span>
+            <span class="rank-name">吴凤</span>
+            <span class="rank-value">318分</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">1</span>
+            <span class="rank-name">孙念婷</span>
+            <span class="rank-value">279分</span>
+          </div>
+        </div>
+      </div>
+      <div class="ranking-card">
+        <div class="ranking-title">深跟量</div>
+        <div class="ranking-group">
+          <div class="ranking-label top">🏆 前三</div>
+          <div class="ranking-item">
+            <span class="rank-badge top1">1</span>
+            <span class="rank-name">赵北平</span>
+            <span class="rank-value">120</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top2">2</span>
+            <span class="rank-name">林琼</span>
+            <span class="rank-value">91</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge top3">3</span>
+            <span class="rank-name">杜紫依</span>
+            <span class="rank-value">86</span>
+          </div>
+        </div>
+        <div class="ranking-group">
+          <div class="ranking-label bottom">⚠️ 后三</div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">3</span>
+            <span class="rank-name">陈方运</span>
+            <span class="rank-value">40</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">2</span>
+            <span class="rank-name">王超</span>
+            <span class="rank-value">36</span>
+          </div>
+          <div class="ranking-item">
+            <span class="rank-badge bottom">1</span>
+            <span class="rank-name">孙念婷</span>
+            <span class="rank-value">25</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <label>筛选：</label>
+    <div class="multi-select" id="siteSelect">
+      <div class="ms-trigger" onclick="toggleDropdown('siteSelect')">站点：全部</div>
+      <div class="ms-dropdown">
+        <div class="ms-actions">
+          <button onclick="msSelectAll('siteSelect')">全选</button>
+          <button onclick="msDeselectAll('siteSelect')">清空</button>
+        </div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="凤阳" data-group="site" checked> 凤阳</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="桐城" data-group="site" checked> 桐城</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="涡阳" data-group="site" checked> 涡阳</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="忻州" data-group="site" checked> 忻州</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="界首" data-group="site" checked> 界首</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="怀远" data-group="site" checked> 怀远</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="固镇" data-group="site" checked> 固镇</div>
+      </div>
+    </div>
+    <div class="multi-select" id="salesSelect">
+      <div class="ms-trigger" onclick="toggleDropdown('salesSelect')">销售：全部</div>
+      <div class="ms-dropdown">
+        <div class="ms-actions">
+          <button onclick="msSelectAll('salesSelect')">全选</button>
+          <button onclick="msDeselectAll('salesSelect')">清空</button>
+        </div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="吴凤" data-group="sales" data-site="凤阳" checked> 凤阳 - 吴凤</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="朱愿愿" data-group="sales" data-site="凤阳" checked> 凤阳 - 朱愿愿</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="孙念婷" data-group="sales" data-site="凤阳" checked> 凤阳 - 孙念婷</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="陈方运" data-group="sales" data-site="凤阳" checked> 凤阳 - 陈方运</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="赵北平" data-group="sales" data-site="桐城" checked> 桐城 - 赵北平</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="葛家珊" data-group="sales" data-site="桐城" checked> 桐城 - 葛家珊</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="林琼" data-group="sales" data-site="桐城" checked> 桐城 - 林琼</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="任张妍" data-group="sales" data-site="涡阳" checked> 涡阳 - 任张妍</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="王莉" data-group="sales" data-site="涡阳" checked> 涡阳 - 王莉</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="王超" data-group="sales" data-site="涡阳" checked> 涡阳 - 王超</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="范蕾" data-group="sales" data-site="忻州" checked> 忻州 - 范蕾</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="张浩" data-group="sales" data-site="忻州" checked> 忻州 - 张浩</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="王俊" data-group="sales" data-site="忻州" checked> 忻州 - 王俊</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="佘玉凤" data-group="sales" data-site="界首" checked> 界首 - 佘玉凤</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="潘云" data-group="sales" data-site="界首" checked> 界首 - 潘云</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="鲁露" data-group="sales" data-site="界首" checked> 界首 - 鲁露</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="刘平" data-group="sales" data-site="怀远" checked> 怀远 - 刘平</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="杜紫依" data-group="sales" data-site="怀远" checked> 怀远 - 杜紫依</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="张雪" data-group="sales" data-site="固镇" checked> 固镇 - 张雪</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="郭百灵" data-group="sales" data-site="固镇" checked> 固镇 - 郭百灵</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="赵杨" data-group="sales" data-site="忻州" checked> 忻州 - 赵杨</div>
+        <div class="ms-option" onclick="msToggle(this)"><input type="checkbox" value="江莉" data-group="sales" data-site="界首" checked> 界首 - 江莉</div>
+      </div>
+    </div>
+    <div class="filter-status" id="filterStatus">显示全部</div>
+  </div>
+
+  <div class="analysis-box" id="analysisBox">
+    <h3>📊 对比分析</h3>
+    <ul id="analysisList"></ul>
+  </div>
+
+  <table class="data-table" id="dataTable">
+    <thead>
+      <tr>
+        <th style="text-align:left;">姓名</th>
+        <th>营收<span class="benchmark">基准 ¥9,174</span></th>
+        <th>跟进量<span class="benchmark">基准 1639</span></th>
+        <th>接通率<span class="benchmark">基准 63.3%</span></th>
+        <th>接通时长<span class="benchmark">基准 696分</span></th>
+        <th>深度率<span class="benchmark">基准 0.0%</span></th>
+        <th>单产<span class="benchmark">基准 ¥5.6</span></th>
+        <th>新签</th>
+        <th>续费</th>
+        <th style="min-width:180px;">📋 结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="" data-site="涡阳" data-name="任张妍">
+        <td class="name-cell"><span class="site-tag">涡阳</span>任张妍</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥15,760</span><span class="arrow arrow-up">↑72%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">2018</span><span class="arrow arrow-up">↑23%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">57.2%</span><span class="arrow arrow-down">↓10%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">673.4分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">2.9%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥7.8</span><span class="arrow arrow-up">↑41%</span></div></td>
+        <td>7</td>
+        <td>13</td>
+        <td class="conclusion-cell"><span class="tag-good">✓营收高</span> <span class="tag-good">✓跟进多</span> <span class="tag-good">✓效率高</span></td>
+      </tr>
+      <tr class="" data-site="桐城" data-name="赵北平">
+        <td class="name-cell"><span class="site-tag">桐城</span>赵北平</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥13,600</span><span class="arrow arrow-up">↑48%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1692</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">61.7%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">961.6分</span><span class="arrow arrow-up">↑38%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">16.6%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥8.0</span><span class="arrow arrow-up">↑45%</span></div></td>
+        <td>9</td>
+        <td>6</td>
+        <td class="conclusion-cell"><span class="tag-good">✓营收高</span> <span class="tag-good">✓沟通时长</span> <span class="tag-good">✓效率高</span></td>
+      </tr>
+      <tr class="" data-site="桐城" data-name="葛家珊">
+        <td class="name-cell"><span class="site-tag">桐城</span>葛家珊</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥12,900</span><span class="arrow arrow-up">↑41%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1620</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">70.3%</span><span class="arrow arrow-up">↑11%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">908.1分</span><span class="arrow arrow-up">↑31%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">7.0%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">¥8.0</span><span class="arrow arrow-up">↑43%</span></div></td>
+        <td>5</td>
+        <td>9</td>
+        <td class="conclusion-cell"><span class="tag-good">✓营收高</span> <span class="tag-good">✓沟通时长</span> <span class="tag-good">✓效率高</span></td>
+      </tr>
+      <tr class="" data-site="凤阳" data-name="吴凤">
+        <td class="name-cell"><span class="site-tag">凤阳</span>吴凤</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥10,080</span><span class="arrow arrow-up">↑10%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">1971</span><span class="arrow arrow-up">↑20%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">54.4%</span><span class="arrow arrow-down">↓14%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">318.3分</span><span class="arrow arrow-down">↓54%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">3.0%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥5.1</span><span class="arrow arrow-down">↓8%</span></div></td>
+        <td>5</td>
+        <td>7</td>
+        <td class="conclusion-cell"><span class="tag-good">✓跟进多</span> <span class="tag-bad">✗沟通短</span></td>
+      </tr>
+      <tr class="" data-site="涡阳" data-name="王莉">
+        <td class="name-cell"><span class="site-tag">涡阳</span>王莉</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥7,886</span><span class="arrow arrow-down">↓14%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">2015</span><span class="arrow arrow-up">↑23%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">52.9%</span><span class="arrow arrow-down">↓16%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">753.9分</span><span class="arrow arrow-up">↑8%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">3.5%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥3.9</span><span class="arrow arrow-down">↓30%</span></div></td>
+        <td>8</td>
+        <td>7</td>
+        <td class="conclusion-cell"><span class="tag-good">✓跟进多</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="桐城" data-name="林琼">
+        <td class="name-cell"><span class="site-tag">桐城</span>林琼</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥7,200</span><span class="arrow arrow-down">↓22%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1963</span><span class="arrow arrow-up">↑20%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">57.9%</span><span class="arrow arrow-down">↓9%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">964.6分</span><span class="arrow arrow-up">↑39%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">6.2%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥3.7</span><span class="arrow arrow-down">↓34%</span></div></td>
+        <td>6</td>
+        <td>4</td>
+        <td class="conclusion-cell"><span class="tag-good">✓沟通时长</span> <span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="界首" data-name="佘玉凤">
+        <td class="name-cell"><span class="site-tag">界首</span>佘玉凤</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥6,380</span><span class="arrow arrow-down">↓30%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1397</span><span class="arrow arrow-down">↓15%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">64.4%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">686.6分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">3.9%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥4.6</span><span class="arrow arrow-down">↓18%</span></div></td>
+        <td>6</td>
+        <td>2</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span></td>
+      </tr>
+      <tr class="" data-site="忻州" data-name="范蕾">
+        <td class="name-cell"><span class="site-tag">忻州</span>范蕾</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥6,176</span><span class="arrow arrow-down">↓33%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">1281</span><span class="arrow arrow-down">↓22%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">74.6%</span><span class="arrow arrow-up">↑18%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">505.8分</span><span class="arrow arrow-down">↓27%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">4.8%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥4.8</span><span class="arrow arrow-down">↓13%</span></div></td>
+        <td>4</td>
+        <td>4</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗跟进少</span> <span class="tag-bad">✗沟通短</span></td>
+      </tr>
+      <tr class="" data-site="界首" data-name="潘云">
+        <td class="name-cell"><span class="site-tag">界首</span>潘云</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥6,160</span><span class="arrow arrow-down">↓33%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">1229</span><span class="arrow arrow-down">↓25%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">69.2%</span><span class="arrow arrow-up">↑9%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">661.3分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">5.2%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥5.0</span><span class="arrow arrow-down">↓10%</span></div></td>
+        <td>5</td>
+        <td>3</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗跟进少</span></td>
+      </tr>
+      <tr class="" data-site="怀远" data-name="刘平">
+        <td class="name-cell"><span class="site-tag">怀远</span>刘平</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥5,600</span><span class="arrow arrow-down">↓39%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">1201</span><span class="arrow arrow-down">↓27%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">70.8%</span><span class="arrow arrow-up">↑12%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">523.7分</span><span class="arrow arrow-down">↓25%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">7.1%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥4.7</span><span class="arrow arrow-down">↓16%</span></div></td>
+        <td>4</td>
+        <td>3</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗跟进少</span> <span class="tag-bad">✗沟通短</span></td>
+      </tr>
+      <tr class="" data-site="固镇" data-name="张雪">
+        <td class="name-cell"><span class="site-tag">固镇</span>张雪</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥5,580</span><span class="arrow arrow-down">↓39%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1361</span><span class="arrow arrow-down">↓17%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">74.7%</span><span class="arrow arrow-up">↑18%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">815.3分</span><span class="arrow arrow-up">↑17%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">6.2%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥4.1</span><span class="arrow arrow-down">↓26%</span></div></td>
+        <td>7</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="凤阳" data-name="朱愿愿">
+        <td class="name-cell"><span class="site-tag">凤阳</span>朱愿愿</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥3,830</span><span class="arrow arrow-down">↓58%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1656</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">68.3%</span><span class="arrow arrow-up">↑8%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">696.2分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">4.7%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥2.3</span><span class="arrow arrow-down">↓58%</span></div></td>
+        <td>2</td>
+        <td>4</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="凤阳" data-name="孙念婷">
+        <td class="name-cell"><span class="site-tag">凤阳</span>孙念婷</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥3,800</span><span class="arrow arrow-down">↓59%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1601</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">58.5%</span><span class="arrow arrow-down">↓8%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">279.0分</span><span class="arrow arrow-down">↓60%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1.7%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥2.4</span><span class="arrow arrow-down">↓57%</span></div></td>
+        <td>2</td>
+        <td>3</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗沟通短</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="忻州" data-name="张浩">
+        <td class="name-cell"><span class="site-tag">忻州</span>张浩</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥2,798</span><span class="arrow arrow-down">↓70%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">1245</span><span class="arrow arrow-down">↓24%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">53.0%</span><span class="arrow arrow-down">↓16%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">450.3分</span><span class="arrow arrow-down">↓35%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">6.8%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥2.2</span><span class="arrow arrow-down">↓60%</span></div></td>
+        <td>3</td>
+        <td>2</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗跟进少</span> <span class="tag-bad">✗沟通短</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="忻州" data-name="王俊">
+        <td class="name-cell"><span class="site-tag">忻州</span>王俊</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥2,494</span><span class="arrow arrow-down">↓73%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1430</span><span class="arrow arrow-down">↓13%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">73.4%</span><span class="arrow arrow-up">↑16%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">607.2分</span><span class="arrow arrow-down">↓13%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">5.4%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1.7</span><span class="arrow arrow-down">↓69%</span></div></td>
+        <td>3</td>
+        <td>2</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="凤阳" data-name="陈方运">
+        <td class="name-cell"><span class="site-tag">凤阳</span>陈方运</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1,980</span><span class="arrow arrow-down">↓78%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1721</span><span class="arrow arrow-up">↑5%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">70.0%</span><span class="arrow arrow-up">↑11%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">509.2分</span><span class="arrow arrow-down">↓27%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">2.6%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1.1</span><span class="arrow arrow-down">↓79%</span></div></td>
+        <td>1</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗沟通短</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="涡阳" data-name="王超">
+        <td class="name-cell"><span class="site-tag">涡阳</span>王超</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1,600</span><span class="arrow arrow-down">↓83%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">2074</span><span class="arrow arrow-up">↑27%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">56.7%</span><span class="arrow arrow-down">↓10%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">744.5分</span><span class="arrow arrow-up">↑7%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">2.0%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥0.8</span><span class="arrow arrow-down">↓86%</span></div></td>
+        <td>5</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span class="tag-good">✓跟进多</span> <span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="界首" data-name="鲁露">
+        <td class="name-cell"><span class="site-tag">界首</span>鲁露</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1,360</span><span class="arrow arrow-down">↓85%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1353</span><span class="arrow arrow-down">↓17%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">79.1%</span><span class="arrow arrow-up">↑25%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-green">861.2分</span><span class="arrow arrow-up">↑24%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">4.9%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1.0</span><span class="arrow arrow-down">↓82%</span></div></td>
+        <td>2</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span class="tag-good">✓接通率高</span> <span class="tag-good">✓沟通时长</span> <span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="怀远" data-name="杜紫依">
+        <td class="name-cell"><span class="site-tag">怀远</span>杜紫依</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥1,060</span><span class="arrow arrow-down">↓88%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1355</span><span class="arrow arrow-down">↓17%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">61.2%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">627.4分</span><span class="arrow arrow-down">↓10%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">8.9%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥0.8</span><span class="arrow arrow-down">↓86%</span></div></td>
+        <td>1</td>
+        <td>1</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="" data-site="固镇" data-name="郭百灵">
+        <td class="name-cell"><span class="site-tag">固镇</span>郭百灵</td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥0</span><span class="arrow arrow-down">↓100%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">1543</span><span class="arrow arrow-down">↓6%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">63.0%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">588.0分</span><span class="arrow arrow-down">↓15%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">3.8%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-red">¥0.0</span><span class="arrow arrow-down">↓100%</span></div></td>
+        <td>0</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span class="tag-bad">✗营收低</span> <span class="tag-bad">✗效率低</span></td>
+      </tr>
+      <tr class="row-manager" data-site="桐城" data-name="杨学晶">
+        <td class="name-cell"><span class="site-tag">桐城</span>杨学晶<span class="manager-tag">主管</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥14,000</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">516</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">75.5%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">283.8分</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">4.6%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥27.1</span></div></td>
+        <td>4</td>
+        <td>9</td>
+        <td style="color:#7f8fa6;">--</td>
+      </tr>
+      <tr class="row-manager" data-site="凤阳" data-name="杨维志">
+        <td class="name-cell"><span class="site-tag">凤阳</span>杨维志<span class="manager-tag">主管</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥12,850</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">319</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">52.5%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">104.3分</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">9.9%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥40.3</span></div></td>
+        <td>1</td>
+        <td>6</td>
+        <td style="color:#7f8fa6;">--</td>
+      </tr>
+      <tr class="row-manager" data-site="涡阳" data-name="周兴亮">
+        <td class="name-cell"><span class="site-tag">涡阳</span>周兴亮<span class="manager-tag">主管</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥7,550</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">1297</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">60.3%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">550.1分</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">1.5%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥5.8</span></div></td>
+        <td>1</td>
+        <td>5</td>
+        <td style="color:#7f8fa6;">--</td>
+      </tr>
+      <tr class="row-manager" data-site="忻州" data-name="徐磊">
+        <td class="name-cell"><span class="site-tag">忻州</span>徐磊<span class="manager-tag">主管</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥3,236</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">566</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">73.7%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">552.4分</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">11.2%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥5.7</span></div></td>
+        <td>3</td>
+        <td>2</td>
+        <td style="color:#7f8fa6;">--</td>
+      </tr>
+      <tr class="row-manager" data-site="界首" data-name="徐磊">
+        <td class="name-cell"><span class="site-tag">界首</span>徐磊<span class="manager-tag">主管</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥1,860</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">23</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">62.5%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">19.7分</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">23.1%</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-gray">¥80.9</span></div></td>
+        <td>0</td>
+        <td>2</td>
+        <td style="color:#7f8fa6;">--</td>
+      </tr>
+      <tr class="row-part-time" data-site="忻州" data-name="赵杨">
+        <td class="name-cell"><span class="site-tag">忻州</span>赵杨<span class="part-tag">兼职</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥1,838</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">800</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">64.6%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">383.9分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">8.1%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥2.3</span><span class="arrow arrow-flat">→</span></div></td>
+        <td>3</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span style="color:#7f8fa6;">均衡</span></td>
+      </tr>
+      <tr class="row-part-time" data-site="界首" data-name="江莉">
+        <td class="name-cell"><span class="site-tag">界首</span>江莉<span class="part-tag">兼职</span></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥0</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">104</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">0%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">0分</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">7.5%</span><span class="arrow arrow-flat">→</span></div></td>
+        <td><div class="data-with-arrow"><span class="data-value cell-yellow">¥0.0</span><span class="arrow arrow-flat">→</span></div></td>
+        <td>0</td>
+        <td>0</td>
+        <td class="conclusion-cell"><span style="color:#7f8fa6;">均衡</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="funnel-section">
+    <h3>🔗 跟进链路（色块宽度按数值比例缩放）</h3>
+    <div id="funnelContainer">
+    <div class="funnel-row" data-site="涡阳" data-name="任张妍">
+      <div class="funnel-name">任张妍<br><span class="site-sub">涡阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:264px;">跟进 1592</div>
+        <div class="funnel-arrow cliff"><span>→深跟</span><span class="rate" style="color:#e74c3c">2.9%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 46</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#2ecc71">43.5%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 20</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #11</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #15</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="桐城" data-name="赵北平">
+      <div class="funnel-name">赵北平<br><span class="site-sub">桐城</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:120px;">跟进 723</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#2ecc71">16.6%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 120</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">12.5%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 15</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #1</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="桐城" data-name="葛家珊">
+      <div class="funnel-name">葛家珊<br><span class="site-sub">桐城</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:194px;">跟进 1170</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">7.0%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 82</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">17.1%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 14</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #4</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="凤阳" data-name="吴凤">
+      <div class="funnel-name">吴凤<br><span class="site-sub">凤阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:276px;">跟进 1661</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">3.0%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 50</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">26.0%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 13</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #8</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #13</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="涡阳" data-name="王莉">
+      <div class="funnel-name">王莉<br><span class="site-sub">涡阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:281px;">跟进 1694</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">3.5%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 59</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#2ecc71">27.1%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 16</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#2ecc71;font-weight:700;">跟进量 #7</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #9</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="桐城" data-name="林琼">
+      <div class="funnel-name">林琼<br><span class="site-sub">桐城</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:246px;">跟进 1479</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">6.2%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 91</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">12.1%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 11</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #12</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #2</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="界首" data-name="佘玉凤">
+      <div class="funnel-name">佘玉凤<br><span class="site-sub">界首</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:173px;">跟进 1045</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">3.9%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 41</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">24.4%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 10</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #17</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="忻州" data-name="范蕾">
+      <div class="funnel-name">范蕾<br><span class="site-sub">忻州</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:151px;">跟进 912</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">4.8%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 44</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">22.7%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 10</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #16</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="界首" data-name="潘云">
+      <div class="funnel-name">潘云<br><span class="site-sub">界首</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:160px;">跟进 966</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">5.2%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 50</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">24.0%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 12</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #13</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="怀远" data-name="刘平">
+      <div class="funnel-name">刘平<br><span class="site-sub">怀远</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:148px;">跟进 893</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">7.1%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 63</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">11.1%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 7</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #6</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="固镇" data-name="张雪">
+      <div class="funnel-name">张雪<br><span class="site-sub">固镇</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:170px;">跟进 1022</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">6.2%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 63</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">11.1%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 7</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #6</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="凤阳" data-name="朱愿愿">
+      <div class="funnel-name">朱愿愿<br><span class="site-sub">凤阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:230px;">跟进 1386</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">4.7%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 65</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">18.5%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 12</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #14</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #5</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="凤阳" data-name="孙念婷">
+      <div class="funnel-name">孙念婷<br><span class="site-sub">凤阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:246px;">跟进 1482</div>
+        <div class="funnel-arrow cliff"><span>→深跟</span><span class="rate" style="color:#e74c3c">1.7%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 25</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#f39c12">20.0%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 5</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #12</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #20</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="忻州" data-name="张浩">
+      <div class="funnel-name">张浩<br><span class="site-sub">忻州</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:136px;">跟进 818</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">6.8%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 56</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">10.7%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 6</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #10</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="忻州" data-name="王俊">
+      <div class="funnel-name">王俊<br><span class="site-sub">忻州</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:194px;">跟进 1169</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">5.4%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 63</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">12.7%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 8</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #6</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="凤阳" data-name="陈方运">
+      <div class="funnel-name">陈方运<br><span class="site-sub">凤阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:252px;">跟进 1520</div>
+        <div class="funnel-arrow cliff"><span>→深跟</span><span class="rate" style="color:#e74c3c">2.6%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 40</div>
+        <div class="funnel-arrow cliff"><span>→成交</span><span class="rate" style="color:#e74c3c">2.5%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 1</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#f39c12;font-weight:700;">跟进量 #12</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #18</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="涡阳" data-name="王超">
+      <div class="funnel-name">王超<br><span class="site-sub">涡阳</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:300px;">跟进 1803</div>
+        <div class="funnel-arrow cliff"><span>→深跟</span><span class="rate" style="color:#e74c3c">2.0%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 36</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">13.9%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 5</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#2ecc71;font-weight:700;">跟进量 #6</span>
+        <span style="color:#e74c3c;font-weight:700;">深跟 #19</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="界首" data-name="鲁露">
+      <div class="funnel-name">鲁露<br><span class="site-sub">界首</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:183px;">跟进 1102</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#f39c12">4.9%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 54</div>
+        <div class="funnel-arrow "><span>→成交</span><span class="rate" style="color:#e74c3c">5.6%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 3</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #11</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="怀远" data-name="杜紫依">
+      <div class="funnel-name">杜紫依<br><span class="site-sub">怀远</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:159px;">跟进 961</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#2ecc71">8.9%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 86</div>
+        <div class="funnel-arrow cliff"><span>→成交</span><span class="rate" style="color:#e74c3c">2.3%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 2</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #21</span>
+        <span style="color:#2ecc71;font-weight:700;">深跟 #3</span>
+      </div>
+    </div>
+    <div class="funnel-row" data-site="固镇" data-name="郭百灵">
+      <div class="funnel-name">郭百灵<br><span class="site-sub">固镇</span></div>
+      <div class="funnel-bars">
+        <div class="funnel-block" style="background:rgba(52,152,219,0.2);color:#3498db;width:220px;">跟进 1328</div>
+        <div class="funnel-arrow "><span>→深跟</span><span class="rate" style="color:#e74c3c">3.8%</span></div>
+        <div class="funnel-block" style="background:rgba(243,156,18,0.15);color:#f39c12;width:40px;">深跟 51</div>
+        <div class="funnel-arrow cliff"><span>→成交</span><span class="rate" style="color:#e74c3c">0.0%</span></div>
+        <div class="funnel-block" style="background:rgba(46,204,113,0.15);color:#2ecc71;width:40px;">成交 0</div>
+      </div>
+      <div class="funnel-ranks">
+        <span style="color:#e74c3c;font-weight:700;">跟进量 #17</span>
+        <span style="color:#f39c12;font-weight:700;">深跟 #12</span>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SALES_DATA = {"吴凤": {"站点": "凤阳", "role": "销售", "营收": 10080.0, "跟进": 1971, "接通率": 54.4, "深度率": 3.0, "单产": 5.11, "vs_营收": 9.873340454753542}, "朱愿愿": {"站点": "凤阳", "role": "销售", "营收": 3830.0, "跟进": 1656, "接通率": 68.3, "深度率": 4.7, "单产": 2.31, "vs_营收": -58.2524906803863}, "孙念婷": {"站点": "凤阳", "role": "销售", "营收": 3800.0, "跟进": 1601, "接通率": 58.5, "深度率": 1.7, "单产": 2.37, "vs_营收": -58.57949466983497}, "陈方运": {"站点": "凤阳", "role": "销售", "营收": 1980.0, "跟进": 1721, "接通率": 70.0, "深度率": 2.6, "单产": 1.15, "vs_营收": -78.41773669638769}, "赵北平": {"站点": "桐城", "role": "销售", "营收": 13600.0, "跟进": 1692, "接通率": 61.7, "深度率": 16.6, "单产": 8.04, "vs_营收": 48.241808550064306}, "葛家珊": {"站点": "桐城", "role": "销售", "营收": 12900.0, "跟进": 1620, "接通率": 70.3, "深度率": 7.0, "单产": 7.96, "vs_营收": 40.61171546292863}, "林琼": {"站点": "桐城", "role": "销售", "营收": 7200.0, "跟进": 1963, "接通率": 57.9, "深度率": 6.2, "单产": 3.67, "vs_营收": -21.5190425323189}, "任张妍": {"站点": "涡阳", "role": "销售", "营收": 15760.0, "跟进": 2018, "接通率": 57.2, "深度率": 2.9, "单产": 7.81, "vs_营收": 71.78609579036863}, "王莉": {"站点": "涡阳", "role": "销售", "营收": 7886.0, "跟进": 2015, "接通率": 52.9, "深度率": 3.5, "单产": 3.91, "vs_营收": -14.041551306925948}, "王超": {"站点": "涡阳", "role": "销售", "营收": 1600.0, "跟进": 2074, "接通率": 56.7, "深度率": 2.0, "单产": 0.77, "vs_营收": -82.55978722940421}, "范蕾": {"站点": "忻州", "role": "销售", "营收": 6176.0, "跟进": 1281, "接通率": 74.6, "深度率": 4.8, "单产": 4.82, "vs_营收": -32.68077870550022}, "张浩": {"站点": "忻州", "role": "销售", "营收": 2798.0, "跟进": 1245, "接通率": 53.0, "深度率": 6.8, "单产": 2.25, "vs_营收": -69.5014279174206}, "王俊": {"站点": "忻州", "role": "销售", "营收": 2494.0, "跟进": 1430, "接通率": 73.4, "深度率": 5.4, "单产": 1.74, "vs_营收": -72.8150683438338}, "佘玉凤": {"站点": "界首", "role": "销售", "营收": 6380.0, "跟进": 1397, "接通率": 64.4, "深度率": 3.9, "单产": 4.57, "vs_营收": -30.457151577249252}, "潘云": {"站点": "界首", "role": "销售", "营收": 6160.0, "跟进": 1229, "接通率": 69.2, "深度率": 5.2, "单产": 5.01, "vs_营收": -32.85518083320616}, "鲁露": {"站点": "界首", "role": "销售", "营收": 1360.0, "跟进": 1353, "接通率": 79.1, "深度率": 4.9, "单产": 1.01, "vs_营收": -85.17581914499357}, "刘平": {"站点": "怀远", "role": "销售", "营收": 5600.0, "跟进": 1201, "接通率": 70.8, "深度率": 7.1, "单产": 4.66, "vs_营收": -38.9592553029147}, "杜紫依": {"站点": "怀远", "role": "销售", "营收": 1060.0, "跟进": 1355, "接通率": 61.2, "深度率": 8.9, "单产": 0.78, "vs_营收": -88.44585903948028}, "张雪": {"站点": "固镇", "role": "销售", "营收": 5580.0, "跟进": 1361, "接通率": 74.7, "深度率": 6.2, "单产": 4.1, "vs_营收": -39.17725796254715}, "郭百灵": {"站点": "固镇", "role": "销售", "营收": 0, "跟进": 1543, "接通率": 63.0, "深度率": 3.8, "单产": 0, "vs_营收": -100.0}, "赵杨": {"站点": "忻州", "role": "兼职", "营收": 1838.0, "跟进": 800, "接通率": 64.6, "深度率": 8.1, "单产": 2.3, "vs_营收": 0}, "江莉": {"站点": "界首", "role": "兼职", "营收": 0, "跟进": 104, "接通率": 0, "深度率": 7.5, "单产": 0, "vs_营收": 0}};
+const BENCHMARK = {"营收": 9174.2, "跟进": 1638.7, "接通率": 63.339999999999996, "接通时长": 695.73, "深度率": 0.0, "单产": 5.556, "跟进→深跟": 6.0200000000000005, "深跟→成交": 22.05, "深跟": 64.6};
+
+function toggleDropdown(id) {
+  document.querySelectorAll('.multi-select').forEach(ms => {
+    if (ms.id !== id) ms.classList.remove('open');
+  });
+  document.getElementById(id).classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.multi-select')) {
+    document.querySelectorAll('.multi-select').forEach(ms => ms.classList.remove('open'));
+  }
+});
+
+function msToggle(opt) {
+  if (event.target.tagName !== 'INPUT') {
+    const cb = opt.querySelector('input');
+    cb.checked = !cb.checked;
+  }
+  applyFilters();
+}
+
+function msSelectAll(id) {
+  document.querySelectorAll(`#${id} input[type="checkbox"]`).forEach(cb => cb.checked = true);
+  applyFilters();
+}
+
+function msDeselectAll(id) {
+  document.querySelectorAll(`#${id} input[type="checkbox"]`).forEach(cb => cb.checked = false);
+  applyFilters();
+}
+
+function getChecked(group) {
+  return Array.from(document.querySelectorAll(`input[data-group="${group}"]:checked`)).map(cb => cb.value);
+}
+
+function applyFilters() {
+  const sites = getChecked('site');
+  const names = getChecked('sales');
+
+  const siteTrigger = document.querySelector('#siteSelect .ms-trigger');
+  siteTrigger.textContent = sites.length === 7 ? '站点：全部' : `站点：${sites.length}个`;
+
+  const salesTrigger = document.querySelector('#salesSelect .ms-trigger');
+  salesTrigger.textContent = names.length === Object.keys(SALES_DATA).length ? '销售：全部' : `销售：${names.length}人`;
+
+  document.querySelectorAll('#dataTable tbody tr').forEach(row => {
+    const rs = row.getAttribute('data-site');
+    const rn = row.getAttribute('data-name');
+    let show = sites.includes(rs);
+    if (!row.classList.contains('row-manager') && !names.includes(rn)) show = false;
+    row.style.display = show ? '' : 'none';
+  });
+
+  document.querySelectorAll('#siteBanner .site-card').forEach(card => {
+    card.style.display = sites.includes(card.getAttribute('data-site')) ? '' : 'none';
+  });
+
+  document.querySelectorAll('#funnelContainer .funnel-row').forEach(row => {
+    const rs = row.getAttribute('data-site');
+    const rn = row.getAttribute('data-name');
+    let show = sites.includes(rs) && names.includes(rn);
+    row.style.display = show ? '' : 'none';
+  });
+
+  document.getElementById('filterStatus').textContent = `显示 ${sites.length}站 ${names.length}人`;
+
+  updateAnalysis(names);
+}
+
+function updateAnalysis(selectedNames) {
+  const box = document.getElementById('analysisBox');
+  const list = document.getElementById('analysisList');
+
+  const selected = selectedNames.filter(n => SALES_DATA[n] && SALES_DATA[n].role !== '兼职');
+  if (selected.length < 2) {
+    box.classList.remove('show');
+    return;
+  }
+  box.classList.add('show');
+
+  const byRev = [...selected].sort((a, b) => SALES_DATA[b].营收 - SALES_DATA[a].营收);
+  const best = byRev[0], worst = byRev[byRev.length - 1];
+
+  const byFollow = [...selected].sort((a, b) => SALES_DATA[b].跟进 - SALES_DATA[a].跟进);
+  const byUnit = [...selected].sort((a, b) => SALES_DATA[b].单产 - SALES_DATA[a].单产);
+  const byDepth = [...selected].sort((a, b) => SALES_DATA[b].深度率 - SALES_DATA[a].深度率);
+
+  let html = '';
+  html += `<li>营收最高：<span class="tag-good">${best}</span>（¥${SALES_DATA[best].营收.toLocaleString()}），最低：<span class="tag-bad">${worst}</span>（¥${SALES_DATA[worst].营收.toLocaleString()}），差距 ${(SALES_DATA[best].营收 / (SALES_DATA[worst].营收||1)).toFixed(1)} 倍</li>`;
+  html += `<li>跟进最多：<span class="tag-warn">${byFollow[0]}</span>（${SALES_DATA[byFollow[0]].跟进}次），最少：${byFollow[byFollow.length-1]}（${SALES_DATA[byFollow[byFollow.length-1]].跟进}次）</li>`;
+  html += `<li>效率最高：<span class="tag-good">${byUnit[0]}</span>（¥${SALES_DATA[byUnit[0]].单产.toFixed(1)}/次跟进）</li>`;
+  html += `<li>深耕最强：<span class="tag-good">${byDepth[0]}</span>（${SALES_DATA[byDepth[0]].深度率}%），最弱：<span class="tag-bad">${byDepth[byDepth.length-1]}</span>（${SALES_DATA[byDepth[byDepth.length-1]].深度率}%）</li>`;
+
+  const diagGroups = {};
+  for (const name of selected) {
+    const d = SALES_DATA[name];
+    let diag = [];
+    if (d.营收 === worst.营收 && selected.length > 2) diag.push('营收垫底');
+    if (d.深度率 < 3) diag.push('深跟断崖');
+    if (d.跟进 > 0 && d.单产 < 3) diag.push('聊得多关单少');
+    if (diag.length > 0) {
+      const key = diag.join('、');
+      if (!diagGroups[key]) diagGroups[key] = [];
+      diagGroups[key].push(name);
+    }
+  }
+  for (const [key, names] of Object.entries(diagGroups)) {
+    html += `<li><span class="tag-bad">${names.join('、')}</span>：${key}</li>`;
+  }
+
+  list.innerHTML = html;
+}
+
+applyFilters();
+</script>
+</body>
+</html>

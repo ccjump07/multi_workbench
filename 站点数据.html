@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>节点人才 5 站 2026年8月 站点数据看板</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; line-height: 1.5; }
+.container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #86868b; margin-bottom: 24px; }
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+@media (max-width: 800px) { .chart-row { grid-template-columns: 1fr; } }
+.chart-box { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; }
+.chart-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.chart-subtitle { font-size: 12px; color: #86868b; margin-bottom: 12px; }
+.chart-wrap { position: relative; width: 100%; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: #555; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #e5e5e7; font-weight: 500; color: #86868b; font-size: 12px; white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 0.5px solid #f0f0f2; }
+tr:hover td { background: #fafafa; }
+.site-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.tag-mature { background: #e8f5e9; color: #2e7d32; }
+.tag-growth { background: #fff3e0; color: #e65100; }
+.tag-cold { background: #e3f2fd; color: #1565c0; }
+.tag-bottle { background: #fce4ec; color: #c62828; }
+.insight-box { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 13px; color: #444; line-height: 1.7; }
+.insight-box strong { color: #1d1d1f; }
+.note { font-size: 12px; color: #86868b; margin-top: 8px; }
+.section { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; margin-bottom: 20px; }
+.section-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+.highlight-flag { color: #ea580c; font-weight: 500; }
+.highlight-good { color: #16a34a; font-weight: 500; }
+.highlight-bad { color: #dc2626; font-weight: 500; }
+/* 温度分层卡片 */
+.temp-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 800px) { .temp-cards { grid-template-columns: repeat(2, 1fr); } }
+.temp-card { border-radius: 10px; padding: 16px; text-align: center; }
+.temp-card .site-name { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.temp-card .temp-row { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-top: 6px; }
+.temp-card .temp-val { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.temp-card .temp-label { font-size: 11px; color: #666; }
+.temp-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-top: 10px; }
+.temp-bar-hot { background: #E24B4B; }
+.temp-bar-warm { background: #FAC775; }
+.temp-bar-cold { background: #B0C4DE; }
+/* 滚动漏斗 */
+.rolling-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 800px) { .rolling-grid { grid-template-columns: repeat(2, 1fr); } }
+.rolling-card { background: #f9f9fb; border-radius: 8px; padding: 14px; text-align: center; border: 0.5px solid #eee; }
+.rolling-card .site-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.rolling-card .rolling-nums { display: flex; justify-content: center; gap: 10px; }
+.rolling-card .rolling-num { font-size: 18px; font-weight: 600; }
+.rolling-card .rolling-lbl { font-size: 10px; color: #888; }
+.trend-area { background: #fafafa; border: 1px dashed #d0d0d2; border-radius: 8px; padding: 20px; text-align: center; color: #86868b; font-size: 13px; margin-top: 12px; }
+/* 行业模块 */
+.industry-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.industry-tab { padding: 8px 18px; border-radius: 20px; border: 1px solid #d0d7de; background: #fff; cursor: pointer; font-size: 13px; color: #555; }
+.industry-tab.active { background: #378ADD; color: #fff; border-color: #378ADD; font-weight: 600; }
+.industry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .industry-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>节点人才 5 站 · 2026 年 8 月站点数据看板</h1>
+  <p class="subtitle">数据截至 2026-08-21 · 新增：客户池温度分层 + 滚动7天发岗漏斗 + 跨日趋势折线</p>
+
+  <!-- 1. 营收结构 + 非会员发岗三档 -->
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">营收结构（新签 vs 续费）</div>
+      <div class="chart-subtitle">单位：元</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>新签</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>续费</span>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartRevenue"></canvas></div>
+      <div class="insight-box">凤阳续费占比 77%（¥24,560），是典型的"存量依赖型"——新签引擎在熄火。<strong>忻州新签占比最高（46%）</strong>，说明拉新动作在出单，但续费只有 ¥8,140，意味着未来 3 个月会面临续费率断崖。<strong>固镇 100% 新签</strong>是冷启动正常，但 0 续费也意味着还没跑通第一个续费周期。</div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">非会员发岗三档构成（月度）</div>
+      <div class="chart-subtitle">按注册时间→发岗时间间隔分档，单位：家</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>快速激活 ≤30天</span>
+        <span><span class="legend-dot" style="background:#FAC775"></span>慢激活 1-6月</span>
+        <span><span class="legend-dot" style="background:#D85A30"></span>沉睡唤醒 6月+</span>
+      </div>
+      <div class="chart-wrap" style="height:210px"><canvas id="chartActivation"></canvas></div>
+      <div class="insight-box">凤阳沉睡唤醒 63 家占 59%、界首 107 家占 66%——核心问题不在拉新，在于唤醒后转化不了会员。怀远/固镇沉睡唤醒低，是因为沉睡客户池小。</div>
+    </div>
+  </div>
+
+  <!-- 2. 工作量 + 跟进时长 -->
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">跟进量对比（总量 vs 人均）</div>
+      <div class="chart-subtitle">括号内为团队人数</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>总跟进量</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>电话量</span>
+        <span><span class="legend-dot" style="background:#FAC775"></span>网络跟进</span>
+      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="chartWorkload"></canvas></div>
+      <div class="insight-box">从人均跟进看：<strong>怀远（1939条/人）> 凤阳（1821）> 忻州（1723）> 固镇（1404）> 界首（1349）</strong>。怀远总量虽低，但2人团队人均产出最高，且对应了最高的「快速激活」数（108家），说明「苦劳」有效转化成了「功劳」。反观界首，总量和人均均垫底，但「沉睡唤醒」高达107家，说明有限的人力主要花在了捞老客上。此外，各站电话跟进占比均超90%，手段高度单一，网络/拜访等动作严重缺失。</div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">通话时长（总时长 vs 人均）</div>
+      <div class="chart-subtitle">仅接通通话，单位：分钟</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#7F77DD"></span>总时长</span>
+        <span><span class="legend-dot" style="background:#D4537E"></span>人均时长</span>
+      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="chartDuration"></canvas></div>
+      <div class="insight-box">忻州通话时长最高（2439分），但人均仅 488 分；凤阳总量第二（1907分），人均 381 分。固镇总量最低但人均 681 分——2 人团队效率最高。</div>
+    </div>
+  </div>
+
+  <!-- 3. 客户池温度分层（核心新增） -->
+  <div class="section">
+    <div class="section-title">客户池温度分层（非会员在招客户）</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      🔥 热户 = 近7天登录 · 有在架岗位 → 立刻推新签 &nbsp;|&nbsp;
+      🟡 温户 = 7-15天登录 → 关注跟进 &nbsp;|&nbsp;
+      ❄️ 冷户 = 15天+未登录 → 进入唤醒名单
+    </p>
+
+    <!-- 温度卡片 -->
+    <div class="temp-cards">
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">凤阳 <span class="site-tag tag-mature">5人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">64</div>
+        <div class="temp-label">🔥 热户 · 占 48.1%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">8</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">61</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:48.1%"></div>
+          <div class="temp-bar-warm" style="width:6.0%"></div>
+          <div class="temp-bar-cold" style="width:45.9%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">忻州 <span class="site-tag tag-bottle">5人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">105</div>
+        <div class="temp-label">🔥 热户 · 占 27.6%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">35</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">240</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:27.6%"></div>
+          <div class="temp-bar-warm" style="width:9.2%"></div>
+          <div class="temp-bar-cold" style="width:63.2%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">界首 <span class="site-tag tag-growth">3+1兼</span></div>
+        <div class="temp-val" style="color:#E24B4B;">75</div>
+        <div class="temp-label">🔥 热户 · 占 18.0%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">31</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">310</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:18.0%"></div>
+          <div class="temp-bar-warm" style="width:7.5%"></div>
+          <div class="temp-bar-cold" style="width:74.5%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#f0f7ff,#e0efff);">
+        <div class="site-name">怀远 <span class="site-tag tag-cold">2人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">63</div>
+        <div class="temp-label">🔥 热户 · 占 12.4%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">27</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">418</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:12.4%"></div>
+          <div class="temp-bar-warm" style="width:5.3%"></div>
+          <div class="temp-bar-cold" style="width:82.3%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#f0f7ff,#e0efff);">
+        <div class="site-name">固镇 <span class="site-tag tag-cold">2人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">64</div>
+        <div class="temp-label">🔥 热户 · 占 16.5%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">30</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">294</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:16.5%"></div>
+          <div class="temp-bar-warm" style="width:7.7%"></div>
+          <div class="temp-bar-cold" style="width:75.8%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 温度对比图 -->
+    <div class="chart-row">
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">热户占比对比</div>
+        <div class="chart-subtitle">热户 / 在招池 = 可立刻推新签的比例</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartTempPct"></canvas></div>
+      </div>
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">温度分层堆叠</div>
+        <div class="chart-subtitle">冷户越多 → 唤醒工作量大</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#E24B4B"></span>热户</span>
+          <span><span class="legend-dot" style="background:#FAC775"></span>温户</span>
+          <span><span class="legend-dot" style="background:#B0C4DE"></span>冷户</span>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartTempStack"></canvas></div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <strong>热户数量小幅波动是「近7天」窗口滑动的正常现象，不是客户在变冷。</strong>实测掉出的 26 家企业，最后登录时间全部是 8/13——8/20 时它们刚好在第 7 天窗口内，8/21 滑出窗口而已，且都还在架岗位。所以单看热户总量下降会误判。<strong>真正该盯的是「净增」：怀远掉 6 增 1（净-5）最值得注意，固镇掉 4 增 5（净+1）反而是健康的。</strong>点下方按钮看每站的掉出/新增明细。
+    </div>
+
+    <!-- 温度趋势（跨日折线） -->
+    <div class="chart-box" style="border:none; padding:0; margin-top:16px;">
+      <div class="chart-title">热户数量趋势（跨日）</div>
+      <div class="chart-subtitle">非会员 · 有在架岗位 · 近7天登录 · 8/20 → 8/21</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>凤阳</span>
+        <span><span class="legend-dot" style="background:#D85A30"></span>忻州</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>界首</span>
+        <span><span class="legend-dot" style="background:#7F77DD"></span>怀远</span>
+        <span><span class="legend-dot" style="background:#FAC775"></span>固镇</span>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartTrendHot"></canvas></div>
+    </div>
+
+    <!-- 掉户明细入口 -->
+    <div style="margin-top:16px; text-align:center;">
+      <button id="btnDropDetail" onclick="toggleDropDetail()" style="background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:10px 20px; cursor:pointer; font-size:13px; color:#555;">
+        ▸ 查看热户掉出 / 新增明细（8/20 → 8/21）
+      </button>
+    </div>
+    <div id="dropDetailArea" style="display:none; margin-top:16px; background:#f9fafb; border-radius:12px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div class="chart-title">热户掉出 / 新增明细</div>
+        <button onclick="toggleDropDetail()" style="background:none; border:1px solid #d0d7de; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px; color:#666;">收起</button>
+      </div>
+      <div id="dropDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- 4. 滚动7天发岗漏斗（核心新增） -->
+  <div class="section">
+    <div class="section-title">滚动 7 天发岗漏斗</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      过去 7 天内非会员发布的岗位，按注册→发岗间隔分档 · 与上方月度三档互补：<strong>月度看全貌，滚动看近期节奏</strong>
+    </p>
+
+    <div class="rolling-grid">
+      <div class="rolling-card">
+        <div class="site-name">凤阳</div>
+        <div class="rolling-nums">
+          <div><div class="rolling-num" style="color:#378ADD;">15</div><div class="rolling-lbl">快速</div></div>
+          <div><div class="rolling-num" style="color:#FAC775;">4</div><div class="rolling-lbl">慢激活</div></div>
+          <div><div class="rolling-num" style="color:#D85A30;">29</div><div class="rolling-lbl">唤醒</div></div>
+        </div>
+      </div>
+      <div class="rolling-card">
+        <div class="site-name">忻州</div>
+        <div class="rolling-nums">
+          <div><div class="rolling-num" style="color:#378ADD;">40</div><div class="rolling-lbl">快速</div></div>
+          <div><div class="rolling-num" style="color:#FAC775;">16</div><div class="rolling-lbl">慢激活</div></div>
+          <div><div class="rolling-num" style="color:#D85A30;">31</div><div class="rolling-lbl">唤醒</div></div>
+        </div>
+      </div>
+      <div class="rolling-card">
+        <div class="site-name">界首</div>
+        <div class="rolling-nums">
+          <div><div class="rolling-num" style="color:#378ADD;">17</div><div class="rolling-lbl">快速</div></div>
+          <div><div class="rolling-num" style="color:#FAC775;">7</div><div class="rolling-lbl">慢激活</div></div>
+          <div><div class="rolling-num" style="color:#D85A30;">43</div><div class="rolling-lbl">唤醒</div></div>
+        </div>
+      </div>
+      <div class="rolling-card">
+        <div class="site-name">怀远</div>
+        <div class="rolling-nums">
+          <div><div class="rolling-num" style="color:#378ADD;">48</div><div class="rolling-lbl">快速</div></div>
+          <div><div class="rolling-num" style="color:#FAC775;">18</div><div class="rolling-lbl">慢激活</div></div>
+          <div><div class="rolling-num" style="color:#D85A30;">7</div><div class="rolling-lbl">唤醒</div></div>
+        </div>
+      </div>
+      <div class="rolling-card">
+        <div class="site-name">固镇</div>
+        <div class="rolling-nums">
+          <div><div class="rolling-num" style="color:#378ADD;">12</div><div class="rolling-lbl">快速</div></div>
+          <div><div class="rolling-num" style="color:#FAC775;">5</div><div class="rolling-lbl">慢激活</div></div>
+          <div><div class="rolling-num" style="color:#D85A30;">4</div><div class="rolling-lbl">唤醒</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">滚动 7 天 vs 月度全量对比</div>
+        <div class="chart-subtitle">快速激活：近7天 vs 全月</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#378ADD"></span>月度全量</span>
+          <span><span class="legend-dot" style="background:#7FBFEE"></span>滚动7天</span>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartRollingCompare"></canvas></div>
+      </div>
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">滚动7天三档堆叠</div>
+        <div class="chart-subtitle">近一周节奏：谁在拉新、谁在捞老客</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#378ADD"></span>快速激活</span>
+          <span><span class="legend-dot" style="background:#FAC775"></span>慢激活</span>
+          <span><span class="legend-dot" style="background:#D85A30"></span>沉睡唤醒</span>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartRollingStack"></canvas></div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <strong>怀远和固镇的滚动漏斗几乎全是「快速激活」</strong>——怀远 57/84（68%）、固镇 16/26（61%），说明它们近7天在拉新上节奏很好。
+      反过来，<strong>界首滚动唤醒 54/81（67%）</strong>——近一周仍在大量捞老客，快速激活偏少，新客拉入在减速。
+    </div>
+  </div>
+
+  <!-- 4.5 岗位流动月度趋势（新增） -->
+  <div class="section">
+    <div class="section-title">岗位流动月度趋势（新增）</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      在架岗位总量（折线）+ 当日新增岗位类型（堆叠柱） · 点击某站卡片展开月度曲线
+    </p>
+
+    <div class="rolling-grid">
+      <div class="rolling-card" onclick="showSiteDetail('凤阳')" style="cursor:pointer;">
+        <div class="site-name">凤阳</div>
+        <div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">184</div>
+        <div style="font-size:11px; color:#666;">在架岗位</div>
+        <div style="font-size:13px; color:#378ADD; margin-top:8px;">+3 今日</div>
+        <div style="font-size:10px; color:#999; margin-top:4px;">快0 / 慢0 / 唤3</div>
+      </div>
+      <div class="rolling-card" onclick="showSiteDetail('忻州')" style="cursor:pointer;">
+        <div class="site-name">忻州</div>
+        <div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">598</div>
+        <div style="font-size:11px; color:#666;">在架岗位</div>
+        <div style="font-size:13px; color:#378ADD; margin-top:8px;">+24 今日</div>
+        <div style="font-size:10px; color:#999; margin-top:4px;">快12 / 慢2 / 唤10</div>
+      </div>
+      <div class="rolling-card" onclick="showSiteDetail('界首')" style="cursor:pointer;">
+        <div class="site-name">界首</div>
+        <div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">524</div>
+        <div style="font-size:11px; color:#666;">在架岗位</div>
+        <div style="font-size:13px; color:#378ADD; margin-top:8px;">+15 今日</div>
+        <div style="font-size:10px; color:#999; margin-top:4px;">快5 / 慢0 / 唤10</div>
+      </div>
+      <div class="rolling-card" onclick="showSiteDetail('怀远')" style="cursor:pointer;">
+        <div class="site-name">怀远</div>
+        <div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">647</div>
+        <div style="font-size:11px; color:#666;">在架岗位</div>
+        <div style="font-size:13px; color:#378ADD; margin-top:8px;">+16 今日</div>
+        <div style="font-size:10px; color:#999; margin-top:4px;">快8 / 慢5 / 唤3</div>
+      </div>
+      <div class="rolling-card" onclick="showSiteDetail('固镇')" style="cursor:pointer;">
+        <div class="site-name">固镇</div>
+        <div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">445</div>
+        <div style="font-size:11px; color:#666;">在架岗位</div>
+        <div style="font-size:13px; color:#378ADD; margin-top:8px;">+4 今日</div>
+        <div style="font-size:10px; color:#999; margin-top:4px;">快0 / 慢2 / 唤2</div>
+      </div>
+    </div>
+
+    <div id="siteDetailArea" style="display:none; margin-top:20px; background:#f9fafb; border-radius:12px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <div class="chart-title" id="detailSiteTitle">凤阳 · 月度岗位流动</div>
+          <div class="chart-subtitle" style="margin-top:4px;">折线=在架岗位总量，柱子=当日新增（快速激活/慢激活/沉睡唤醒）</div>
+        </div>
+        <button onclick="hideSiteDetail()" style="background:none; border:1px solid #d0d7de; border-radius:6px; padding:6px 12px; cursor:pointer; font-size:12px; color:#666;">收起</button>
+      </div>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="chartSiteDetail"></canvas>
+      </div>
+      <p style="font-size:11px; color:#999; margin-top:12px;">
+        注：今日（8月20日）为基线日，从明日起每日采样，到月底将形成完整的月度曲线。届时可观察：哪天新增突然飙升（销售集中发力）、哪天在架总量下降（下架>新增）。
+      </p>
+    </div>
+
+    <div class="insight-box">
+      <strong>忻州今日新增最活跃（24个岗位）</strong>，其中快速激活占一半（12个），说明新客拉入节奏健康。
+      <strong>凤阳今日新增仅3个，且全是沉睡唤醒</strong>，结合热户占比 50.4%，说明在架岗位质量尚可，但新客补给不足。
+      <strong>怀远今日新增16个，快速激活占一半（8个）</strong>，冷启动站的拉新动作在持续。
+    </div>
+  </div>
+
+  <!-- 5. 行业成交分析 -->
+  <div class="section">
+    <div class="section-title">行业成交分析（注册 vs 转化）</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      每个行业：注册企业数 → 开通会员数 → 成交占比 · 有岗位 = 该行业真实在招聘的需求 · <strong>看「有岗但成交占比低」的行业 = 有需求没拿下</strong>
+    </p>
+    <div class="industry-tabs" id="industryTabs"></div>
+    <div class="industry-grid">
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">各行业成交占比（%）</div>
+        <div class="chart-subtitle">横向条 = 该行业开通会员的企业占注册企业比例</div>
+        <div class="chart-wrap" style="height:340px"><canvas id="chartIndustryRate"></canvas></div>
+      </div>
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">有岗企业 vs 成交企业（家）</div>
+        <div class="chart-subtitle">橙色 = 有在架岗位的企业数（需求侧），蓝色 = 已成交会员数</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#FAC775"></span>有岗企业</span>
+          <span><span class="legend-dot" style="background:#378ADD"></span>成交会员</span>
+        </div>
+        <div class="chart-wrap" style="height:340px"><canvas id="chartIndustryJob"></canvas></div>
+      </div>
+    </div>
+    <div id="industryInsight" class="insight-box" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- 6. 全量明细 -->
+  <div class="section">
+    <div class="section-title">全量明细表</div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>站点</th>
+          <th>阶段</th>
+          <th>人数</th>
+          <th>营收</th>
+          <th>新签/续费</th>
+          <th>跟进量</th>
+          <th>电话量</th>
+          <th>接通时长</th>
+          <th>新增企业</th>
+          <th>月度三档<br><span style="font-weight:400;font-size:11px;">快/慢/沉</span></th>
+          <th>🔥热/🟡温/❄️冷</th>
+          <th>滚动7天<br><span style="font-weight:400;font-size:11px;">快/慢/沉</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>凤阳</strong></td>
+          <td><span class="site-tag tag-mature">成熟期</span></td>
+          <td>5</td>
+          <td>31,840</td><td>10 / 20</td>
+          <td>7,284</td><td>6,715</td><td>1,907 分</td>
+          <td>72</td>
+          <td>36 / 8 / <span class="highlight-flag">63</span></td>
+          <td><span class="highlight-good">64</span> / 5 / 60</td>
+          <td>18 / 6 / 37</td>
+        </tr>
+        <tr>
+          <td><strong>忻州</strong></td>
+          <td><span class="site-tag tag-bottle">瓶颈期</span></td>
+          <td>5</td>
+          <td>15,100</td><td>14 / 10</td>
+          <td>5,169</td><td>4,809</td><td>2,439 分</td>
+          <td>96</td>
+          <td>77 / 27 / 62</td>
+          <td><span class="highlight-good">110</span> / 30 / 243</td>
+          <td>41 / 16 / 35</td>
+        </tr>
+        <tr>
+          <td><strong>界首</strong></td>
+          <td><span class="site-tag tag-growth">成长期</span></td>
+          <td>3+1<sup>兼</sup></td>
+          <td>13,420</td><td>10 / 7</td>
+          <td>4,046</td><td>3,716</td><td>2,177 分</td>
+          <td>58</td>
+          <td>41 / 14 / <span class="highlight-flag">107</span></td>
+          <td>81 / 26 / <span class="highlight-flag">313</span></td>
+          <td>19 / 8 / <span class="highlight-flag">54</span></td>
+        </tr>
+        <tr>
+          <td><strong>怀远</strong></td>
+          <td><span class="site-tag tag-cold">冷启动</span></td>
+          <td>2</td>
+          <td>5,780</td><td>4 / 3</td>
+          <td>3,877</td><td>3,631</td><td>1,456 分</td>
+          <td>112</td>
+          <td><span class="highlight-good">108</span> / 32 / 12</td>
+          <td>69 / 22 / <span class="highlight-flag">421</span></td>
+          <td><span class="highlight-good">57</span> / 18 / 9</td>
+        </tr>
+        <tr>
+          <td><strong>固镇</strong></td>
+          <td><span class="site-tag tag-cold">冷启动</span></td>
+          <td>2</td>
+          <td>5,000</td><td>6 / 0</td>
+          <td>2,807</td><td>2,680</td><td>1,362 分</td>
+          <td>59</td>
+          <td>50 / 21 / 7</td>
+          <td>67 / 30 / 291</td>
+          <td>16 / 6 / 4</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note">口径：快速激活(≤30天) / 慢激活(1-6月) / 沉睡唤醒(>6月)。温度分层：热户=近7天登录+有在架岗位，温户=7-15天登录，冷户=15天+未登录。通话时长 = 仅接通通话。</div>
+  </div>
+</div>
+
+<script>
+const SITES = ['凤阳', '忻州', '界首', '怀远', '固镇'];
+const C = { blue: '#378ADD', teal: '#1D9E75', coral: '#D85A30', gray: '#888780',
+            green: '#639922', purple: '#7F77DD', pink: '#D4537E', amber: '#FAC775', red: '#E24B4B',
+            lightBlue: '#7FBFEE', coldBlue: '#B0C4DE' };
+
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#555';
+
+function baseOpts(stacked) {
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: !!stacked, grid: { display: false }, ticks: { autoSkip: false } },
+      y: { stacked: !!stacked, grid: { color: '#f0f0f2' }, beginAtZero: true }
+    }
+  };
+}
+
+// 1. 营收结构
+new Chart(document.getElementById('chartRevenue'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '新签', data: [7280, 6960, 6700, 2640, 5000], backgroundColor: C.blue, borderRadius: 3 },
+      { label: '续费', data: [24560, 8140, 6720, 3140, 0], backgroundColor: C.teal, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOpts(true),
+    plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ¥' + ctx.raw.toLocaleString() } } }
+  }
+});
+
+// 2. 非会员发岗三档（月度）
+new Chart(document.getElementById('chartActivation'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '快速激活', data: [36, 77, 41, 108, 50], backgroundColor: C.blue, borderRadius: 2 },
+      { label: '慢激活', data: [8, 27, 14, 32, 21], backgroundColor: C.amber, borderRadius: 2 },
+      { label: '沉睡唤醒', data: [63, 62, 107, 12, 7], backgroundColor: C.coral, borderRadius: 2 }
+    ]
+  },
+  options: baseOpts(true)
+});
+
+// 3. 工作量（人均按销售人头计算，主管/兼职不参与）
+// 凤阳4销售+1主管=5人但主管不做销售、忻州3销售+1主管+1兼职=5人但只算3销售
+const headcountSales = [4, 3, 3, 2, 2];
+const siteLabels = ['凤阳 (4销售)', '忻州 (3销售)', '界首 (3销售)', '怀远 (2人)', '固镇 (2人)'];
+new Chart(document.getElementById('chartWorkload'), {
+  type: 'bar',
+  data: {
+    labels: siteLabels,
+    datasets: [
+      { label: '跟进总量', data: [7284, 5169, 4046, 3877, 2807], backgroundColor: C.blue, borderRadius: 3 },
+      { label: '电话量', data: [6715, 4809, 3716, 3631, 2680], backgroundColor: C.teal, borderRadius: 3 },
+      { label: '网络跟进', data: [566, 357, 330, 246, 127], backgroundColor: C.amber, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOpts(true),
+    plugins: {
+      legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { afterLabel: ctx => '人均: ' + Math.round(ctx.raw / headcountSales[ctx.dataIndex]) + ' 条/人' } }
+    }
+  }
+});
+
+// 4. 通话时长
+const dur = [1906.9, 2438.8, 2176.6, 1455.6, 1361.5];
+const durPerCap = dur.map((d, i) => Math.round(d / headcountSales[i]));
+new Chart(document.getElementById('chartDuration'), {
+  type: 'bar',
+  data: {
+    labels: siteLabels,
+    datasets: [
+      { label: '总时长(分)', data: dur, backgroundColor: C.purple, borderRadius: 3 },
+      { label: '人均时长(分)', data: durPerCap, backgroundColor: C.pink, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOpts(false),
+    plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } }
+  }
+});
+
+// 5. 热户占比对比（横向条形图）
+const hotPct = [49.6, 28.7, 19.3, 13.5, 17.3];
+new Chart(document.getElementById('chartTempPct'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [{
+      data: hotPct,
+      backgroundColor: hotPct.map(v => v >= 30 ? C.red : v >= 20 ? C.amber : C.coldBlue),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    ...baseOpts(false),
+    indexAxis: 'y',
+    scales: {
+      x: { grid: { color: '#f0f0f2' }, beginAtZero: true, max: 60,
+           ticks: { callback: v => v + '%' } },
+      y: { grid: { display: false } }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => '热户占比: ' + ctx.raw + '%' } }
+    }
+  }
+});
+
+// 6. 温度分层堆叠
+new Chart(document.getElementById('chartTempStack'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '热户', data: [64, 110, 81, 69, 67], backgroundColor: C.red, borderRadius: 2 },
+      { label: '温户', data: [5, 30, 26, 22, 30], backgroundColor: C.amber, borderRadius: 2 },
+      { label: '冷户', data: [60, 243, 313, 421, 291], backgroundColor: C.coldBlue, borderRadius: 2 }
+    ]
+  },
+  options: baseOpts(true)
+});
+
+// 7. 滚动7天 vs 月度 快速激活对比
+new Chart(document.getElementById('chartRollingCompare'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '月度全量', data: [36, 77, 41, 108, 50], backgroundColor: C.blue, borderRadius: 3 },
+      { label: '滚动7天', data: [15, 40, 17, 48, 12], backgroundColor: C.lightBlue, borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOpts(false),
+    plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } }
+  }
+});
+
+// 8. 滚动7天三档堆叠
+new Chart(document.getElementById('chartRollingStack'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '快速激活', data: [15, 40, 17, 48, 12], backgroundColor: C.blue, borderRadius: 2 },
+      { label: '慢激活', data: [4, 16, 7, 18, 5], backgroundColor: C.amber, borderRadius: 2 },
+      { label: '沉睡唤醒', data: [29, 31, 43, 7, 4], backgroundColor: C.coral, borderRadius: 2 }
+    ]
+  },
+  options: baseOpts(true)
+});
+
+// 9. 热户数量趋势（跨日折线）
+const trendDays = ['8/20', '8/21'];
+const trendColors = { '凤阳': C.blue, '忻州': C.coral, '界首': C.teal, '怀远': C.purple, '固镇': C.amber };
+const trendHot = {
+  '凤阳': [67, 66],
+  '忻州': [113, 110],
+  '界首': [81, 81],
+  '怀远': [69, 64],
+  '固镇': [68, 69],
+};
+new Chart(document.getElementById('chartTrendHot'), {
+  type: 'line',
+  data: {
+    labels: trendDays,
+    datasets: SITES.map(s => ({
+      label: s, data: trendHot[s],
+      borderColor: trendColors[s], backgroundColor: trendColors[s],
+      tension: 0.2, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + ' 家' } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: false, grid: { color: '#f0f0f2' } }
+    }
+  }
+});
+
+// 11. 单站月度岗位流动组合图（点击展开）
+function showSiteDetail(site) {
+  document.getElementById('siteDetailArea').style.display = 'block';
+  document.getElementById('detailSiteTitle').textContent = site + ' · 月度岗位流动';
+  const data = siteFlow[site];
+  if (!data) return;
+  const labels = data.days;
+  if (window._siteDetailChart) window._siteDetailChart.destroy();
+  window._siteDetailChart = new Chart(document.getElementById('chartSiteDetail'), {
+    data: {
+      labels: labels,
+      datasets: [
+        { type: 'line', label: '在架总量', data: data.onShelf, borderColor: C.coral, backgroundColor: C.coral,
+          tension: 0.2, pointRadius: 4, yAxisID: 'y', borderWidth: 2 },
+        { type: 'bar', label: '快速激活', data: data.fast, backgroundColor: C.blue, stack: 's', borderRadius: 2 },
+        { type: 'bar', label: '慢激活', data: data.slow, backgroundColor: C.amber, stack: 's', borderRadius: 2 },
+        { type: 'bar', label: '沉睡唤醒', data: data.wake, backgroundColor: C.lightBlue, stack: 's', borderRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, grid: { color: '#f0f0f2' }, position: 'left', title: { display: true, text: '岗位数' } }
+      }
+    }
+  });
+}
+function hideSiteDetail() {
+  document.getElementById('siteDetailArea').style.display = 'none';
+}
+
+// 单站月度岗位流动数据（8/20 → 8/21 基线，逐日累积）
+const siteFlow = {
+  '凤阳': { days: ['8/20', '8/21'], onShelf: [184, 184], fast: [0, 0], slow: [0, 0], wake: [3, 0] },
+  '忻州': { days: ['8/20', '8/21'], onShelf: [598, 598], fast: [12, 0], slow: [2, 0], wake: [10, 0] },
+  '界首': { days: ['8/20', '8/21'], onShelf: [524, 524], fast: [5, 0], slow: [0, 0], wake: [10, 0] },
+  '怀远': { days: ['8/20', '8/21'], onShelf: [647, 647], fast: [8, 0], slow: [5, 0], wake: [3, 0] },
+  '固镇': { days: ['8/20', '8/21'], onShelf: [445, 445], fast: [0, 0], slow: [2, 0], wake: [2, 0] },
+};
+
+// 12. 热户掉出 / 新增明细（8/20 → 8/21 差集）
+const dropData = {
+  '凤阳': {
+    dropped: [
+      { name: '凤阳县临淮关镇四季广告', jobs: 1 },
+      { name: '凤阳县聚荣石英砂有限公司', jobs: 1 },
+      { name: '小馋嘴汤包', jobs: 1 },
+    ],
+    gained: [
+      { name: '颐寿苑养老中心', jobs: 2 },
+      { name: '杰瑞科技', jobs: 1 },
+    ],
+  },
+  '忻州': {
+    dropped: [
+      { name: '忻州市忻府区发韵美发店', jobs: 3 },
+      { name: '忻州饺子就酒', jobs: 2 },
+      { name: '忻州市忻府区时代商贸经销部', jobs: 1 },
+      { name: '忻州市忻府区阳光假日酒店忻州宴', jobs: 2 },
+      { name: '全季酒店', jobs: 1 },
+      { name: '华为ICT授权服务中心(雁门大道店)', jobs: 1 },
+      { name: '忻州古城定襄饭铺·地方菜', jobs: 1 },
+    ],
+    gained: [
+      { name: '山西兴农有道农业科技有限公司', jobs: 1 },
+      { name: '忻州忻琪广汽传祺4S店', jobs: 1 },
+      { name: '忻州市忻府区乐天汇酒吧（个体工商户）', jobs: 2 },
+      { name: '太原韵必达装卸服务有限公司', jobs: 2 },
+    ],
+  },
+  '界首': {
+    dropped: [
+      { name: '东骏工程机械', jobs: 1 },
+      { name: '鸿运装饰批发部', jobs: 2 },
+      { name: '胡家小吃店', jobs: 1 },
+      { name: '安徽省博航智能科技有限公司', jobs: 1 },
+      { name: '安徽省冠士达新能源科技有限公司', jobs: 1 },
+      { name: '蜀朴·椒麻鱼锅', jobs: 2 },
+    ],
+    gained: [
+      { name: '界首市立玺商贸有限公司', jobs: 1 },
+      { name: '雅迪电动车旗舰店', jobs: 1 },
+      { name: '界首国贤中西医结合医院有限公司', jobs: 3 },
+      { name: '国祯大润发超市', jobs: 1 },
+      { name: '界首市泉阳镇素云加油站', jobs: 1 },
+      { name: '界首市颍南彭伟浴池', jobs: 1 },
+    ],
+  },
+  '怀远': {
+    dropped: [
+      { name: '怀远县山中无老虎餐饮店', jobs: 2 },
+      { name: '安妮贝可', jobs: 2 },
+      { name: '梵世造型(远大未来城店)', jobs: 1 },
+      { name: '本田铃木（怀远店）', jobs: 1 },
+      { name: '南方汽车修理', jobs: 1 },
+      { name: '怀远县金盛商贸有限公司', jobs: 2 },
+    ],
+    gained: [
+      { name: '千邺健康生活(禹王中路)', jobs: 2 },
+    ],
+  },
+  '固镇': {
+    dropped: [
+      { name: '好想来（圣邦永福花园）', jobs: 1 },
+      { name: '众翔服饰', jobs: 1 },
+      { name: '安徽艾索尔家具有限公司', jobs: 1 },
+      { name: '无为老卤熟食', jobs: 1 },
+    ],
+    gained: [
+      { name: '玖香商贸', jobs: 1 },
+      { name: '安徽守旺智能家居有限公司', jobs: 3 },
+      { name: '迎客松木门', jobs: 1 },
+      { name: '安徽纳斯特供应链科技有限公司', jobs: 1 },
+      { name: '潮芸里烤吧', jobs: 2 },
+    ],
+  },
+};
+
+function toggleDropDetail() {
+  const area = document.getElementById('dropDetailArea');
+  const btn = document.getElementById('btnDropDetail');
+  if (area.style.display === 'none') {
+    area.style.display = 'block';
+    btn.textContent = '▾ 收起热户掉出 / 新增明细';
+    renderDropDetail();
+  } else {
+    area.style.display = 'none';
+    btn.textContent = '▸ 查看热户掉出 / 新增明细（8/20 → 8/21）';
+  }
+}
+
+function renderDropDetail() {
+  const container = document.getElementById('dropDetailContent');
+  let html = '';
+  SITES.forEach(site => {
+    const d = dropData[site];
+    const net = d.gained.length - d.dropped.length;
+    const netColor = net > 0 ? '#16a34a' : net < 0 ? '#dc2626' : '#86868b';
+    const netText = net > 0 ? '+' + net : net;
+    html += '<div style="margin-bottom:20px;">';
+    html += '<div style="font-size:14px; font-weight:600; margin-bottom:8px;">' + site +
+            ' <span style="font-weight:400; font-size:12px; color:#86868b;">掉出 ' + d.dropped.length +
+            ' 家 · 新增 ' + d.gained.length + ' 家</span>' +
+            ' <span style="font-weight:600; font-size:13px; color:' + netColor + ';">净 ' + netText + '</span></div>';
+    html += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">';
+    // 掉出列
+    html += '<div style="background:#fff; border:0.5px solid #fde8e8; border-radius:8px; padding:12px;">';
+    html += '<div style="font-size:12px; color:#dc2626; font-weight:600; margin-bottom:6px;">▼ 掉出（登录滑出7天窗口）</div>';
+    d.dropped.forEach(x => {
+      html += '<div style="font-size:13px; padding:4px 0; border-bottom:0.5px solid #f5f5f5; display:flex; justify-content:space-between;">' +
+              '<span>' + x.name + '</span><span style="color:#999; font-size:12px;">' + x.jobs + ' 岗</span></div>';
+    });
+    html += '</div>';
+    // 新增列
+    html += '<div style="background:#fff; border:0.5px solid #e8f5e9; border-radius:8px; padding:12px;">';
+    html += '<div style="font-size:12px; color:#16a34a; font-weight:600; margin-bottom:6px;">▲ 新增（今日进入热户）</div>';
+    d.gained.forEach(x => {
+      html += '<div style="font-size:13px; padding:4px 0; border-bottom:0.5px solid #f5f5f5; display:flex; justify-content:space-between;">' +
+              '<span>' + x.name + '</span><span style="color:#999; font-size:12px;">' + x.jobs + ' 岗</span></div>';
+    });
+    html += '</div>';
+    html += '</div></div>';
+  });
+  html += '<div style="font-size:12px; color:#86868b; padding:8px 12px; background:#fff; border-radius:8px;">' +
+          '口径说明：掉出 = 8/20 是热户、8/21 不是热户的企业。这些企业最后登录都是 8/13，8/20 恰在近7天窗口内、8/21 滑出窗口，<strong>并非客户变冷或岗位下架</strong>（在架岗位均 ≥1）。' +
+          '所以热户总量下降是「近7天」滑动窗口的口径效应，看净增更准确。</div>';
+  container.innerHTML = html;
+}
+
+// ===== 行业成交分析 =====
+const industryData = {"凤阳":[{"industry":"餐饮","total":918,"vip":151,"vip_rate":16.4,"has_job":50,"jobs":162},{"industry":"休闲娱乐","total":337,"vip":75,"vip_rate":22.3,"has_job":19,"jobs":53},{"industry":"零售商贸","total":333,"vip":89,"vip_rate":26.7,"has_job":26,"jobs":66},{"industry":"制造","total":271,"vip":82,"vip_rate":30.3,"has_job":41,"jobs":152},{"industry":"物流运输","total":261,"vip":45,"vip_rate":17.2,"has_job":15,"jobs":50},{"industry":"建筑装饰","total":230,"vip":46,"vip_rate":20.0,"has_job":9,"jobs":18},{"industry":"生活服务","total":228,"vip":60,"vip_rate":26.3,"has_job":18,"jobs":46},{"industry":"科技互联网","total":178,"vip":59,"vip_rate":33.1,"has_job":17,"jobs":47},{"industry":"制造加工","total":159,"vip":55,"vip_rate":34.6,"has_job":31,"jobs":106},{"industry":"服装纺织","total":151,"vip":30,"vip_rate":19.9,"has_job":11,"jobs":33},{"industry":"托管/制造","total":142,"vip":17,"vip_rate":12.0,"has_job":0,"jobs":0},{"industry":"美容健康","total":141,"vip":46,"vip_rate":32.6,"has_job":14,"jobs":28}],"忻州":[{"industry":"餐饮","total":1095,"vip":65,"vip_rate":5.9,"has_job":84,"jobs":121},{"industry":"零售商贸","total":513,"vip":61,"vip_rate":11.9,"has_job":60,"jobs":101},{"industry":"酒旅住宿","total":380,"vip":25,"vip_rate":6.6,"has_job":51,"jobs":85},{"industry":"托管/制造","total":315,"vip":19,"vip_rate":6.0,"has_job":6,"jobs":14},{"industry":"教育培训","total":278,"vip":21,"vip_rate":7.6,"has_job":38,"jobs":64},{"industry":"休闲娱乐","total":270,"vip":16,"vip_rate":5.9,"has_job":24,"jobs":36},{"industry":"美容健康","total":249,"vip":15,"vip_rate":6.0,"has_job":33,"jobs":49},{"industry":"生活服务","total":233,"vip":26,"vip_rate":11.2,"has_job":26,"jobs":44},{"industry":"矿业建材","total":170,"vip":21,"vip_rate":12.4,"has_job":12,"jobs":30},{"industry":"服装纺织","total":165,"vip":7,"vip_rate":4.2,"has_job":7,"jobs":8},{"industry":"商贸","total":144,"vip":12,"vip_rate":8.3,"has_job":9,"jobs":11},{"industry":"物流运输","total":135,"vip":35,"vip_rate":25.9,"has_job":22,"jobs":48}],"界首":[{"industry":"餐饮","total":990,"vip":54,"vip_rate":5.5,"has_job":93,"jobs":121},{"industry":"生活服务","total":342,"vip":14,"vip_rate":4.1,"has_job":25,"jobs":29},{"industry":"美容健康","total":263,"vip":17,"vip_rate":6.5,"has_job":23,"jobs":31},{"industry":"零售商贸","total":259,"vip":25,"vip_rate":9.7,"has_job":31,"jobs":43},{"industry":"服装零售","total":218,"vip":21,"vip_rate":9.6,"has_job":31,"jobs":40},{"industry":"教育培训","total":173,"vip":24,"vip_rate":13.9,"has_job":16,"jobs":22},{"industry":"休闲娱乐","total":170,"vip":21,"vip_rate":12.4,"has_job":11,"jobs":12},{"industry":"家居建材","total":157,"vip":12,"vip_rate":7.6,"has_job":15,"jobs":21},{"industry":"纺织服装","total":157,"vip":11,"vip_rate":7.0,"has_job":31,"jobs":36},{"industry":"托管/制造","total":153,"vip":14,"vip_rate":9.2,"has_job":18,"jobs":22},{"industry":"综合","total":128,"vip":10,"vip_rate":7.8,"has_job":10,"jobs":16},{"industry":"物流运输","total":96,"vip":13,"vip_rate":13.5,"has_job":9,"jobs":11}],"怀远":[{"industry":"餐饮","total":426,"vip":9,"vip_rate":2.1,"has_job":80,"jobs":106},{"industry":"生活服务","total":385,"vip":11,"vip_rate":2.9,"has_job":99,"jobs":121},{"industry":"零售商贸","total":344,"vip":7,"vip_rate":2.0,"has_job":77,"jobs":92},{"industry":"休闲娱乐","total":133,"vip":4,"vip_rate":3.0,"has_job":26,"jobs":31},{"industry":"纺织服装","total":131,"vip":5,"vip_rate":3.8,"has_job":68,"jobs":106},{"industry":"制造","total":107,"vip":8,"vip_rate":7.5,"has_job":28,"jobs":59},{"industry":"矿业建材","total":78,"vip":0,"vip_rate":0.0,"has_job":14,"jobs":15},{"industry":"汽车","total":76,"vip":3,"vip_rate":3.9,"has_job":18,"jobs":21},{"industry":"物流运输","total":64,"vip":3,"vip_rate":4.7,"has_job":17,"jobs":25},{"industry":"教育培训","total":60,"vip":1,"vip_rate":1.7,"has_job":8,"jobs":8},{"industry":"制造加工","total":58,"vip":1,"vip_rate":1.7,"has_job":13,"jobs":17},{"industry":"科技互联网","total":56,"vip":4,"vip_rate":7.1,"has_job":9,"jobs":11}],"固镇":[{"industry":"餐饮","total":601,"vip":8,"vip_rate":1.3,"has_job":48,"jobs":55},{"industry":"生活服务","total":303,"vip":7,"vip_rate":2.3,"has_job":65,"jobs":78},{"industry":"零售商贸","total":222,"vip":6,"vip_rate":2.7,"has_job":43,"jobs":45},{"industry":"托管/制造","total":200,"vip":2,"vip_rate":1.0,"has_job":3,"jobs":3},{"industry":"休闲娱乐","total":141,"vip":4,"vip_rate":2.8,"has_job":21,"jobs":27},{"industry":"教育培训","total":138,"vip":2,"vip_rate":1.4,"has_job":22,"jobs":25},{"industry":"纺织服装","total":135,"vip":5,"vip_rate":3.7,"has_job":61,"jobs":81},{"industry":"矿业建材","total":107,"vip":3,"vip_rate":2.8,"has_job":16,"jobs":19},{"industry":"物流运输","total":79,"vip":3,"vip_rate":3.8,"has_job":6,"jobs":6},{"industry":"科技互联网","total":63,"vip":4,"vip_rate":6.3,"has_job":6,"jobs":9},{"industry":"食品","total":55,"vip":1,"vip_rate":1.8,"has_job":6,"jobs":7},{"industry":"新能源","total":55,"vip":3,"vip_rate":5.5,"has_job":7,"jobs":11}]};
+
+let industrySite = '凤阳';
+let _chartRate = null, _chartJob = null;
+
+function renderIndustryTabs() {
+  const tabs = document.getElementById('industryTabs');
+  tabs.innerHTML = SITES.map(s =>
+    '<button class="industry-tab' + (s === industrySite ? ' active' : '') + '" onclick="switchIndustrySite(\'' + s + '\')">' + s + '</button>'
+  ).join('');
+}
+
+function switchIndustrySite(site) {
+  industrySite = site;
+  renderIndustryTabs();
+  renderIndustry();
+}
+
+function renderIndustry() {
+  const rows = industryData[industrySite].slice().sort((a, b) => b.vip_rate - a.vip_rate);
+  const labels = rows.map(r => r.industry);
+  const rates = rows.map(r => r.vip_rate);
+  const hasJobs = rows.map(r => r.has_job);
+  const vips = rows.map(r => r.vip);
+
+  if (_chartRate) _chartRate.destroy();
+  _chartRate = new Chart(document.getElementById('chartIndustryRate'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: rates,
+        backgroundColor: rates.map(v => v >= 25 ? C.teal : v >= 15 ? C.blue : v >= 8 ? C.amber : C.red),
+        borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: ctx => '成交占比: ' + ctx.raw + '%' } } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#f0f0f2' }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  if (_chartJob) _chartJob.destroy();
+  _chartJob = new Chart(document.getElementById('chartIndustryJob'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: '有岗企业', data: hasJobs, backgroundColor: C.amber, borderRadius: 2 },
+        { label: '成交会员', data: vips, backgroundColor: C.blue, borderRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, grid: { color: '#f0f0f2' } }
+      }
+    }
+  });
+
+  // insight：找"有岗但成交占比低"的行业
+  const opps = rows.filter(r => r.has_job >= 5 && r.vip_rate < 15).sort((a, b) => a.vip_rate - b.vip_rate);
+  const insight = document.getElementById('industryInsight');
+  if (opps.length === 0) {
+    insight.innerHTML = '<strong>' + industrySite + ' 暂无「有岗但成交占比<15%」的行业</strong>——各行业转化相对均衡，或已进入存量经营阶段。';
+  } else {
+    const top = opps.slice(0, 3).map(r => r.industry + '(' + r.vip_rate + '%)').join('、');
+    const worst = opps[0];
+    insight.innerHTML = '<strong>' + industrySite + ' 的机会行业（有岗但成交占比低）：</strong>' + top + '。' +
+      '最典型的是「' + worst.industry + '」——注册 ' + worst.total + ' 家、有 ' + worst.has_job +
+      ' 家在真实招人（' + worst.jobs + ' 个岗位），但成交仅 ' + worst.vip + ' 家（' + worst.vip_rate +
+      '%）。<strong>有需求但没拿下，这是销售最该聚焦的行业。</strong>';
+  }
+}
+
+renderIndustryTabs();
+renderIndustry();
+</script>
+</body>
+</html>

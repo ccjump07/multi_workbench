@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>员工业绩看板 - 年度视角</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#2d3436; padding:20px; min-width:1480px; }
+
+.header { text-align:center; margin-bottom:25px; }
+.header h1 { font-size:28px; color:#1a1a2e; margin-bottom:5px; }
+.header .sub { font-size:13px; color:#888; }
+.header .cutoff { display:inline-block; background:#fff3e0; color:#e65100; padding:2px 10px; border-radius:10px; font-size:12px; margin-left:8px; }
+
+.summary { display:flex; gap:16px; margin-bottom:30px; }
+.scard { flex:1; background:#fff; border-radius:12px; padding:18px; box-shadow:0 2px 12px rgba(0,0,0,0.06); text-align:center; position:relative; overflow:hidden; }
+.scard::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+.scard.s1::before { background:linear-gradient(90deg,#ff6348,#ffa502); }
+.scard.s2::before { background:linear-gradient(90deg,#54a0ff,#2ed573); }
+.scard.s3::before { background:linear-gradient(90deg,#e84118,#ff6348); }
+.scard.s4::before { background:linear-gradient(90deg,#667eea,#764ba2); }
+.scard .lbl { font-size:12px; color:#888; margin-bottom:8px; }
+.scard .val { font-size:24px; font-weight:800; }
+.scard .val.red { color:#e84118; }
+.scard .val.blue { color:#667eea; }
+.scard .val.green { color:#00a878; }
+.scard .val.orange { color:#ff9f43; }
+.scard .sub2 { font-size:11px; color:#aaa; margin-top:4px; }
+
+.section-title { font-size:18px; font-weight:700; color:#1a1a2e; margin:25px 0 15px; padding-left:12px; border-left:4px solid #667eea; }
+.section-title .hint { font-size:12px; font-weight:400; color:#999; margin-left:10px; }
+
+.chart-box { background:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 12px rgba(0,0,0,0.06); margin-bottom:30px; display:flex; gap:14px; flex-wrap:wrap; }
+.site-chart { width:445px; }
+.site-chart .sc-title { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+.site-chart .sc-name { font-size:14px; font-weight:700; }
+.site-chart .sc-rev { font-size:12px; color:#888; }
+
+.site-section { margin-bottom:35px; }
+.site-bar { height:46px; border-radius:10px 10px 0 0; display:flex; align-items:center; justify-content:space-between; padding:0 20px; color:#fff; font-size:16px; font-weight:700; }
+.site-bar .stats { font-size:13px; font-weight:400; opacity:0.95; }
+
+.cards { display:flex; flex-wrap:wrap; gap:12px; padding:15px; background:#fff; border-radius:0 0 12px 12px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.ecard { width:calc(33.333% - 8px); min-width:460px; border:1px solid #eee; border-radius:10px; padding:14px; transition:box-shadow 0.2s; }
+.ecard:hover { box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.ecard.active { border-left:4px solid; }
+
+.ecard .row1 { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.ecard .name-block { display:flex; align-items:center; gap:8px; }
+.ecard .name { font-size:15px; font-weight:700; }
+.ecard .tier { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; }
+.ecard .pos { display:inline-block; padding:2px 8px; border-radius:8px; font-size:11px; }
+.pos-sales { background:#e3f2fd; color:#1976d2; }
+.pos-lead { background:#fff3e0; color:#f57c00; }
+
+.years { margin-bottom:10px; }
+.year-row { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:6px; margin-bottom:4px; background:#fafbfd; }
+.year-row.cur { background:#fff8f0; }
+.year-row .yleft { display:flex; align-items:center; gap:8px; }
+.year-row .ylabel { font-size:12px; font-weight:700; color:#555; }
+.year-row .yrev { font-size:15px; font-weight:800; }
+.yr-right { display:flex; flex-direction:column; gap:2px; align-items:flex-end; }
+.yd-row { display:flex; align-items:center; gap:4px; font-size:11px; }
+.yd-label { font-size:11px; color:#aaa; min-width:22px; }
+.yd-qty { color:#666; min-width:36px; text-align:right; }
+.yd-qty b { font-weight:600; color:#555; }
+.yd-amt { color:#555; font-weight:600; min-width:52px; text-align:right; }
+.yd-row.ns { color:#1976d2; }
+.yd-row.rn { color:#c2185b; }
+
+.yoy { font-size:11px; font-weight:700; padding:1px 6px; border-radius:8px; margin-left:6px; white-space:nowrap; }
+.yoy.up { background:#e6f9f1; color:#00a878; }
+.yoy.down { background:#fdeeee; color:#e84118; }
+.mini { font-size:10px; font-weight:700; margin-left:2px; white-space:nowrap; }
+.mini.up { color:#00a878; }
+.mini.down { color:#e84118; }
+
+.spark-title { font-size:11px; color:#aaa; margin:6px 0 2px; }
+.ecard .footer { margin-top:8px; padding-top:8px; border-top:1px solid #f5f5f5; display:flex; justify-content:space-between; font-size:11px; color:#aaa; }
+
+.alert-box { background:#fff; border-radius:12px; padding:16px 20px; box-shadow:0 2px 12px rgba(0,0,0,0.06); margin-bottom:30px; overflow-x:auto; }
+.alert-table { width:100%; border-collapse:collapse; font-size:12px; }
+.alert-table th { background:#f8f9fb; color:#555; font-weight:700; padding:8px 6px; border-bottom:2px solid #e5e8ee; text-align:right; white-space:nowrap; }
+.alert-table th.l, .alert-table td.l { text-align:left; }
+.alert-table td { padding:7px 6px; border-bottom:1px solid #f0f2f5; text-align:right; white-space:nowrap; vertical-align:top; }
+.alert-table tr:hover td { background:#fafbff; }
+.alert-table .site-tag { color:#aaa; }
+.alert-table .tenure { color:#999; font-size:11px; font-weight:400; }
+.val-up { color:#00a878; font-weight:700; }
+.val-down { color:#e84118; font-weight:700; }
+.val-na { color:#ccc; }
+
+/* 轨迹表专用样式 */
+.traj-table td { vertical-align:middle; }
+.y-line { font-size:11px; line-height:1.6; display:flex; justify-content:space-between; gap:6px; }
+.y-y { color:#999; min-width:22px; }
+.y-v { color:#2d3436; font-weight:600; text-align:right; }
+.sub-line { font-size:11px; color:#888; margin-top:2px; }
+
+.stage-tag { display:inline-block; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:4px; }
+.bg-green { background:#e6f9f1; color:#00a878; }
+.bg-blue { background:#e3f2fd; color:#1976d2; }
+.bg-gray { background:#f0f2f5; color:#888; }
+.bg-orange { background:#fff3e0; color:#e65100; }
+.bg-red { background:#fdeeee; color:#e84118; }
+
+.focus-box { background:linear-gradient(135deg,#f0f7ff,#f5fff5); border:1px solid #e0ecf5; border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+.focus-title { font-size:15px; font-weight:800; color:#1a1a2e; margin-bottom:10px; }
+.focus-title span { font-size:12px; font-weight:400; color:#999; }
+.focus-item { font-size:13px; padding:6px 0; border-bottom:1px dashed #e0ecf5; line-height:1.6; }
+.focus-item:last-child { border-bottom:none; }
+.focus-item.p-pos { color:#00a878; }
+.focus-item.p-neg { color:#e84118; }
+.focus-item .f-name { font-weight:800; }
+.focus-item .f-arrow { color:#aaa; margin:0 5px; }
+
+.v-verdict { font-size:12px; color:#2d3436; font-weight:600; margin-bottom:2px; line-height:1.4; }
+.v-action { font-size:11px; color:#888; line-height:1.4; }
+
+.forecast-box { background:#f8f9ff; border-radius:8px; padding:8px 10px; text-align:center; }
+.fc-row { display:flex; justify-content:space-between; gap:8px; margin-bottom:2px; }
+.fc-label { font-size:11px; color:#999; }
+.fc-value { font-size:14px; font-weight:700; color:#667eea; }
+.yr-compare { font-size:11px; color:#bbb; margin-top:1px; }
+
+.yr-block { background:#f5f6f8; border-radius:6px; padding:6px 10px; margin-bottom:6px; }
+.yr-block.yr-cur { background:#fff8f0; border:1px solid #ffe0b2; }
+.yr-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+.yr-title { font-size:11px; font-weight:600; color:#888; }
+.yr-amount { font-size:15px; font-weight:800; color:#2d3436; margin-bottom:1px; }
+.yr-detail { font-size:11px; color:#999; }
+
+/* 顶部结论摘要 */
+.conclusion-summary { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:25px; }
+.cs-card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); position:relative; overflow:hidden; }
+.cs-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+.cs-card.cs-green::before { background:linear-gradient(90deg,#00a878,#2ed573); }
+.cs-card.cs-red::before { background:linear-gradient(90deg,#e84118,#ff4757); }
+.cs-card.cs-orange::before { background:linear-gradient(90deg,#ff9f43,#ffa502); }
+.cs-card.cs-blue::before { background:linear-gradient(90deg,#54a0ff,#667eea); }
+.cs-title { font-size:12px; color:#888; margin-bottom:8px; }
+.cs-value { font-size:22px; font-weight:800; margin-bottom:4px; }
+.cs-detail { font-size:11px; color:#aaa; line-height:1.5; }
+.cs-list { font-size:11px; color:#666; line-height:1.6; margin-top:4px; }
+.cs-list .tag-up { color:#00a878; font-weight:600; }
+.cs-list .tag-down { color:#e84118; font-weight:600; }
+
+.note { text-align:center; color:#bbb; font-size:12px; margin:20px 0 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>员工业绩看板 · 年度视角</h1>
+  <div class="sub">仅在职销售 · 按自然年拆分业绩 · 个人同比对比 <span class="cutoff">数据截止 2026-08-20</span></div>
+</div>
+
+<!-- 年度汇总 -->
+<div class="summary">
+  <div class="scard s1">
+    <div class="lbl">2025 全年营收</div>
+    <div class="val red">¥89.2万</div>
+    <div class="sub2">新签 763 单 · 续费 529 单</div>
+  </div>
+  <div class="scard s2">
+    <div class="lbl">2026 至今营收</div>
+    <div class="val blue">¥72.7万</div>
+    <div class="sub2">新签 569 单 · 续费 523 单</div>
+  </div>
+  <div class="scard s3">
+    <div class="lbl">2026 同比 2025</div>
+    <div class="val red">+22%</div>
+    <div class="sub2">年化对比（2026×12/8 vs 2025）</div>
+  </div>
+  <div class="scard s4">
+    <div class="lbl">在职销售</div>
+    <div class="val orange">18人</div>
+    <div class="sub2">凤阳5人，忻州5人，界首4人，怀远2人，固镇2人</div>
+  </div>
+</div>
+
+<!-- 成交轨迹汇总 -->
+<div class="conclusion-summary"><div class="cs-card cs-green">
+<div class="cs-title">环比增长（7月 vs 6月 &gt;+10%）</div>
+<div class="cs-value" style="color:#00a878">5人</div>
+<div class="cs-list"><span class="tag-up">▲孙念婷(凤阳) +143%</span> <span class="tag-up">▲王俊(忻州) +106%</span> <span class="tag-up">▲杜紫依(怀远) +57%</span> <span class="tag-up">▲陈方运(凤阳) +27%</span> <span class="tag-up">▲刘平(怀远) +23%</span> </div>
+</div><div class="cs-card cs-red">
+<div class="cs-title">环比下降（7月 vs 6月 &lt;-10%）</div>
+<div class="cs-value" style="color:#e84118">9人</div>
+<div class="cs-list"><span class="tag-down">▼徐磊(忻州) -51%</span> <span class="tag-down">▼朱愿愿(凤阳) -48%</span> <span class="tag-down">▼杨维志(凤阳) -36%</span> <span class="tag-down">▼赵杨(忻州) -36%</span> <span class="tag-down">▼潘仕云(界首) -33%</span> <span class="tag-down">▼佘玉凤(界首) -27%</span> </div>
+</div><div class="cs-card cs-green">
+<div class="cs-title">同比增长稳定（同比&gt;+10%）</div>
+<div class="cs-value" style="color:#00a878">3人</div>
+<div class="cs-list"><span class="tag-up">▲孙念婷(凤阳) +210%</span> <span class="tag-up">▲杨维志(凤阳) +18%</span> <span class="tag-up">▲吴凤(凤阳) +14%</span> </div>
+</div><div class="cs-card cs-red">
+<div class="cs-title">同比明显下滑（同比&lt;-10%）</div>
+<div class="cs-value" style="color:#e84118">2人</div>
+<div class="cs-list"><span class="tag-down">▼范蕾(忻州) -32%</span> <span class="tag-down">▼朱愿愿(凤阳) -20%</span> </div>
+</div></div>
+<div class="section-title">销售成交轨迹 <span class="hint">按站点分组，查看成长速度和业绩轨迹</span></div>
+<div class="focus-box">
+  <div class="focus-title">成长标杆 <span>（值得提炼经验）</span></div>
+  <div class="focus-item p-pos">⭐ <span class="f-name">王俊</span>（忻州·3月）：新人期起量快，月均¥11757<span class="f-arrow">→</span>提炼入职培养经验</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">徐磊</span>（忻州·9月）：成长期加速明显（+275%）<span class="f-arrow">→</span>重点培养对象</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">潘仕云</span>（界首·10月）：成长期加速明显（+100%）<span class="f-arrow">→</span>重点培养对象</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">佘玉凤</span>（界首·10月）：成长期加速明显（+100%）<span class="f-arrow">→</span>重点培养对象</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">刘平</span>（怀远·11月）：成长期加速明显（+100%）<span class="f-arrow">→</span>重点培养对象</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">杜紫依</span>（怀远·9月）：成长期加速明显（+373%）<span class="f-arrow">→</span>重点培养对象</div>
+<div class="focus-item p-pos">⭐ <span class="f-name">张雪</span>（固镇·11月）：成长期加速明显（+100%）<span class="f-arrow">→</span>重点培养对象</div>
+
+  <div class="focus-title" style="margin-top:10px;">成长关注 <span>（成长放缓或下滑）</span></div>
+  <div class="focus-item p-neg">⚠️ <span class="f-name">孙念婷</span>（凤阳·14月）：成熟期下滑明显（-36%）<span class="f-arrow">→</span>必须约谈</div>
+
+</div>
+
+        <div class="site-section">
+          <div class="site-bar" style="background:linear-gradient(90deg,#667eea,#764ba2);">
+            <span>凤阳</span>
+            <span class="stats">销售 5 人</span>
+          </div>
+          <div class="alert-box" style="border-radius:0 0 12px 12px; margin-top:0; box-shadow:none;">
+            <table class="alert-table traj-table">
+              <thead><tr><th class="l">姓名</th><th>入职时间</th><th>年度业绩</th><th>新签/续费</th><th class="l">业绩预测</th><th>个人对比图</th><th class="l">结论 / 建议</th></tr></thead>
+              <tbody><tr><td class="l"><b>陈方运</b> <span class="tenure">3月</span></td><td>2026-05</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥7,780</div>
+<div class="yr-detail">新签 ¥6,880 / 续费 ¥900</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥4,900</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥900</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">新人期起量慢，月均¥2593</div><div class="v-action">关注客户积累和方法</div></td></tr>
+<tr><td class="l"><b>孙念婷</b> <span class="tenure">14月</span></td><td>2025-06</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">24年</span></div>
+<div class="yr-amount">¥2.9万</div>
+<div class="yr-detail">新签 ¥2.5万 / 续费 ¥4,300</div>
+</div><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥6.2万</div>
+<div class="yr-detail">新签 ¥4.1万 / 续费 ¥2.1万</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span><span class="yoy up">同比+210%</span></div>
+<div class="yr-amount">¥5.0万</div>
+<div class="yr-detail">新签 ¥2.6万 / 续费 ¥2.4万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2.5万</span><span class="yoy up">+123%</span><div class="yr-compare">去年 ¥1.1万</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥2.1万</span><span class="yoy up">+458%</span><div class="yr-compare">去年 ¥3,800</div></div>
+</div></td><td class="l"><div class="forecast-box">
+<div class="fc-row"><span class="fc-label">预测全年</span><span class="fc-value">¥19.6万</span></div>
+<div class="fc-row"><span class="fc-label">同比去年</span><span class="yoy up">+210%</span></div>
+</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,69.1 245.6,26.6 280.9,29.3 316.2,34.1 351.5,36.5 386.7,35.6 422.0,53.9" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,68.7 69.3,14.0 104.5,42.4 139.8,67.9 175.1,46.8 210.4,71.2 245.6,52.8 280.9,65.8" fill="none" stroke="#667eea" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="65.8" r="3" fill="#667eea"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#667eea" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成熟期下滑明显（-36%）</div><div class="v-action">必须约谈</div></td></tr>
+<tr><td class="l"><b>杨维志</b> <span class="tenure">33月</span></td><td>2023-11</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">24年</span></div>
+<div class="yr-amount">¥18.2万</div>
+<div class="yr-detail">新签 ¥5.4万 / 续费 ¥12.8万</div>
+</div><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥18.7万</div>
+<div class="yr-detail">新签 ¥2.9万 / 续费 ¥15.7万</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span><span class="yoy up">同比+18%</span></div>
+<div class="yr-amount">¥13.1万</div>
+<div class="yr-detail">新签 ¥1.8万 / 续费 ¥11.2万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥1.8万</span><span class="yoy up">+39%</span><div class="yr-compare">去年 ¥1.3万</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥10.0万</span><span class="yoy up">+15%</span><div class="yr-compare">去年 ¥8.7万</div></div>
+</div></td><td class="l"><div class="forecast-box">
+<div class="fc-row"><span class="fc-label">预测全年</span><span class="fc-value">¥21.7万</span></div>
+<div class="fc-row"><span class="fc-label">同比去年</span><span class="yoy up">+18%</span></div>
+</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,61.2 69.3,34.4 104.5,26.9 139.8,56.1 175.1,40.6 210.4,58.5 245.6,40.3 280.9,43.5 316.2,37.3 351.5,27.6 386.7,43.8 422.0,42.4" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,50.2 69.3,20.0 104.5,14.0 139.8,35.6 175.1,51.5 210.4,42.0 245.6,57.2 280.9,49.5" fill="none" stroke="#667eea" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="49.5" r="3" fill="#667eea"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#667eea" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">老员工保持稳定</div><div class="v-action">经验传承者</div></td></tr>
+<tr><td class="l"><b>吴凤</b> <span class="tenure">26月</span></td><td>2024-06</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">24年</span></div>
+<div class="yr-amount">¥6.7万</div>
+<div class="yr-detail">新签 ¥3.1万 / 续费 ¥3.5万</div>
+</div><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥19.9万</div>
+<div class="yr-detail">新签 ¥7.7万 / 续费 ¥12.1万</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span><span class="yoy up">同比+14%</span></div>
+<div class="yr-amount">¥13.8万</div>
+<div class="yr-detail">新签 ¥3.9万 / 续费 ¥9.9万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥3.6万</span><span class="yoy down">-15%</span><div class="yr-compare">去年 ¥4.3万</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥9.2万</span><span class="yoy up">+47%</span><div class="yr-compare">去年 ¥6.2万</div></div>
+</div></td><td class="l"><div class="forecast-box">
+<div class="fc-row"><span class="fc-label">预测全年</span><span class="fc-value">¥24.3万</span></div>
+<div class="fc-row"><span class="fc-label">同比去年</span><span class="yoy up">+14%</span></div>
+</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,68.1 69.3,14.0 104.5,54.3 139.8,54.8 175.1,58.8 210.4,62.7 245.6,59.1 280.9,42.7 316.2,45.3 351.5,57.4 386.7,57.4 422.0,34.5" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,44.0 69.3,39.5 104.5,37.0 139.8,59.1 175.1,52.5 210.4,54.2 245.6,56.0 280.9,65.1" fill="none" stroke="#667eea" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="65.1" r="3" fill="#667eea"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#667eea" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">老员工保持稳定</div><div class="v-action">经验传承者</div></td></tr>
+<tr><td class="l"><b>朱愿愿</b> <span class="tenure">29月</span></td><td>2024-03</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">24年</span></div>
+<div class="yr-amount">¥7.8万</div>
+<div class="yr-detail">新签 ¥3.0万 / 续费 ¥4.8万</div>
+</div><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥15.0万</div>
+<div class="yr-detail">新签 ¥4.7万 / 续费 ¥10.3万</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span><span class="yoy down">同比-20%</span></div>
+<div class="yr-amount">¥7.8万</div>
+<div class="yr-detail">新签 ¥1.8万 / 续费 ¥6.1万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥1.5万</span><span class="yoy down">-50%</span><div class="yr-compare">去年 ¥3.0万</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥5.8万</span><span class="yoy up">+8%</span><div class="yr-compare">去年 ¥5.4万</div></div>
+</div></td><td class="l"><div class="forecast-box">
+<div class="fc-row"><span class="fc-label">预测全年</span><span class="fc-value">¥12.9万</span></div>
+<div class="fc-row"><span class="fc-label">同比去年</span><span class="yoy down">-20%</span></div>
+</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,56.1 69.3,14.0 104.5,36.4 139.8,50.4 175.1,50.4 210.4,69.7 245.6,53.8 280.9,42.3 316.2,57.2 351.5,38.9 386.7,40.1 422.0,47.9" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,53.8 69.3,24.6 104.5,52.2 139.8,59.6 175.1,66.4 210.4,56.1 245.6,69.4 280.9,67.7" fill="none" stroke="#667eea" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="67.7" r="3" fill="#667eea"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#667eea" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">老员工保持稳定</div><div class="v-action">经验传承者</div></td></tr>
+</tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="site-section">
+          <div class="site-bar" style="background:linear-gradient(90deg,#f093fb,#f5576c);">
+            <span>忻州</span>
+            <span class="stats">销售 5 人</span>
+          </div>
+          <div class="alert-box" style="border-radius:0 0 12px 12px; margin-top:0; box-shadow:none;">
+            <table class="alert-table traj-table">
+              <thead><tr><th class="l">姓名</th><th>入职时间</th><th>年度业绩</th><th>新签/续费</th><th class="l">业绩预测</th><th>个人对比图</th><th class="l">结论 / 建议</th></tr></thead>
+              <tbody><tr><td class="l"><b>王俊</b> <span class="tenure">3月</span></td><td>2026-05</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥3,820</div>
+<div class="yr-detail">新签 ¥2,040 / 续费 ¥1,780</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥3.1万</div>
+<div class="yr-detail">新签 ¥1.9万 / 续费 ¥1.2万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥1.8万</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥1.1万</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="forecast-box"><div class="fc-row"><span class="fc-label">去年全年</span><span class="fc-value">¥3,820</span></div><div class="fc-row" style="color:#bbb;font-size:11px;">今年无同期基数</div></div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">新人期起量快，月均¥11757</div><div class="v-action">提炼入职培养经验</div></td></tr>
+<tr><td class="l"><b>张浩</b> <span class="tenure">4月</span></td><td>2026-04</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥560</div>
+<div class="yr-detail">新签 ¥280 / 续费 ¥280</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥2.5万</div>
+<div class="yr-detail">新签 ¥1.6万 / 续费 ¥9,940</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥1.4万</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥8,380</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="forecast-box"><div class="fc-row"><span class="fc-label">去年全年</span><span class="fc-value">¥560</span></div><div class="fc-row" style="color:#bbb;font-size:11px;">今年无同期基数</div></div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">新人期正常爬坡，月均¥6500</div><div class="v-action">保持节奏</div></td></tr>
+<tr><td class="l"><b>赵杨</b> <span class="tenure">4月</span></td><td>2026-04</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥4,060</div>
+<div class="yr-detail">新签 ¥4,060 / 续费 ¥0</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2,320</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥0</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">新人期起量慢，月均¥1015</div><div class="v-action">关注客户积累和方法</div></td></tr>
+<tr><td class="l"><b>范蕾</b> <span class="tenure">8月</span></td><td>2025-12</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">24年</span></div>
+<div class="yr-amount">¥5.1万</div>
+<div class="yr-detail">新签 ¥4.2万 / 续费 ¥8,900</div>
+</div><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥10.0万</div>
+<div class="yr-detail">新签 ¥4.8万 / 续费 ¥5.2万</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span><span class="yoy down">同比-32%</span></div>
+<div class="yr-amount">¥5.8万</div>
+<div class="yr-detail">新签 ¥2.5万 / 续费 ¥3.2万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2.4万</span><span class="yoy down">-36%</span><div class="yr-compare">去年 ¥3.7万</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥2.8万</span><span class="yoy down">-17%</span><div class="yr-compare">去年 ¥3.4万</div></div>
+</div></td><td class="l"><div class="forecast-box">
+<div class="fc-row"><span class="fc-label">预测全年</span><span class="fc-value">¥7.6万</span></div>
+<div class="fc-row"><span class="fc-label">同比去年</span><span class="yoy down">-32%</span></div>
+</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,59.5 69.3,25.6 104.5,14.0 139.8,29.9 175.1,35.6 210.4,45.8 245.6,14.9 280.9,26.7 316.2,54.9 351.5,64.5 386.7,57.6 422.0,70.2" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,71.0 69.3,30.2 104.5,47.2 139.8,37.5 175.1,40.9 210.4,56.3 245.6,59.5 280.9,55.9" fill="none" stroke="#f093fb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="55.9" r="3" fill="#f093fb"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#f093fb" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期稳定爬坡（+18%）</div><div class="v-action">保持关注</div></td></tr>
+<tr><td class="l"><b>徐磊</b> <span class="tenure">9月</span></td><td>2025-11</td><td class="l"><div class="yr-block">
+<div class="yr-head"><span class="yr-title">25年</span></div>
+<div class="yr-amount">¥1,580</div>
+<div class="yr-detail">新签 ¥1,280 / 续费 ¥300</div>
+</div><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥3.8万</div>
+<div class="yr-detail">新签 ¥2.5万 / 续费 ¥1.3万</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2.3万</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥1.2万</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="forecast-box"><div class="fc-row"><span class="fc-label">去年全年</span><span class="fc-value">¥1,580</span></div><div class="fc-row" style="color:#bbb;font-size:11px;">今年无同期基数</div></div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,74.3" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,67.7 69.3,59.8 104.5,14.0 139.8,59.6 175.1,48.3 210.4,42.3 245.6,63.6 280.9,62.8" fill="none" stroke="#f093fb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="62.8" r="3" fill="#f093fb"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#f093fb" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+275%）</div><div class="v-action">重点培养对象</div></td></tr>
+</tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="site-section">
+          <div class="site-bar" style="background:linear-gradient(90deg,#4facfe,#00f2fe);">
+            <span>界首</span>
+            <span class="stats">销售 4 人</span>
+          </div>
+          <div class="alert-box" style="border-radius:0 0 12px 12px; margin-top:0; box-shadow:none;">
+            <table class="alert-table traj-table">
+              <thead><tr><th class="l">姓名</th><th>入职时间</th><th>年度业绩</th><th>新签/续费</th><th class="l">业绩预测</th><th>个人对比图</th><th class="l">结论 / 建议</th></tr></thead>
+              <tbody><tr><td class="l"><b>鲁露</b> <span class="tenure">4月</span></td><td>2026-04</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥7,320</div>
+<div class="yr-detail">新签 ¥7,320 / 续费 ¥0</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥6,260</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥0</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">新人期起量慢，月均¥1830</div><div class="v-action">关注客户积累和方法</div></td></tr>
+<tr><td class="l"><b>潘仕云</b> <span class="tenure">10月</span></td><td>2025-10</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥2.9万</div>
+<div class="yr-detail">新签 ¥2.4万 / 续费 ¥5,760</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2.0万</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥3,400</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,84.0" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,84.0 69.3,29.8 104.5,46.8 139.8,62.2 175.1,40.8 210.4,14.0 245.6,37.1 280.9,16.1" fill="none" stroke="#4facfe" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="16.1" r="3" fill="#4facfe"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#4facfe" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+100%）</div><div class="v-action">重点培养对象</div></td></tr>
+<tr><td class="l"><b>佘玉凤</b> <span class="tenure">10月</span></td><td>2025-10</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥2.6万</div>
+<div class="yr-detail">新签 ¥1.9万 / 续费 ¥6,440</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥1.6万</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥3,940</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,84.0" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,84.0 69.3,66.7 104.5,81.3 139.8,22.6 175.1,34.8 210.4,25.6 245.6,41.5 280.9,14.0" fill="none" stroke="#4facfe" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="14.0" r="3" fill="#4facfe"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#4facfe" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+100%）</div><div class="v-action">重点培养对象</div></td></tr>
+<tr><td class="l"><b>江莉</b> <span class="tenure">7月</span></td><td>2026-01</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥2,780</div>
+<div class="yr-detail">新签 ¥2,780 / 续费 ¥0</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2,780</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥0</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">成长期增速放缓（-73%）</div><div class="v-action">了解瓶颈</div></td></tr>
+</tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="site-section">
+          <div class="site-bar" style="background:linear-gradient(90deg,#43e97b,#38f9d7);">
+            <span>怀远</span>
+            <span class="stats">销售 2 人</span>
+          </div>
+          <div class="alert-box" style="border-radius:0 0 12px 12px; margin-top:0; box-shadow:none;">
+            <table class="alert-table traj-table">
+              <thead><tr><th class="l">姓名</th><th>入职时间</th><th>年度业绩</th><th>新签/续费</th><th class="l">业绩预测</th><th>个人对比图</th><th class="l">结论 / 建议</th></tr></thead>
+              <tbody><tr><td class="l"><b>刘平</b> <span class="tenure">11月</span></td><td>2025-09</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥1.5万</div>
+<div class="yr-detail">新签 ¥1.1万 / 续费 ¥4,180</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥7,980</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥1,520</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,84.0" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,84.0 69.3,84.0 104.5,79.6 139.8,84.0 175.1,71.3 210.4,38.9 245.6,28.5 280.9,14.0" fill="none" stroke="#43e97b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="14.0" r="3" fill="#43e97b"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#43e97b" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+100%）</div><div class="v-action">重点培养对象</div></td></tr>
+<tr><td class="l"><b>杜紫依</b> <span class="tenure">9月</span></td><td>2025-11</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥5,500</div>
+<div class="yr-detail">新签 ¥3,260 / 续费 ¥2,240</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥2,980</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥1,460</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,84.0" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,59.7 69.3,84.0 104.5,63.9 139.8,84.0 175.1,84.0 210.4,39.3 245.6,14.0 280.9,47.3" fill="none" stroke="#43e97b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="47.3" r="3" fill="#43e97b"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#43e97b" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+373%）</div><div class="v-action">重点培养对象</div></td></tr>
+</tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="site-section">
+          <div class="site-bar" style="background:linear-gradient(90deg,#fa709a,#fee140);">
+            <span>固镇</span>
+            <span class="stats">销售 2 人</span>
+          </div>
+          <div class="alert-box" style="border-radius:0 0 12px 12px; margin-top:0; box-shadow:none;">
+            <table class="alert-table traj-table">
+              <thead><tr><th class="l">姓名</th><th>入职时间</th><th>年度业绩</th><th>新签/续费</th><th class="l">业绩预测</th><th>个人对比图</th><th class="l">结论 / 建议</th></tr></thead>
+              <tbody><tr><td class="l"><b>郭百灵</b> <span class="tenure">2月</span></td><td>2026-06</td><td class="l"><div class="no-data">暂无数据</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥0</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥0</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><div class="no-data">无去年数据</div></td><td class="l"><div class="v-verdict">无业绩记录</div><div class="v-action">观察</div></td></tr>
+<tr><td class="l"><b>张雪</b> <span class="tenure">11月</span></td><td>2025-09</td><td class="l"><div class="yr-block yr-cur">
+<div class="yr-head"><span class="yr-title">今年(1-7月)</span></div>
+<div class="yr-amount">¥1.8万</div>
+<div class="yr-detail">新签 ¥1.5万 / 续费 ¥3,200</div>
+</div></td><td class="l"><div class="ns-rn-card">
+<div class="ns-rn-title">同期对比 <span class="ns-rn-sub">(1-7月)</span></div>
+<div class="ns-rn-row"><span class="ns-label">新签</span><span class="ns-value">¥9,070</span><div class="yr-compare">去年 ¥0</div></div>
+<div class="ns-rn-row"><span class="rn-label">续费</span><span class="rn-value">¥3,200</span><div class="yr-compare">去年 ¥0</div></div>
+</div></td><td class="l"><div class="no-data">无法预测</div></td><td><svg width="430" height="100" viewBox="0 0 430 100"><line x1="34" y1="84" x2="422" y2="84" stroke="#f0f0f0"/><line x1="34" y1="49" x2="422" y2="49" stroke="#f0f0f0"/><line x1="34" y1="14" x2="422" y2="14" stroke="#f0f0f0"/><text x="34" y="96" font-size="9" fill="#999" text-anchor="middle">1月</text><text x="210" y="96" font-size="9" fill="#999" text-anchor="middle">6月</text><text x="422" y="96" font-size="9" fill="#999" text-anchor="middle">12月</text><polyline points="34.0,84.0 69.3,84.0 104.5,84.0 139.8,84.0 175.1,84.0 210.4,84.0 245.6,84.0 280.9,84.0 316.2,84.0 351.5,84.0 386.7,84.0 422.0,84.0" fill="none" stroke="#c8ccd4" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/><polyline points="34.0,84.0 69.3,84.0 104.5,76.7 139.8,80.2 175.1,47.6 210.4,22.4 245.6,36.6 280.9,14.0" fill="none" stroke="#fa709a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280.9" cy="14.0" r="3" fill="#fa709a"/><text x="422" y="12" font-size="9" fill="#999" text-anchor="end"><tspan fill="#c8ccd4">2025年</tspan> vs <tspan fill="#fa709a" font-weight="bold">2026年</tspan></svg></td><td class="l"><div class="v-verdict">成长期加速明显（+100%）</div><div class="v-action">重点培养对象</div></td></tr>
+</tbody>
+            </table>
+          </div>
+        </div>
+        
+
+<div class="note">数据来源：节点人才 OpenAPI /order/list 全量订单 | 口径：status=1有效订单，金额取 actual_received（含修改实收） | 仅展示在职销售（不含运营/辅导员及双站主管） | 成交轨迹：入职月数→累计业绩曲线，月均=累计÷入职月数 | 生成时间：2026-08-21 19:32</div>
+</body>
+</html>
