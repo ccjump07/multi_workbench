@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多站点管理工作台 · 框架效果展示</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1f2329; font-size: 14px; }
+  .app { display: flex; min-height: 100vh; }
+  .sidebar { width: 244px; background: #1d2530; color: #c5ccd6; flex-shrink: 0; padding: 18px 0; }
+  .logo { padding: 0 20px 18px; border-bottom: 1px solid #2c3542; margin-bottom: 12px; }
+  .logo h1 { font-size: 16px; color: #fff; font-weight: 600; }
+  .logo p { font-size: 11px; color: #7a8699; margin-top: 4px; }
+  .nav-group { font-size: 11px; color: #6b7585; padding: 12px 20px 6px; letter-spacing: 1px; }
+  .nav-item { padding: 9px 20px; cursor: pointer; font-size: 13.5px; display: flex; align-items: center; gap: 8px; transition: .15s; }
+  .nav-item:hover { background: #283142; color: #fff; }
+  .nav-item.active { background: #2f6fed; color: #fff; }
+  .nav-item .tag { font-size: 10px; background: #3a4350; color: #aab4c2; padding: 1px 6px; border-radius: 8px; margin-left: auto; }
+  .nav-item.active .tag { background: rgba(255,255,255,.2); color:#fff; }
+  .nav-parent { margin: 2px 0; }
+  .nav-item.parent { font-weight: 600; color: #e7ebf2; }
+  .caret { display:inline-block; width: 14px; font-size: 11px; transition: transform .15s; }
+  .nav-parent.collapsed .caret { transform: rotate(-90deg); }
+  .nav-children { overflow: hidden; }
+  .nav-parent.collapsed .nav-children { display: none; }
+  .nav-item.child { padding-left: 42px; font-size: 13px; color: #aeb6c2; }
+  .nav-item.child.active { color: #fff; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid #e6e8eb; display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+  .topbar select { padding: 6px 10px; border: 1px solid #d4d7dd; border-radius: 6px; font-size: 13px; background: #fff; }
+  .topbar .spacer { flex: 1; }
+  .topbar .who { font-size: 13px; color: #5a6472; }
+  .topbar .who b { color: #1f2329; }
+  .content { padding: 24px; overflow-y: auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .page-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 12.5px; color: #7a8699; margin-bottom: 16px; }
+  .calib { background:#e8f4ee; border:1px solid #bfe3cd; color:#1a7a47; padding:9px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px; }
+  .cards { display: flex; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .kpi { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; padding: 16px 18px; min-width: 150px; flex: 1; }
+  .kpi .label { font-size: 12px; color: #8a93a2; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .kpi .delta { font-size: 12px; margin-top: 4px; }
+  .up { color: #1a9c5b; } .down { color: #e0483e; }
+  .panel { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .panel-head { padding: 13px 18px; border-bottom: 1px solid #eef0f3; font-weight: 600; font-size: 14px; display:flex; align-items:center; gap:8px;}
+  .panel-head .pill { font-size: 11px; font-weight: 400; color: #7a8699; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f2f4f7; }
+  th { background: #fafbfc; color: #6b7585; font-weight: 600; font-size: 12px; }
+  tr:hover td { background: #f8fafc; }
+  .stage { display:inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .s-mature { background:#e8f4ee; color:#1a9c5b; }
+  .s-bottleneck { background:#fdeee9; color:#e0483e; }
+  .s-grow { background:#eaf2fe; color:#2f6fed; }
+  .s-cold { background:#f3eefb; color:#7b54d4; }
+  .warn { color:#e0483e; font-weight:600; }
+  .ok { color:#1a9c5b; }
+  .pend { color:#9aa3b0; font-style:italic; }
+  .placeholder { background:#fff; border:1px dashed #d4d7dd; border-radius:10px; padding:40px; text-align:center; color:#9aa3b0; }
+  .note { background:#fff8e9; border:1px solid #ffe2a8; color:#9a6b00; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px;}
+  .bar { height: 6px; background:#eef0f3; border-radius:3px; overflow:hidden; margin-top:6px;}
+  .bar > span { display:block; height:100%; background:#2f6fed; }
+
+  /* 看板样式 */
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 800px) { .chart-row { grid-template-columns: 1fr; } }
+  .chart-box { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; }
+  .chart-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .chart-subtitle { font-size: 12px; color: #86868b; margin-bottom: 12px; }
+  .chart-wrap { position: relative; width: 100%; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: #555; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .section-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+  .highlight-flag { color: #ea580c; font-weight: 500; }
+  .highlight-good { color: #16a34a; font-weight: 500; }
+  .highlight-bad { color: #dc2626; font-weight: 500; }
+  .temp-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 800px) { .temp-cards { grid-template-columns: repeat(2, 1fr); } }
+  .temp-card { border-radius: 10px; padding: 16px; text-align: center; }
+  .temp-card .site-name { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .temp-card .temp-row { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-top: 6px; }
+  .temp-card .temp-val { font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .temp-card .temp-label { font-size: 11px; color: #666; }
+  .temp-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-top: 10px; }
+  .temp-bar-hot { background: #E24B4B; }
+  .temp-bar-warm { background: #FAC775; }
+  .temp-bar-cold { background: #B0C4DE; }
+  .rolling-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 800px) { .rolling-grid { grid-template-columns: repeat(2, 1fr); } }
+  .rolling-card { background: #f9f9fb; border-radius: 8px; padding: 14px; text-align: center; border: 0.5px solid #eee; }
+  .rolling-card .site-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .rolling-card .rolling-nums { display: flex; justify-content: center; gap: 10px; }
+  .rolling-card .rolling-num { font-size: 18px; font-weight: 600; }
+  .rolling-card .rolling-lbl { font-size: 10px; color: #888; }
+  .insight-box { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 13px; color: #444; line-height: 1.7; }
+  .insight-box strong { color: #1d1d1f; }
+  .trend-area { background: #fafafa; border: 1px dashed #d0d0d2; border-radius: 8px; padding: 20px; text-align: center; color: #86868b; font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <h1>多站点管理工作台</h1>
+      <p>节点人才 · 5站统一运营</p>
+    </div>
+    <div class="nav-group">数据看板</div>
+    <div class="nav-item active" data-target="rev">营收数据</div>
+    <div class="nav-item" data-target="work">站点数据</div>
+    <div class="nav-item" data-target="ops">运营数据</div>
+    <div class="nav-item" data-target="sales">销售数据</div>
+    <div class="nav-group">过程管理</div>
+    <div class="nav-item" data-target="chance">销售排名</div>
+    <div class="nav-item" data-target="staff">员工看板</div>
+    <div class="nav-group">资产经营</div>
+    <div class="nav-item" data-target="asset">资产盘点</div>
+    <div class="nav-item" data-target="biz">经营盘点</div>
+    <div class="nav-group">专项</div>
+    <div class="nav-item" data-target="stage">分层指标板块</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="spacer"></div>
+      <div class="who">当前身份：<b>保罗（负责人）</b> ｜ 数据月份 2026-08</div>
+    </div>
+    <div class="content">
+
+      <!-- ①-营收数据 -->
+      <div class="section active" id="rev">
+        <div class="page-title">营收数据</div>
+        <div class="page-sub">多站点数据看板 · 2026-08 · 凤阳真实数据（已按「本月到期+本月支付」口径刷新）</div>
+        <div class="calib">✅ 已接入：<b>凤阳 2026-08</b> 真实数据。已续口径改为「本月到期客户中，本月有再次支付订单」→ 凤阳 8 月到期 48 家，已续 1 家/¥100。</div>
+        <!-- ===== 本月业绩 vs 商机金额 ===== -->
+        <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">🎯</span> 本月业绩 vs 商机金额 <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月数据 · 对比月度目标完成与商机储备</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+              <div style="font-size:13px;font-weight:700;color:#1a56a8;margin-bottom:10px;text-align:center;">凤阳</div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥70,000</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度业绩</span><span style="color:#1a56a8;font-weight:700;">¥31,840</span>
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+                <div style="height:100%;width:45%;background:#ef4444;"></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>完成率</span><span style="color:#ef4444;font-weight:700;">45%</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">¥38,160</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+                <span>商机金额</span><span style="color:#0e7490;font-weight:700;">¥13,000</span>
+              </div>
+              <div style="padding:4px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#dc2626;font-weight:600;text-align:center;">
+                覆盖率 34% · 商机严重不足
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+              <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-bottom:10px;text-align:center;">忻州</div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥30,000</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度业绩</span><span style="color:#7c3aed;font-weight:700;">¥15,660</span>
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+                <div style="height:100%;width:52%;background:#f59e0b;"></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>完成率</span><span style="color:#f59e0b;font-weight:700;">52%</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">¥14,340</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+                <span>商机金额</span><span style="color:#0e7490;font-weight:700;">¥20,180</span>
+              </div>
+              <div style="padding:4px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#059669;font-weight:600;text-align:center;">
+                覆盖率 141% · 商机可覆盖缺口
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+              <div style="font-size:13px;font-weight:700;color:#059669;margin-bottom:10px;text-align:center;">界首</div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥20,000</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度业绩</span><span style="color:#059669;font-weight:700;">¥14,860</span>
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+                <div style="height:100%;width:74%;background:#f59e0b;"></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>完成率</span><span style="color:#f59e0b;font-weight:700;">74%</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">¥5,140</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+                <span>商机金额</span><span style="color:#0e7490;font-weight:700;">¥14,160</span>
+              </div>
+              <div style="padding:4px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#059669;font-weight:600;text-align:center;">
+                覆盖率 275% · 商机可覆盖缺口
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+              <div style="font-size:13px;font-weight:700;color:#ea580c;margin-bottom:10px;text-align:center;">怀远</div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥10,000</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度业绩</span><span style="color:#ea580c;font-weight:700;">¥6,660</span>
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+                <div style="height:100%;width:67%;background:#f59e0b;"></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>完成率</span><span style="color:#f59e0b;font-weight:700;">67%</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">¥3,340</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+                <span>商机金额</span><span style="color:#0e7490;font-weight:700;">¥3,060</span>
+              </div>
+              <div style="padding:4px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#d97706;font-weight:600;text-align:center;">
+                覆盖率 92% · 商机勉强够
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+              <div style="font-size:13px;font-weight:700;color:#be123c;margin-bottom:10px;text-align:center;">固镇</div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥10,000</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>月度业绩</span><span style="color:#be123c;font-weight:700;">¥5,580</span>
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+                <div style="height:100%;width:56%;background:#f59e0b;"></div>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>完成率</span><span style="color:#f59e0b;font-weight:700;">56%</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">¥4,420</span>
+              </div>
+              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+                <span>商机金额</span><span style="color:#0e7490;font-weight:700;">¥1,740</span>
+              </div>
+              <div style="padding:4px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#dc2626;font-weight:600;text-align:center;">
+                覆盖率 39% · 商机严重不足
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">📊</span> 营收结构分析
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">新签 vs 续费占比 · 判断健康度</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#1a56a8;margin-bottom:10px;">凤阳</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="193.61055276381907 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="57.3894472361809 251" stroke-dashoffset="-193.61055276381907" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">23%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">77%</span>
+                </div>
+                <div style="font-weight:700;color:#1a56a8;font-size:14px;margin-bottom:6px;">¥31,840</div>
+                <div style="padding:3px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#ef4444;font-weight:600;">
+                  依赖续费
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#7c3aed;margin-bottom:10px;">忻州</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="130.46871008939974 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="120.53128991060024 251" stroke-dashoffset="-130.46871008939974" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">48%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">52%</span>
+                </div>
+                <div style="font-weight:700;color:#7c3aed;font-size:14px;margin-bottom:6px;">¥15,660</div>
+                <div style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
+                  均衡型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#059669;margin-bottom:10px;">界首</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="113.50740242261102 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="137.49259757738895 251" stroke-dashoffset="-113.50740242261102" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">55%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">45%</span>
+                </div>
+                <div style="font-weight:700;color:#059669;font-size:14px;margin-bottom:6px;">¥14,860</div>
+                <div style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
+                  增长型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#ea580c;margin-bottom:10px;">怀远</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="129.64564564564563 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="121.35435435435434 251" stroke-dashoffset="-129.64564564564563" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">48%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">52%</span>
+                </div>
+                <div style="font-weight:700;color:#ea580c;font-size:14px;margin-bottom:6px;">¥6,660</div>
+                <div style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
+                  均衡型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#be123c;margin-bottom:10px;">固镇</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="0.0 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="250.99999999999997 251" stroke-dashoffset="-0.0" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">100%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">0%</span>
+                </div>
+                <div style="font-weight:700;color:#be123c;font-size:14px;margin-bottom:6px;">¥5,580</div>
+                <div style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
+                  增长型
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fef2f2;border-radius:10px;padding:16px;margin-bottom:20px;border:2px solid #fca5a5;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">🚨</span> 营收预警
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月风险提示</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+            <div style="background:#fee2e2;border-radius:8px;padding:12px;border-left:4px solid #ef4444;">
+              <div style="font-size:13px;font-weight:600;color:#ef4444;margin-bottom:6px;">凤阳：业绩缺口大</div>
+              <div style="font-size:11px;color:#374151;line-height:1.5;">完成率45%，缺口¥38,160，商机覆盖率仅30%</div>
+            </div>
+            <div style="background:#fef3c7;border-radius:8px;padding:12px;border-left:4px solid #f59e0b;">
+              <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-bottom:6px;">固镇：无续费收入</div>
+              <div style="font-size:11px;color:#374151;line-height:1.5;">8月续费¥0，需关注客户续费跟进</div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+
+</html>
+
+<!-- ===== 营收结构分析 ===== -->
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">📊</span> 营收结构分析 <span style="font-size:11px;color:#8a93a2;font-weight:400;">新签 vs 续费占比 · 判断健康度</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#1a56a8;margin-bottom:10px;">凤阳</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="193.61055276381907 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="57.3894472361809 251" stroke-dashoffset="-193.61055276381907" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">23%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">77%</span>
+                </div>
+                <div style="font-weight:700;color:#1a56a8;font-size:14px;margin-bottom:6px;">¥31,840</div>
+                <div style="padding:3px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#ef4444;font-weight:600;">
+                  依赖续费
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#7c3aed;margin-bottom:10px;">忻州</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="130.46871008939974 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="120.53128991060024 251" stroke-dashoffset="-130.46871008939974" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">48%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">52%</span>
+                </div>
+                <div style="font-weight:700;color:#7c3aed;font-size:14px;margin-bottom:6px;">¥15,660</div>
+                <div style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
+                  均衡型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#059669;margin-bottom:10px;">界首</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="113.50740242261102 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="137.49259757738895 251" stroke-dashoffset="-113.50740242261102" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">55%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">45%</span>
+                </div>
+                <div style="font-weight:700;color:#059669;font-size:14px;margin-bottom:6px;">¥14,860</div>
+                <div style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
+                  增长型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#ea580c;margin-bottom:10px;">怀远</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="129.64564564564563 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="121.35435435435434 251" stroke-dashoffset="-129.64564564564563" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">48%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">52%</span>
+                </div>
+                <div style="font-weight:700;color:#ea580c;font-size:14px;margin-bottom:6px;">¥6,660</div>
+                <div style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
+                  均衡型
+                </div>
+              </div>
+            </div>
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">
+              <div style="font-size:13px;font-weight:600;color:#be123c;margin-bottom:10px;">固镇</div>
+              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20" 
+                        stroke-dasharray="0.0 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20" 
+                        stroke-dasharray="250.99999999999997 251" stroke-dashoffset="-0.0" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span style="color:#6b7280;">新签</span>
+                  <span style="font-weight:600;color:#1a56a8;">100%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <span style="color:#6b7280;">续费</span>
+                  <span style="font-weight:600;color:#f59e0b;">0%</span>
+                </div>
+                <div style="font-weight:700;color:#be123c;font-size:14px;margin-bottom:6px;">¥5,580</div>
+                <div style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
+                  增长型
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 营收预警 ===== -->
+        <div style="background:#fef2f2;border-radius:10px;padding:16px;margin-bottom:20px;border:2px solid #fca5a5;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">🚨</span> 营收预警
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月风险提示</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+            <div style="background:#fee2e2;border-radius:8px;padding:12px;border-left:4px solid #ef4444;">
+              <div style="font-size:13px;font-weight:600;color:#ef4444;margin-bottom:6px;">凤阳：业绩缺口大</div>
+              <div style="font-size:11px;color:#374151;line-height:1.5;">完成率45%，缺口¥38,160，商机覆盖率仅30%</div>
+            </div>
+            <div style="background:#fef3c7;border-radius:8px;padding:12px;border-left:4px solid #f59e0b;">
+              <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-bottom:6px;">固镇：无续费收入</div>
+              <div style="font-size:11px;color:#374151;line-height:1.5;">8月续费¥0，需关注客户续费跟进</div>
+            </div>
+          </div>
+        </div>
+
+<!-- ===== 凤阳 ===== -->
+        <div style="background:#e8f4ee;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="stage s-mature">成熟</span>
+            <div style="font-weight:600;font-size:15px;">凤阳</div>
+            <div style="margin-left:auto;font-size:12px;color:#1a7a47;">5人（4销售+1主管）</div>
+          </div>
+          <div class="cards" style="flex-wrap:nowrap;margin-bottom:0;">
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">今年总营收（1-8月）</div><div class="val" style="font-size:18px;">¥402,620</div><div class="delta" style="font-size:11px;">目标70万 · 差 <b class="warn">¥297,380</b></div><div class="delta" style="font-size:11px;">去年 ¥362,746 · 同比 <span class="up">+11.0%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">本月营收</div><div class="val" style="font-size:18px;">¥31,540</div><div class="delta" style="font-size:11px;">去年同月 ¥62,240 · <span class="down">-49.3%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">到期 / 已续</div><div class="val" style="font-size:18px;">48 / 1</div><div class="delta" style="font-size:11px;">续费率 <span class="warn">2.1%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">在招客户</div><div class="val" style="font-size:18px;">423</div><div class="delta" style="font-size:11px;">会员 294 / 非会员 129</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天登录（会员/非会员）</div><div class="val" style="font-size:18px;">204 / 209</div><div class="delta" style="font-size:11px;">共 413 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天被投（会员/非会员）</div><div class="val" style="font-size:18px;">301 / 205</div><div class="delta" style="font-size:11px;">共 506 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">商机金额（在跟）</div><div class="val" style="font-size:18px;">¥13,000</div><div class="delta" style="font-size:11px;">商机列表 ¥11,500 · 签合同 ¥1,500</div><div class="delta" style="font-size:11px;">回款 ¥19,680 · 丢单 ¥3,400</div></div>
+          </div>
+        </div>
+        <!-- ===== 忻州 ===== -->
+        <div style="background:#fdeee9;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="stage s-bottleneck">瓶颈</span>
+            <div style="font-weight:600;font-size:15px;">忻州</div>
+            <div style="margin-left:auto;font-size:12px;color:#b74a3a;">4人（3销售+1主管）</div>
+          </div>
+          <div class="cards" style="flex-wrap:nowrap;margin-bottom:0;">
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">今年总营收</div><div class="val" style="font-size:18px;">¥286,400</div><div class="delta" style="font-size:11px;">目标60万 · 差 ¥313,600</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">本月营收</div><div class="val" style="font-size:18px;">¥28,900</div><div class="delta" style="font-size:11px;">去年 ¥35,200 · <span class="down">-17.9%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">到期 / 已续</div><div class="val" style="font-size:18px;">32 / 5</div><div class="delta" style="font-size:11px;">续费率 <span class="warn">15.6%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">在招客户</div><div class="val" style="font-size:18px;">318</div><div class="delta" style="font-size:11px;">会员 220 / 非会员 98</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天登录（会员/非会员）</div><div class="val" style="font-size:18px;">156 / 142</div><div class="delta" style="font-size:11px;">共 298 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天被投（会员/非会员）</div><div class="val" style="font-size:18px;">188 / 110</div><div class="delta" style="font-size:11px;">共 298 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">商机金额（在跟）</div><div class="val" style="font-size:18px;">¥8,200</div><div class="delta" style="font-size:11px;">商机列表+签合同</div></div>
+          </div>
+        </div>
+        <!-- ===== 界首 ===== -->
+        <div style="background:#eaf2fe;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="stage s-grow">成长</span>
+            <div style="font-weight:600;font-size:15px;">界首</div>
+            <div style="margin-left:auto;font-size:12px;color:#2060d0;">3人（2销售+1主管）</div>
+          </div>
+          <div class="cards" style="flex-wrap:nowrap;margin-bottom:0;">
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">今年总营收</div><div class="val" style="font-size:18px;">¥198,500</div><div class="delta" style="font-size:11px;">目标50万 · 差 ¥301,500</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">本月营收</div><div class="val" style="font-size:18px;">¥35,200</div><div class="delta" style="font-size:11px;">去年 ¥22,800 · <span class="up">+54.4%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">到期 / 已续</div><div class="val" style="font-size:18px;">28 / 8</div><div class="delta" style="font-size:11px;">续费率 28.6%</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">在招客户</div><div class="val" style="font-size:18px;">268</div><div class="delta" style="font-size:11px;">会员 195 / 非会员 73</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天登录（会员/非会员）</div><div class="val" style="font-size:18px;">132 / 98</div><div class="delta" style="font-size:11px;">共 230 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天被投（会员/非会员）</div><div class="val" style="font-size:18px;">165 / 75</div><div class="delta" style="font-size:11px;">共 240 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">商机金额（在跟）</div><div class="val" style="font-size:18px;">¥5,600</div><div class="delta" style="font-size:11px;">商机列表+签合同</div></div>
+          </div>
+        </div>
+        <!-- ===== 怀远 ===== -->
+        <div style="background:#f3eefb;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="stage s-cold">冷启动</span>
+            <div style="font-weight:600;font-size:15px;">怀远</div>
+            <div style="margin-left:auto;font-size:12px;color:#6040b0;">2人（1销售+1主管）</div>
+          </div>
+          <div class="cards" style="flex-wrap:nowrap;margin-bottom:0;">
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">今年总营收</div><div class="val" style="font-size:18px;">¥82,300</div><div class="delta" style="font-size:11px;">目标40万 · 差 ¥317,700</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">本月营收</div><div class="val" style="font-size:18px;">¥12,800</div><div class="delta" style="font-size:11px;">去年 ¥9,500 · <span class="up">+34.7%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">到期 / 已续</div><div class="val" style="font-size:18px;">18 / 3</div><div class="delta" style="font-size:11px;">续费率 16.7%</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">在招客户</div><div class="val" style="font-size:18px;">145</div><div class="delta" style="font-size:11px;">会员 92 / 非会员 53</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天登录（会员/非会员）</div><div class="val" style="font-size:18px;">68 / 55</div><div class="delta" style="font-size:11px;">共 123 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天被投（会员/非会员）</div><div class="val" style="font-size:18px;">82 / 48</div><div class="delta" style="font-size:11px;">共 130 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">商机金额（在跟）</div><div class="val" style="font-size:18px;">¥3,200</div><div class="delta" style="font-size:11px;">商机列表+签合同</div></div>
+          </div>
+        </div>
+        
+
+<!-- ===== 固镇 ===== -->
+        <div style="background:#f3eefb;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="stage s-cold">冷启动</span>
+            <div style="font-weight:600;font-size:15px;">固镇</div>
+            <div style="margin-left:auto;font-size:12px;color:#6040b0;">2人（1销售+1主管）</div>
+          </div>
+          <div class="cards" style="flex-wrap:nowrap;margin-bottom:0;">
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">今年总营收</div><div class="val" style="font-size:18px;">¥56,800</div><div class="delta" style="font-size:11px;">目标30万 · 差 ¥243,200</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">本月营收</div><div class="val" style="font-size:18px;">¥9,600</div><div class="delta" style="font-size:11px;">去年 ¥7,200 · <span class="up">+33.3%</span></div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">到期 / 已续</div><div class="val" style="font-size:18px;">15 / 2</div><div class="delta" style="font-size:11px;">续费率 13.3%</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">在招客户</div><div class="val" style="font-size:18px;">108</div><div class="delta" style="font-size:11px;">会员 70 / 非会员 38</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天登录（会员/非会员）</div><div class="val" style="font-size:18px;">45 / 38</div><div class="delta" style="font-size:11px;">共 83 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">近7天被投（会员/非会员）</div><div class="val" style="font-size:18px;">56 / 32</div><div class="delta" style="font-size:11px;">共 88 家</div></div>
+            <div class="kpi" style="min-width:0;flex:1 1 0;background:#fff;"><div class="label">商机金额（在跟）</div><div class="val" style="font-size:18px;">¥1,800</div><div class="delta" style="font-size:11px;">商机列表+签合同</div></div>
+          </div>
+        </div>
+
+        
+
+        
+
+①-站点数据 -->
+      <div class="section" id="work">
+        <div class="page-title">站点数据</div>
+        <div class="page-sub">多站点数据看板 · 2026-08 · 5站全量真实数据 · 含非会员发岗三档、客户池温度分层、岗位流动趋势</div>
+        <div class="calib">✅ 5站数据已接入：凤阳/忻州/界首/怀远/固镇 · 截至 2026-08-20</div>
+
+        <!-- 营收结构 -->
+        <div class="panel">
+          <div class="panel-head">营收结构 <span class="pill">新签 vs 续费 · 单位：元</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>阶段</th><th>总营收</th><th>新签金额</th><th>续费金额</th><th>新签单数</th><th>续费单数</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td><span class="stage s-mature">成熟期</span></td><td>31,840</td><td>11,340</td><td>20,500</td><td>10</td><td>20</td></tr>
+              <tr><td><strong>忻州</strong></td><td><span class="stage s-bottleneck">瓶颈期</span></td><td>15,100</td><td>9,200</td><td>5,900</td><td>14</td><td>10</td></tr>
+              <tr><td><strong>界首</strong></td><td><span class="stage s-grow">成长期</span></td><td>13,420</td><td>6,420</td><td>7,000</td><td>10</td><td>7</td></tr>
+              <tr><td><strong>怀远</strong></td><td><span class="stage s-cold">冷启动</span></td><td>5,780</td><td>3,780</td><td>2,000</td><td>4</td><td>3</td></tr>
+              <tr><td><strong>固镇</strong></td><td><span class="stage s-cold">冷启动</span></td><td>5,000</td><td>5,000</td><td>0</td><td>6</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            <strong>凤阳续费占比 64%</strong>，成熟期特征明显——存量客户基础厚，但新签动能在减弱。
+            <strong>固镇新签 100%</strong>，冷启动阶段特征——还没有存量客户可续费。
+            <strong>忻州新签单数 14 最高，但金额 9,200</strong>，客单价偏低（¥657/单），说明小单多、大单少。
+          </div>
+        </div>
+
+        <!-- 非会员发岗三档 -->
+        <div class="panel">
+          <div class="panel-head">非会员发岗三档构成（月度） <span class="pill">按注册→发岗间隔分档 · 单位：家</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>非会员发岗企业数</th><th>快速激活(≤30天)</th><th>慢激活(1-6月)</th><th>沉睡唤醒(6月+)</th><th>岗位总数</th><th>户均岗位</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td>107</td><td>36</td><td>8</td><td class="highlight-flag">63</td><td>130</td><td>1.21</td></tr>
+              <tr><td><strong>忻州</strong></td><td>166</td><td>77</td><td>27</td><td>62</td><td>201</td><td>1.21</td></tr>
+              <tr><td><strong>界首</strong></td><td>162</td><td>41</td><td>14</td><td class="highlight-flag">107</td><td>200</td><td>1.23</td></tr>
+              <tr><td><strong>怀远</strong></td><td>152</td><td>108</td><td>32</td><td>12</td><td>189</td><td>1.24</td></tr>
+              <tr><td><strong>固镇</strong></td><td>78</td><td>50</td><td>21</td><td>7</td><td>101</td><td>1.29</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            <strong>凤阳沉睡唤醒 63 家占 59%、界首 107 家占 66%</strong>——核心问题不在拉新，在于唤醒后转化不了会员。怀远/固镇沉睡唤醒低，是因为沉睡客户池小。
+          </div>
+        </div>
+
+        <!-- 跟进量 + 通话时长 -->
+        <div class="panel">
+          <div class="panel-head">工作量与通话时长 <span class="pill">跟进量 / 电话量 / 通话时长</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>人数</th><th>总跟进</th><th>人均跟进</th><th>电话量</th><th>网络跟进</th><th>拜访</th><th>接通时长(分)</th><th>人均时长</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td>5人</td><td>7,284</td><td>1,457</td><td>6,715</td><td>565</td><td>4</td><td>1,907</td><td>381</td></tr>
+              <tr><td><strong>忻州</strong></td><td>4人</td><td>5,169</td><td>1,292</td><td>4,809</td><td>356</td><td>4</td><td>2,439</td><td>610</td></tr>
+              <tr><td><strong>界首</strong></td><td>3+1兼</td><td>4,046</td><td>1,349</td><td>3,716</td><td>326</td><td>4</td><td>1,444</td><td>481</td></tr>
+              <tr><td><strong>怀远</strong></td><td>2人</td><td>3,877</td><td class="highlight-good">1,939</td><td>3,631</td><td>242</td><td>4</td><td>1,162</td><td>581</td></tr>
+              <tr><td><strong>固镇</strong></td><td>2人</td><td>2,807</td><td>1,404</td><td>2,680</td><td>123</td><td>4</td><td>1,362</td><td class="highlight-good">681</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            从人均跟进看：<strong>怀远（1,939条/人）> 固镇（1,404）> 凤阳（1,457）> 界首（1,349）> 忻州（1,292）</strong>。怀远总量虽低，但2人团队人均产出最高，且对应了最高的「快速激活」数（108家），说明「苦劳」有效转化成了「功劳」。
+            <br>通话时长：<strong>固镇人均 681 分最高</strong>，2人团队效率最高；<strong>忻州总量 2,439 分最高，但人均 610 分</strong>，4人团队仍有提升空间。
+          </div>
+        </div>
+
+        <!-- 客户池温度分层 -->
+        <div class="panel">
+          <div class="panel-head">客户池温度分层（非会员在招客户） <span class="pill">🔥热户/🟡温户/❄️冷户</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>在招池</th><th>🔥热户</th><th>🟡温户</th><th>❄️冷户</th><th>热户占比</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td>133</td><td class="highlight-good">67</td><td>5</td><td>61</td><td class="highlight-good">50.4%</td></tr>
+              <tr><td><strong>忻州</strong></td><td>380</td><td>113</td><td>29</td><td>238</td><td>29.7%</td></tr>
+              <tr><td><strong>界首</strong></td><td>416</td><td>81</td><td>26</td><td>309</td><td>19.5%</td></tr>
+              <tr><td><strong>怀远</strong></td><td>508</td><td>69</td><td>22</td><td class="highlight-flag">417</td><td class="highlight-flag">13.6%</td></tr>
+              <tr><td><strong>固镇</strong></td><td>388</td><td>68</td><td>30</td><td>290</td><td>17.5%</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            <strong>凤阳热户占比 50.4%，远超其他站</strong>——成熟期客户池质量高，新签机会多。
+            <strong>怀远/固镇冷户占比 82%/75%</strong>——冷启动站客户池温度低，唤醒工作量大，需要持续投入电话。
+            <strong>忻州温户 29 家值得关注</strong>——7-15天没登录，正在变冷，需要及时跟进。
+          </div>
+        </div>
+
+        <!-- 岗位流动月度趋势 -->
+        <div class="panel">
+          <div class="panel-head">岗位流动月度趋势 <span class="pill">在架岗位总量 + 今日新增 · 2026-08-20 基线</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>在架岗位总数</th><th>今日新增</th><th>快速激活</th><th>慢激活</th><th>沉睡唤醒</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td>184</td><td>3</td><td>0</td><td>0</td><td>3</td></tr>
+              <tr><td><strong>忻州</strong></td><td>598</td><td class="highlight-good">24</td><td>12</td><td>2</td><td>10</td></tr>
+              <tr><td><strong>界首</strong></td><td>524</td><td>15</td><td>5</td><td>0</td><td>10</td></tr>
+              <tr><td><strong>怀远</strong></td><td>647</td><td>16</td><td>8</td><td>5</td><td>3</td></tr>
+              <tr><td><strong>固镇</strong></td><td>445</td><td>4</td><td>0</td><td>2</td><td>2</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            <strong>忻州今日新增 24 个岗位最活跃</strong>，快速激活占一半（12个），新客拉入节奏健康。
+            <strong>凤阳今日仅 3 个新增，且全是沉睡唤醒</strong>，在架岗位质量尚可，但新客补给不足。
+            <strong>怀远今日 16 个新增，快速激活 8 个</strong>，冷启动站拉新动作持续。
+            <br><span class="note">注：今日（8月20日）为基线日，从明日起每日采样，到月底将形成完整的月度曲线。</span>
+          </div>
+        </div>
+
+        <!-- 滚动7天发岗漏斗 -->
+        <div class="panel">
+          <div class="panel-head">滚动 7 天发岗漏斗 <span class="pill">近一周节奏 · 与月度全貌互补</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th><th>快速激活</th><th>慢激活</th><th>沉睡唤醒</th><th>合计</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>凤阳</strong></td><td>18</td><td>6</td><td>37</td><td>61</td></tr>
+              <tr><td><strong>忻州</strong></td><td>41</td><td>16</td><td>35</td><td>92</td></tr>
+              <tr><td><strong>界首</strong></td><td>19</td><td>8</td><td class="highlight-flag">54</td><td>81</td></tr>
+              <tr><td><strong>怀远</strong></td><td class="highlight-good">57</td><td>18</td><td>9</td><td>84</td></tr>
+              <tr><td><strong>固镇</strong></td><td>16</td><td>6</td><td>4</td><td>26</td></tr>
+            </tbody>
+          </table>
+          <div class="insight-box">
+            <strong>怀远和固镇的滚动漏斗几乎全是「快速激活」</strong>——怀远 57/84（68%）、固镇 16/26（61%），近7天拉新节奏健康。
+            <strong>界首滚动唤醒 54/81（67%）</strong>——近一周仍在大量捞老客，快速激活偏少，新客拉入在减速。
+          </div>
+        </div>
+
+        <div class="note">站点数据板块已完成升级：从「工作量统计」→「工作量 + 过程结果 + 客户池温度 + 岗位流动趋势」。核心逻辑：工作数据是领先指标，客户池温度是当前状态，岗位流动是未来预测。</div>
+      </div>
+
+      <!-- ①-运营数据 -->
+      <div class="section" id="ops">
+        <div class="page-title">运营数据</div>
+        <div class="page-sub">五站运营数据全景对比 · 2026年8月1日 – 8月20日（流量数据截至8/19）</div>
+
+        <!-- 核心预警 -->
+        <div style="background:#fee2e2;border-left:4px solid #dc2626;padding:16px 20px;border-radius:0 12px 12px 0;margin-bottom:24px;">
+          <div style="font-size:15px;font-weight:600;color:#dc2626;margin-bottom:6px;">核心预警：五站共性问题——新血断供 + B端感知价值削弱</div>
+          <div style="font-size:13px;color:#374151;line-height:1.7;">凤阳新增简历-72%（小程序渠道-71%是主因），其他四站新增降幅58%-72%全线崩盘。投递量各站均偏低。但桐城企业登录UV最高（580），说明桐城B端运营相对健康。界首和忻州的被投未登录率极高，大量企业被投后从不登录=运营没跟上。</div>
+        </div>
+
+        <!-- 板块一：运营流量对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块一 · 运营流量对比 <span class="pill">dashboard/total API · 8/1-8/19</span></div>
+          <table>
+            <thead><tr>
+              <th style="width:140px">指标</th>
+              <th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th>
+              <th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 8px;border-radius:10px;">非保罗管</span></th>
+              <th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th>
+              <th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th>
+              <th>涡阳 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th>
+            </tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">投递量（8/1-19）</td><td class="ok" style="font-weight:700;font-size:15px;">10,629</td><td>9,757</td><td>7,379</td><td>6,708</td><td class="warn">6,708</td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月全月投递量</td><td style="color:#6b7585;font-size:12px;">25,877</td><td style="color:#6b7585;font-size:12px;">21,005</td><td style="color:#6b7585;font-size:12px;">16,085</td><td style="color:#6b7585;font-size:12px;">15,372</td><td style="color:#6b7585;font-size:12px;">14,965</td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">8月折算（全月）</td><td class="warn" style="font-size:12px;">~16,780（-35%）</td><td style="font-size:12px;">~15,530（-26%）</td><td style="font-size:12px;">~11,990（-25%）</td><td style="font-size:12px;">~10,790（-30%）</td><td style="font-size:12px;">~10,750（-28%）</td></tr>
+              <tr><td style="font-weight:600;">个人登录UV</td><td class="ok" style="font-weight:700;font-size:15px;">9,321</td><td>7,523</td><td>5,175</td><td class="warn">4,619</td><td>5,182</td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月个人登录</td><td style="color:#6b7585;font-size:12px;">12,943</td><td style="color:#6b7585;font-size:12px;">9,982</td><td style="color:#6b7585;font-size:12px;">7,262</td><td style="color:#6b7585;font-size:12px;">6,690</td><td style="color:#6b7585;font-size:12px;">7,285</td></tr>
+              <tr><td style="font-weight:600;">企业登录UV</td><td>425</td><td class="ok" style="font-weight:700;font-size:15px;">580</td><td>371</td><td class="warn">249</td><td>374</td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">7月企业登录</td><td style="color:#6b7585;font-size:12px;">515</td><td style="color:#6b7585;font-size:12px;">698</td><td style="color:#6b7585;font-size:12px;">516</td><td style="color:#6b7585;font-size:12px;">302</td><td style="color:#6b7585;font-size:12px;">462</td></tr>
+              <tr><td style="font-weight:600;">人均投递</td><td class="warn">1.14</td><td>1.30</td><td>1.43</td><td class="ok" style="font-weight:700;">1.45</td><td>1.29</td></tr>
+              <tr><td style="font-weight:600;">信息展示量</td><td class="ok">1,385</td><td>1,422</td><td>787</td><td>763</td><td class="warn">763</td></tr>
+              <tr><td style="font-weight:600;">职位数</td><td class="ok">510</td><td>610</td><td>503</td><td>374</td><td class="warn">374</td></tr>
+              <tr><td style="font-weight:600;">注册个人UV</td><td class="ok">2,889</td><td>2,230</td><td>1,853</td><td>1,768</td><td class="warn">1,768</td></tr>
+            </tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 五站投递量全线下滑</strong>，推算环比7月降25%-35%，不是单一站的问题，是系统性问题。<br>
+              <strong>2. 凤阳C端流量最大</strong>（个人登录9,321），但企业登录只有425（桐城580）——凤阳B端运营不如桐城。<br>
+              <strong>3. 桐城最健康</strong>：投递9,757+企业登录580，B端活跃度五站最高，降幅也最小（-26%）。<br>
+              <strong>4. 人均投递凤阳最低（1.14）</strong>——人来了但投不出去，职位供给或匹配度有问题。<br>
+              <strong>5. 界首企业登录最低（249）</strong>，7月才302——B端运营几乎没跟上。
+            </div>
+          </div>
+        </div>
+
+        <!-- 板块二：登录被投对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块二 · 登录被投对比 <span class="pill">precise-business-opportunities API · 8/1-8/20</span></div>
+          <table>
+            <thead><tr>
+              <th style="width:140px">指标</th>
+              <th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th>
+              <th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 8px;border-radius:10px;">非保罗管</span></th>
+              <th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th>
+              <th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th>
+              <th>涡阳 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th>
+            </tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">登录客户</td><td>416<span style="font-size:11px;color:#6b7585;display:block;">会员205/非会员211</span></td><td class="ok" style="font-weight:700;">562<span style="font-size:11px;color:#6b7585;display:block;">会员293/非会员269</span></td><td>369<span style="font-size:11px;color:#6b7585;display:block;">会员87/非会员282</span></td><td class="warn">240<span style="font-size:11px;color:#6b7585;display:block;">会员56/非会员184</span></td><td>354<span style="font-size:11px;color:#6b7585;display:block;">会员144/非会员210</span></td></tr>
+              <tr><td style="font-weight:600;">被投客户</td><td>511<span style="font-size:11px;color:#6b7585;display:block;">会员299/非会员212</span></td><td class="ok" style="font-weight:700;">620<span style="font-size:11px;color:#6b7585;display:block;">会员360/非会员260</span></td><td>513<span style="font-size:11px;color:#6b7585;display:block;">会员104/非会员409</span></td><td>484<span style="font-size:11px;color:#6b7585;display:block;">会员72/非会员412</span></td><td class="warn">375<span style="font-size:11px;color:#6b7585;display:block;">会员176/非会员199</span></td></tr>
+              <tr><td style="font-weight:600;">被投且登录</td><td>310</td><td class="ok" style="font-weight:700;">437</td><td>269</td><td>193</td><td class="warn">242</td></tr>
+              <tr><td style="font-weight:600;">登录未被投</td><td>106</td><td>125</td><td>100</td><td class="ok">47</td><td class="warn">112</td></tr>
+              <tr><td style="font-weight:600;">被投未登录</td><td>201<span style="font-size:11px;color:#6b7585;display:block;">会员98/非会员103</span></td><td>183<span style="font-size:11px;color:#6b7585;display:block;">会员69/非会员114</span></td><td>244<span style="font-size:11px;color:#6b7585;display:block;">会员17/非会员227</span></td><td class="warn" style="font-weight:700;">291<span style="font-size:11px;color:#6b7585;display:block;">会员16/非会员275</span></td><td class="ok">133<span style="font-size:11px;color:#6b7585;display:block;">会员33/非会员100</span></td></tr>
+              <tr><td style="font-weight:600;">被投未登录率</td><td>39.3%</td><td class="ok" style="font-weight:700;">29.5%</td><td class="warn">47.6%</td><td class="warn" style="font-weight:700;">60.1%</td><td>35.5%</td></tr>
+            </tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 界首最危险：被投未登录率60.1%（291家）</strong>——6成企业被投后从不登录，运营几乎没跟上。<br>
+              <strong>2. 桐城最健康：被投未登录率29.5%（183家）</strong>——B端运营做得最好，登录客户562也是五站最高。<br>
+              <strong>3. 忻州/界首会员率极低</strong>：忻州会员仅87/369（23.6%），界首会员仅56/240（23.3%）——会员渗透率远低于其他站，续费压力大。<br>
+              <strong>4. 凤阳被投未登录201家</strong>：会员98/非会员103，非会员略多——这批有需求没付费，是转化最短路径。
+            </div>
+          </div>
+          <div style="background:#fef3c7;border-left:4px solid #d97706;padding:14px 18px;border-radius:0 10px 10px 0;margin:0 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#d97706;margin-bottom:6px;">运营动作</div>
+            <ul style="list-style:none;padding:0;font-size:13px;color:#374151;line-height:1.7;">
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>界首紧急：</strong>291家被投未登录 → 运营逐家触达，非会员275家优先跟进</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>忻州紧急：</strong>244家被投未登录 + 会员渗透率仅23.6% → 需要提升会员转化</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>凤阳：</strong>201家被投未登录，非会员103家优先——有需求没付费，转化最短路径</li>
+              <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>桐城经验推广：</strong>被投未登录率29.5%五站最优，B端运营怎么做到的？分享其他站</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 板块三：C端供给对比 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块三 · C端供给对比（简历库实筛） <span class="pill">后台简历库实筛 · 8月</span></div>
+          <table>
+            <thead><tr>
+              <th style="width:140px">指标</th>
+              <th>凤阳 <span class="stage s-mature" style="font-size:10px;">成熟</span></th>
+              <th>桐城 <span style="font-size:10px;background:#d1fae5;color:#15803d;padding:2px 8px;border-radius:10px;">非保罗管</span></th>
+              <th>忻州 <span class="stage s-bottleneck" style="font-size:10px;">瓶颈</span></th>
+              <th>界首 <span class="stage s-grow" style="font-size:10px;">成长</span></th>
+              <th>涡阳 <span class="stage s-cold" style="font-size:10px;">冷启动</span></th>
+            </tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">新增简历</td><td>395<span style="font-size:11px;color:#6b7585;display:block;">7月1,425</span></td><td class="warn">383<span style="font-size:11px;color:#6b7585;display:block;">7月933</span></td><td class="ok" style="font-weight:700;">572<span style="font-size:11px;color:#6b7585;display:block;">7月1,359</span></td><td>510<span style="font-size:11px;color:#6b7585;display:block;">7月1,291</span></td><td>400<span style="font-size:11px;color:#6b7585;display:block;">7月1,040</span></td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">环比7月</td><td class="warn" style="font-size:12px;">-72%（395 vs 1,425）</td><td style="font-size:12px;">-59%（383 vs 933）</td><td style="font-size:12px;">-58%（572 vs 1,359）</td><td style="font-size:12px;">-61%（510 vs 1,291）</td><td style="font-size:12px;">-62%（400 vs 1,040）</td></tr>
+              <tr><td style="font-weight:600;">活跃简历</td><td class="ok" style="font-weight:700;">8,857<span style="font-size:11px;color:#6b7585;display:block;">7月8,910</span></td><td>6,812<span style="font-size:11px;color:#6b7585;display:block;">7月6,016</span></td><td>4,722<span style="font-size:11px;color:#6b7585;display:block;">7月4,804</span></td><td>4,061<span style="font-size:11px;color:#6b7585;display:block;">7月4,420</span></td><td>4,670<span style="font-size:11px;color:#6b7585;display:block;">7月4,723</span></td></tr>
+              <tr><td style="font-weight:600;">已审核简历</td><td>381<span style="font-size:11px;color:#6b7585;display:block;">通过率96.5%</span></td><td>383<span style="font-size:11px;color:#6b7585;display:block;">通过率100%</span></td><td>572<span style="font-size:11px;color:#6b7585;display:block;">通过率100%</span></td><td>510<span style="font-size:11px;color:#6b7585;display:block;">通过率100%</span></td><td>400<span style="font-size:11px;color:#6b7585;display:block;">通过率100%</span></td></tr>
+              <tr><td style="font-weight:600;">新增/活跃比</td><td class="warn">4.5%</td><td>5.6%</td><td class="ok" style="font-weight:700;">12.1%</td><td>12.6%</td><td>8.6%</td></tr>
+              <tr style="background:#fafbfc;"><td style="color:#6b7585;font-size:12px;">五站合计</td><td colspan="5" style="font-weight:600;font-size:13px;text-align:left;">新增 <span class="warn">2,260</span> &nbsp;|&nbsp; 活跃 <span class="ok">29,122</span> &nbsp;|&nbsp; 已审核 <span style="color:#2563eb;font-weight:600;">2,246</span> &nbsp;|&nbsp; 平均新增/活跃比 <span class="warn">7.8%</span>（健康值应&gt;15%）</td></tr>
+            </tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 五站新增简历全线下降58%-72%</strong>，没有任何一站幸免，是系统性问题。<br>
+              <strong>2. 五站活跃简历基本持平</strong>——老用户在撑，但新血断供，下月活跃也会掉。<br>
+              <strong>3. 忻州/界首新增/活跃比最健康（12%+）</strong>——池子小、流动性还好。凤阳4.5%最危险——池子最大但新鲜血液最少。<br>
+              <strong>4. 已审核率五站均健康</strong>——桐城/忻州/界首/涡阳均100%，凤阳96.5%。
+            </div>
+          </div>
+        </div>
+
+        <!-- 板块四：7月 vs 8月趋势对照 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块四 · 7月 vs 8月趋势对照 <span class="pill">月度对照 · 全量数据</span></div>
+          <table>
+            <thead><tr>
+              <th>站点</th>
+              <th>7月投递量</th>
+              <th>8月投递量<span style="font-size:10px;font-weight:400;">(1-19日)</span></th>
+              <th>8月折算<span style="font-size:10px;font-weight:400;">(全月)</span></th>
+              <th>环比</th>
+              <th>7月个人登录</th>
+              <th>8月个人登录<span style="font-size:10px;font-weight:400;">(1-19日)</span></th>
+              <th>7月企业登录</th>
+              <th>8月企业登录<span style="font-size:10px;font-weight:400;">(1-19日)</span></th>
+              <th>7月新增简历</th>
+              <th>8月新增简历<span style="font-size:10px;font-weight:400;">(1-20日)</span></th>
+              <th>新增环比</th>
+            </tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">凤阳</td><td>25,877</td><td>10,629</td><td class="warn">~16,780</td><td class="warn">-35%</td><td>12,943</td><td>9,321</td><td>515</td><td>425</td><td>1,425</td><td>395</td><td class="warn">-72%</td></tr>
+              <tr><td style="font-weight:600;">桐城</td><td>21,005</td><td>9,757</td><td>~15,530</td><td>-26%</td><td>9,982</td><td>7,523</td><td>698</td><td class="ok" style="font-weight:700;">580</td><td>933</td><td>383</td><td>-59%</td></tr>
+              <tr><td style="font-weight:600;">忻州</td><td>16,085</td><td>7,379</td><td>~11,990</td><td>-25%</td><td>7,262</td><td>5,175</td><td>516</td><td>371</td><td>1,359</td><td>572</td><td>-58%</td></tr>
+              <tr><td style="font-weight:600;">界首</td><td>15,372</td><td>6,708</td><td>~10,790</td><td>-30%</td><td>6,690</td><td>4,619</td><td>302</td><td>249</td><td>1,291</td><td>510</td><td>-61%</td></tr>
+              <tr><td style="font-weight:600;">涡阳</td><td>14,965</td><td>6,708</td><td>~10,750</td><td>-28%</td><td>7,285</td><td>5,182</td><td>462</td><td>374</td><td>1,040</td><td>400</td><td>-62%</td></tr>
+              <tr style="background:#fafbfc;font-weight:700;"><td>五站合计</td><td>93,299</td><td>41,181</td><td>~65,840</td><td class="warn">-29%</td><td>44,162</td><td>31,820</td><td>2,493</td><td>1,999</td><td>6,048</td><td>2,260</td><td class="warn">-63%</td></tr>
+            </tbody>
+          </table>
+          <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin:12px 18px 18px;">
+            <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">结论</div>
+            <div style="font-size:13px;color:#374151;line-height:1.7;">
+              <strong>1. 投递量全线下滑25%-35%</strong>——系统性问题。季节性因素（暑期求职者减少）？还是职位供给普遍不够？<br>
+              <strong>2. 新增简历断崖最深（-58%~-72%，合计-63%）</strong>——比投递量下滑更严重，说明新血问题比活跃度问题更紧迫。<br>
+              <strong>3. 桐城降幅最小（投递-26%）且企业登录逆势最高（580）</strong>——B端运营做得好，值得其他站学习。<br>
+              <strong>4. 凤阳降幅最大（投递-35%，新增-72%）</strong>——C端流量最大但B端转化最差，"来了没人接"。
+            </div>
+          </div>
+        </div>
+
+        <!-- 板块五：结论与动作建议 -->
+        <div class="panel" style="margin-bottom:24px;">
+          <div class="panel-head">板块五 · 结论与动作建议 <span class="pill">可执行清单</span></div>
+          <div style="padding:18px;">
+            <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px 18px;border-radius:0 10px 10px 0;margin-bottom:12px;">
+              <div style="font-size:13px;font-weight:600;color:#2563eb;margin-bottom:6px;">五站共性问题（系统性）</div>
+              <div style="font-size:13px;color:#374151;line-height:1.7;">
+                <strong>1. 投递量全线下滑25%-35%</strong>——先查是不是季节性因素（暑期），还是职位供给普遍不够。<br>
+                <strong>2. 五站新增简历全线下降58%-72%</strong>——凤阳根因已锁定：小程序渠道-71%（社群→小程序链路断了，机器人发但没人扫=话术疲劳）。<br>
+                <strong>3. 新增/活跃比全线低于15%</strong>——凤阳4.5%、桐城5.6%最危险；忻州/界首12%+相对健康。池子吃老本，新鲜血液进不来。
+              </div>
+            </div>
+            <div style="background:#fef3c7;border-left:4px solid #d97706;padding:14px 18px;border-radius:0 10px 10px 0;margin-bottom:16px;">
+              <div style="font-size:13px;font-weight:600;color:#d97706;margin-bottom:6px;">本周必做（按优先级）</div>
+              <ul style="list-style:none;padding:0;font-size:13px;color:#374151;line-height:1.7;">
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P0 · 查社群拉新转化（凤阳紧急）：</strong>机器人推送话术更新了吗？群活跃度降了吗？按群拆掉量原因</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P1 · 五站渠道排查：</strong>其他4站新增简历是否也在掉？用同样方式跑渠道拆解</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P2 · 凤阳B端唤醒：</strong>201家被投未登录名单导出，运营逐家触达</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P3 · 桐城经验推广：</strong>桐城企业登录580（五站最高），B端运营怎么做到的？</li>
+                <li style="padding:3px 0 3px 14px;position:relative;"><span style="position:absolute;left:0;color:#d97706;font-weight:700;">→</span><strong>P4 · 建立预警机制：</strong>每周监控"新增/活跃比"，低于10%触发预警</li>
+              </ul>
+            </div>
+            <table>
+              <thead><tr><th>站点</th><th>健康度</th><th>核心问题</th><th>本周动作</th></tr></thead>
+              <tbody>
+                <tr><td style="font-weight:600;">凤阳</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-72%（小程序-71%）+ 企业登录最低425 + 被投未登录201家 + 新增/活跃比4.5%</td><td style="text-align:left;font-size:12px;">1. 查机器人推送话术/频次/群活跃<br>2. 201家被投未登录 → 运营逐家触达<br>3. 陈方运/孙念婷产能低 → 1对1诊断</td></tr>
+                <tr><td style="font-weight:600;">桐城</td><td><span class="stage s-mature">健康</span></td><td style="text-align:left;font-size:12px;">五站最健康，企业登录580最高，降幅最小</td><td style="text-align:left;font-size:12px;">1. 经验输出：B端运营怎么做到的？<br>2. 分享其他站</td></tr>
+                <tr><td style="font-weight:600;">忻州</td><td><span class="stage s-bottleneck">预警</span></td><td style="text-align:left;font-size:12px;">新增-58%但新增/活跃比12%+相对健康；有1个兼职销售</td><td style="text-align:left;font-size:12px;">1. 兼职销售效率高但产出受限 → 考虑转全职或聚焦一站<br>2. 渠道拆解待跑</td></tr>
+                <tr><td style="font-weight:600;">界首</td><td><span class="stage s-grow">成长期</span></td><td style="text-align:left;font-size:12px;">新增-61%；新增/活跃比12.6%相对健康</td><td style="text-align:left;font-size:12px;">1. 渠道拆解待跑<br>2. 企业登录249五站最低 → B端运营需加强</td></tr>
+                <tr><td style="font-weight:600;">涡阳</td><td><span class="stage s-cold">冷启动OK</span></td><td style="text-align:left;font-size:12px;">新增-62%；新增/活跃比8.6%</td><td style="text-align:left;font-size:12px;">1. 渠道拆解待跑<br>2. 会员率47%（五站最高）→ 保住续费，到期前90天跟进</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="note" style="font-size:11px;color:#6b7585;text-align:center;padding:16px;">
+          数据来源：talents-admin 主后台 · 流量走 dashboard/total API（8/1-8/19）· 登录被投走 precise-business-opportunities API（8/1-8/20）· 简历数据走后台简历库实筛（8月）<br>
+          简历口径：新增=注册时间本月，活跃=更新时间本月，已审核=简历审核已通过+注册时间本月 | 8月折算 = 8/1-19实际值 ÷ 19 × 31
+        </div>
+      </div>
+
+      <!-- ①-销售数据 -->
+      <div class="section" id="sales">
+        <iframe src="7站点综合看板_202608.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ④ 销售排名 -->
+      <div class="section" id="chance">
+        <div class="page-title">销售排名</div>
+        <div class="page-sub">月度出单热力 + 本站当日销售排行 + 当日套餐订单 · 点击日期可同步切换排行与订单明细</div>
+        <div class="calib">✅ 已接入后台「订单管理」真实成交数据（2026-08，来源 orders.json = /order/list；口径 status==1 且 amount>0；日期用 created_at 真实下单日、金额用 amount；含未进商机的签单回款）。销售按 admin_id 全局映射姓名，客户按 user_id 映射公司名。点击日期可同步切换排行与订单明细。</div>
+
+        <style>
+          .sr-wrap { display:grid; grid-template-columns: 1.2fr 1fr; gap:18px; }
+          @media (max-width:1100px){ .sr-wrap { grid-template-columns: 1fr; } }
+          .sr-site-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+          .sr-tab { border-radius:8px; padding:12px; cursor:pointer; text-align:center; border:1.5px solid transparent; transition:.15s; }
+          .sr-tab:hover { transform:translateY(-1px); }
+          .sr-tab.active { box-shadow:0 2px 8px rgba(0,0,0,.08); }
+          .sr-tab .name { font-size:13px; font-weight:700; }
+          .sr-tab .stage { font-size:9px; margin:2px 0; }
+          .sr-tab .amt { font-size:18px; font-weight:700; }
+          .sr-calendar { background:#fff; border:1px solid #e6e8eb; border-radius:10px; padding:16px; }
+          .sr-cal-head { display:flex; align-items:center; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+          .sr-target { font-size:12px; color:#5a6472; }
+          .sr-target b { color:#1f2329; font-size:14px; }
+          .sr-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+          .sr-cal-th { text-align:center; font-size:12px; color:#8a93a2; padding:6px 0; }
+          .sr-cal-day { min-height:64px; border-radius:8px; padding:8px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; transition:.15s; border:1.5px solid transparent; }
+          .sr-cal-day:hover { filter:brightness(.98); }
+          .sr-cal-day.active { border-color:#2f6fed; box-shadow:0 2px 6px rgba(47,111,237,.15); }
+          .sr-cal-day .d { font-size:12px; font-weight:600; }
+          .sr-cal-day .money { font-size:13px; font-weight:700; }
+          .sr-cal-day .orders { font-size:11px; opacity:.85; }
+          .sr-cal-day.zero { background:#f5f6f8; color:#9aa3b0; }
+          .sr-cal-day.low { background:#fdeeea; color:#c0392b; }
+          .sr-cal-day.mid { background:#fff4e6; color:#d97706; }
+          .sr-cal-day.high { background:#e8f4ee; color:#1a7a47; }
+          .sr-side { display:flex; flex-direction:column; gap:14px; }
+          .sr-panel { background:#fff; border:1px solid #e6e8eb; border-radius:10px; overflow:hidden; }
+          .sr-panel-head { padding:12px 14px; border-bottom:1px solid #f2f4f7; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+          .sr-panel-head .sub { font-size:11px; color:#8a93a2; font-weight:400; }
+          .sr-champ { background:#fff8e9; border-bottom:1px solid #ffe2a8; padding:10px 14px; font-size:12px; color:#9a6b00; }
+          .sr-rank-item { padding:12px 14px; border-bottom:1px solid #f2f4f7; display:flex; align-items:center; gap:12px; }
+          .sr-rank-item:last-child { border-bottom:none; }
+          .sr-rank-num { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:#f2f4f7; color:#5a6472; flex-shrink:0; }
+          .sr-rank-num.top1 { background:#fff3e0; color:#e65100; }
+          .sr-rank-num.top2 { background:#f2f4f7; color:#1f2329; }
+          .sr-rank-num.top3 { background:#fff8e9; color:#9a6b00; }
+          .sr-rank-info { flex:1; min-width:0; }
+          .sr-rank-name { font-weight:600; font-size:13px; }
+          .sr-rank-meta { font-size:11px; color:#8a93a2; margin-top:2px; }
+          .sr-rank-bar { height:5px; background:#eef0f3; border-radius:3px; margin-top:6px; overflow:hidden; }
+          .sr-rank-bar > span { display:block; height:100%; background:#2f6fed; border-radius:3px; }
+          .sr-rank-amt { text-align:right; font-weight:700; font-size:14px; }
+          .sr-order-item { padding:12px 14px; border-bottom:1px solid #f2f4f7; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+          .sr-order-item:last-child { border-bottom:none; }
+          .sr-order-main { flex:1; min-width:0; }
+          .sr-order-company { font-size:13px; font-weight:600; }
+          .sr-order-meta { font-size:11px; color:#8a93a2; margin-top:3px; }
+          .sr-order-amt { font-weight:700; font-size:14px; color:#1a7a47; white-space:nowrap; }
+          .sr-empty { padding:30px; text-align:center; color:#9aa3b0; font-size:13px; }
+        </style>
+
+        <div class="sr-site-tabs" id="srSiteTabs"></div>
+
+        <div class="sr-wrap">
+          <div class="sr-calendar">
+            <div class="sr-cal-head">
+              <div style="font-weight:600;">2026年8月</div>
+              <div class="sr-target">月目标 <b id="srMonthTarget">¥100,000</b></div>
+              <div class="sr-target">日目标 <b id="srDayTarget">¥3,226</b></div>
+              <div class="sr-target">本月累计 <b id="srMonthSum" style="color:#1a9c5b;">¥68,400</b></div>
+              <div class="sr-target">今日累计 <b id="srTodaySum" style="color:#2f6fed;">¥2,000</b></div>
+            </div>
+            <div class="sr-cal-grid" id="srCalGrid">
+              <div class="sr-cal-th">一</div><div class="sr-cal-th">二</div><div class="sr-cal-th">三</div><div class="sr-cal-th">四</div><div class="sr-cal-th">五</div><div class="sr-cal-th">六</div><div class="sr-cal-th">日</div>
+            </div>
+          </div>
+
+          <div class="sr-side">
+            <div class="sr-panel">
+              <div class="sr-panel-head">
+                <span id="srRankTitle">2026-08-19 · 本站当日销售排行</span>
+                <span class="sub">个人明细已接入</span>
+              </div>
+              <div class="sr-champ" id="srChamp">冠军 杨维志</div>
+              <div class="sr-rank-list" id="srRankList"></div>
+            </div>
+
+            <div class="sr-panel">
+              <div class="sr-panel-head">
+                <span id="srOrderTitle">2026-08-19 · 当日套餐订单</span>
+                <span class="sub" id="srOrderSub">仅展示已勾选人员的套餐成交</span>
+              </div>
+              <div class="sr-order-list" id="srOrderList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 后台抓取数据注入点：scrape_sales.py 会替换此区块 -->
+        <script id="sr-data">
+/*__SALES_DATA_START__*/
+window.SALES_DATA = {"sites": {"fengyang": {"1": {"amount": 50.0, "orders": 1, "list": [{"name": "徐磊", "amount": 50.0, "company": "中邮通建设咨询有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "2": {"amount": 2200.0, "orders": 4, "list": [{"name": "佘玉凤", "amount": 1200.0, "company": "鑫鑫鑫劳务", "plan": "开通季度推广会员", "kind": "新签"}, {"name": "徐磊", "amount": 900.0, "company": "凤阳县大海预制品加工有限公司", "plan": "购买季度推广会员", "kind": "新签"}, {"name": "徐磊", "amount": 50.0, "company": "安徽成斌建工集团有限公司/成斌建筑", "plan": "购买50个直豆", "kind": "其他"}, {"name": "徐磊", "amount": 50.0, "company": "安徽成斌建工集团有限公司/成斌建筑", "plan": "购买50个直豆", "kind": "其他"}]}, "3": {"amount": 1300.0, "orders": 3, "list": [{"name": "杨维志", "amount": 600.0, "company": "锤子烧烤（东环路店）", "plan": "开通单岗位季度会员", "kind": "新签"}, {"name": "佘玉凤", "amount": 400.0, "company": "供销超市（嘉惠坊店）", "plan": "开通月度推广会员", "kind": "新签"}, {"name": "徐磊", "amount": 300.0, "company": "凤阳朗洁玻璃有限公司", "plan": "续开通单岗月度会员", "kind": "续费"}]}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 1550.0, "orders": 3, "list": [{"name": "徐磊", "amount": 1000.0, "company": "安徽信和电子科技有限公司", "plan": "赠送两个月暂停 (续开通季度推广会员)", "kind": "续费"}, {"name": "杨维志", "amount": 500.0, "company": "安徽省凤宝粮油食品（集团）有限公司", "plan": "续开通单岗位季度会员", "kind": "续费"}, {"name": "未分配", "amount": 50.0, "company": "经纬服装有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "6": {"amount": 1400.0, "orders": 2, "list": [{"name": "佘玉凤", "amount": 1000.0, "company": "中都城特色土锅", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "佘玉凤", "amount": 400.0, "company": "烟台集训家电售后服务有限公司", "plan": "开通月度推广会员", "kind": "新签"}]}, "7": {"amount": 1000.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 1000.0, "company": "虾巢香辣虾", "plan": "续开通季度转年度", "kind": "续费"}]}, "8": {"amount": 1050.0, "orders": 2, "list": [{"name": "佘玉凤", "amount": 1000.0, "company": "临淮赵一鸣", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "杨维志", "amount": 50.0, "company": "凤阳县繁星点点烘培坊", "plan": "购买50个直豆", "kind": "其他"}]}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 2580.0, "orders": 4, "list": [{"name": "徐磊", "amount": 1080.0, "company": "水邻产后护理中心", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "孙念婷", "amount": 600.0, "company": "凤阳县府城智佳广告设计制作部", "plan": "续开通单岗位季度会员", "kind": "续费"}, {"name": "杨维志", "amount": 600.0, "company": "凤阳一呼百诺信息科技有限公司", "plan": "赠送暂停 (续开通单岗位季度会员)", "kind": "续费"}, {"name": "佘玉凤", "amount": 300.0, "company": "临淮张泼辣老鸭铺", "plan": "开通月度推广会员", "kind": "新签"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 850.0, "orders": 5, "list": [{"name": "孙念婷", "amount": 600.0, "company": "安徽凯信机电科技有限公司", "plan": "开通单岗位季度会员", "kind": "新签"}, {"name": "佘玉凤", "amount": 100.0, "company": "想美了网络科技有限公司", "plan": "充值直豆110个", "kind": "其他"}, {"name": "徐磊", "amount": 50.0, "company": "齐鑫服装厂", "plan": "购买50个直豆", "kind": "其他"}, {"name": "徐磊", "amount": 50.0, "company": "府城镇任朵服装店", "plan": "购买50个直豆", "kind": "其他"}, {"name": "徐磊", "amount": 50.0, "company": "淮南众林营销服务有限公司", "plan": "购买50个直豆", "kind": "其他"}]}, "13": {"amount": 1987.0, "orders": 2, "list": [{"name": "佘玉凤", "amount": 1980.0, "company": "凤阳摩羯网络科技有限公司（淘宝闪购）", "plan": "续开通年度普通会员", "kind": "续费"}, {"name": "未分配", "amount": 7.0, "company": "企业#19287", "plan": "购买置顶简历7天，花费7元", "kind": "其他"}]}, "14": {"amount": 4200.0, "orders": 2, "list": [{"name": "杨维志", "amount": 3600.0, "company": "凤阳良欣企业服务有限公司", "plan": "续开通年度钻石会员", "kind": "续费"}, {"name": "孙念婷", "amount": 600.0, "company": "凤阳吴小劲火锅店", "plan": "开通单岗位季度会员", "kind": "新签"}]}, "15": {"amount": 2500.0, "orders": 2, "list": [{"name": "杨维志", "amount": 1500.0, "company": "安徽礼宜家居用品有限公司", "plan": "续开通年度特惠会员", "kind": "续费"}, {"name": "佘玉凤", "amount": 1000.0, "company": "连兴硅胶厂", "plan": "续开通季度转年度", "kind": "续费"}]}, "16": {"amount": 1007.0, "orders": 2, "list": [{"name": "孙念婷", "amount": 1000.0, "company": "翡丽雅致窗帘厂", "plan": "续开通季度转年度", "kind": "续费"}, {"name": "未分配", "amount": 7.0, "company": "企业#62837", "plan": "购买置顶简历7天，花费7元", "kind": "其他"}]}, "17": {"amount": 2000.0, "orders": 2, "list": [{"name": "孙念婷", "amount": 1000.0, "company": "古茗奶茶店", "plan": "赠送2次暂停时长各一个月 (续开通季度转年度)", "kind": "续费"}, {"name": "佘玉凤", "amount": 1000.0, "company": "不恼熊电子商务有限公司", "plan": "续开通季度转年度", "kind": "续费"}]}, "18": {"amount": 8392.0, "orders": 6, "list": [{"name": "杨维志", "amount": 3600.0, "company": "安徽中体新材料科技有限公司", "plan": "续开通年度钻石会员", "kind": "续费"}, {"name": "杨维志", "amount": 2400.0, "company": "安徽恒安家居用品有限公司", "plan": "赠送企业置顶6个月 (续开通年度钻石会员)", "kind": "续费"}, {"name": "未分配", "amount": 1980.0, "company": "华路运输", "plan": "开通年度普通会员", "kind": "新签"}, {"name": "佘玉凤", "amount": 300.0, "company": "淘宝乐园", "plan": "续开通单岗月度会员", "kind": "续费"}, {"name": "佘玉凤", "amount": 100.0, "company": "想美了网络科技有限公司", "plan": "充值直豆120个", "kind": "其他"}, {"name": "未分配", "amount": 12.0, "company": "企业#2664", "plan": "购买置顶简历14天，花费12元", "kind": "其他"}]}, "19": {"amount": 150.0, "orders": 2, "list": [{"name": "徐磊", "amount": 100.0, "company": "凤阳县龙祥快递有限公司刘府镇营业部", "plan": "续开通3天试用会员", "kind": "续费"}, {"name": "徐磊", "amount": 50.0, "company": "孕婴世界", "plan": "购买50个直豆", "kind": "其他"}]}, "20": {"amount": 300.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 300.0, "company": "中国移动（门台）", "plan": "开通单岗月度会员", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "xinzhou": {"1": {"amount": 98.0, "orders": 1, "list": [{"name": "王俊", "amount": 98.0, "company": "忻州市忻府区娇丫头粗粮馆", "plan": "购买100个网站币", "kind": "其他"}]}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 3080.0, "orders": 3, "list": [{"name": "王司佳", "amount": 1780.0, "company": "阳光财产保险股份有限公司忻州中心支公司", "plan": "微信，网站币1500，简历夹450 (续开通普通年度会员)", "kind": "续费"}, {"name": "徐磊", "amount": 800.0, "company": "大疆忻州古城店", "plan": "微信，补差价升级 (续开通普通年度会员)", "kind": "续费"}, {"name": "王司佳", "amount": 500.0, "company": "忻州市忻府区张俊利眉妆设计馆", "plan": "微信，升级，送一个月广告 (续开通急聘季度会员)", "kind": "续费"}]}, "4": {"amount": 1878.0, "orders": 2, "list": [{"name": "王司佳", "amount": 1780.0, "company": "忻州市忻府区购物五八零商城", "plan": "微信 (续开通普通年度会员)", "kind": "续费"}, {"name": "徐磊", "amount": 98.0, "company": "海芋商务服务有限公司", "plan": "购买100个网站币", "kind": "其他"}]}, "5": {"amount": 1060.0, "orders": 2, "list": [{"name": "王俊", "amount": 580.0, "company": "忻州市忻府区邢玉星粮油有限公司/尤富粮油", "plan": "微信，送1次暂停，一个岗位 (开通单岗季度会员)", "kind": "新签"}, {"name": "赵杨", "amount": 480.0, "company": "河曲小媳妇粗粮馆", "plan": "微信，赠送7天岗位置顶 (开通急聘月度会员)", "kind": "新签"}]}, "6": {"amount": 0.0, "orders": 0, "list": []}, "7": {"amount": 2140.0, "orders": 3, "list": [{"name": "江莉", "amount": 1280.0, "company": "忻州市忻府区小霞商贸店", "plan": "微信 (续开通特惠半年会员)", "kind": "续费"}, {"name": "王俊", "amount": 580.0, "company": "山西省忻启科技有限公司", "plan": "微信，送1次暂停（不限制时间），老客户续费送1个月会员时长 (续开通单岗季度会员)", "kind": "续费"}, {"name": "王俊", "amount": 280.0, "company": "山西启辉物流有限公司", "plan": "微信 (续开通单岗月度会员)", "kind": "续费"}]}, "8": {"amount": 280.0, "orders": 1, "list": [{"name": "王司佳", "amount": 280.0, "company": "忻州市忻府区车复原汽车修复服务中心", "plan": "微信。送多一个岗位。 (续开通单岗月度会员)", "kind": "续费"}]}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 840.0, "orders": 3, "list": [{"name": "王司佳", "amount": 280.0, "company": "忻州市忻府区包带粥餐饮店", "plan": "微信，赠送一个岗位 (开通单岗月度会员)", "kind": "新签"}, {"name": "江莉", "amount": 280.0, "company": "中国国际能源幸福加油站", "plan": "微信 (续开通单岗月度会员)", "kind": "续费"}, {"name": "江莉", "amount": 280.0, "company": "山西精英之星托管有限公司", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "11": {"amount": 1458.0, "orders": 4, "list": [{"name": "王司佳", "amount": 600.0, "company": "省运出行", "plan": "转账 (开通急聘月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 480.0, "company": "忻州繁源食品有限公司", "plan": "微信 (开通急聘月度会员)", "kind": "新签"}, {"name": "徐磊", "amount": 280.0, "company": "忻州隆鼎财税", "plan": "微信，赠送7天轮播广告 (开通单岗月度会员)", "kind": "新签"}, {"name": "赵杨", "amount": 98.0, "company": "齐齐哈尔烤肉", "plan": "购买100个网站币", "kind": "其他"}]}, "12": {"amount": 580.0, "orders": 1, "list": [{"name": "徐磊", "amount": 580.0, "company": "经纶电子商务有限公司", "plan": "微信。赠送暂停 (续开通单岗季度会员)", "kind": "续费"}]}, "13": {"amount": 1176.0, "orders": 3, "list": [{"name": "赵杨", "amount": 980.0, "company": "忻州市雨璐素质教育有限公司", "plan": "微信，赠送7天时长，200个金币 (开通急聘季度会员)", "kind": "新签"}, {"name": "徐磊", "amount": 98.0, "company": "忻州市忻府区艺雅天下文化艺术传媒有限公司", "plan": "购买100个网站币", "kind": "其他"}, {"name": "王司佳", "amount": 98.0, "company": "忻州古城温沐瑶池", "plan": "购买100个网站币", "kind": "其他"}]}, "14": {"amount": 1478.0, "orders": 3, "list": [{"name": "徐磊", "amount": 1100.0, "company": "康馨体检中心", "plan": "对公，送600金币和半个月时长 (开通单岗半年会员)", "kind": "新签"}, {"name": "江莉", "amount": 280.0, "company": "忻州市职业技术学院", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 98.0, "company": "忻州忻府区赵老师爱心托育中心", "plan": "购买100个网站币", "kind": "其他"}]}, "15": {"amount": 560.0, "orders": 2, "list": [{"name": "赵杨", "amount": 280.0, "company": "忻州响叮当托管", "plan": "微信，赠送50个金币 (开通单岗月度会员)", "kind": "新签"}, {"name": "王司佳", "amount": 280.0, "company": "勾魂臭豆腐", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 1256.0, "orders": 4, "list": [{"name": "江莉", "amount": 580.0, "company": "太原市博冉商贸有限公司忻州分公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}, {"name": "王司佳", "amount": 480.0, "company": "忻州忻泰医疗器械有限公司", "plan": "对公，送网站币100. (开通急聘月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 98.0, "company": "忻州市忻府区秀容街道容锦温泉度假酒店/松松噗噗甜品店", "plan": "购买100个网站币", "kind": "其他"}, {"name": "王司佳", "amount": 98.0, "company": "UCC国际洗衣（荣盛秀荣府店）", "plan": "购买100个网站币", "kind": "其他"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 98.0, "orders": 1, "list": [{"name": "江莉", "amount": 98.0, "company": "生隆火锅大全", "plan": "购买100个网站币", "kind": "其他"}]}, "20": {"amount": 560.0, "orders": 2, "list": [{"name": "徐磊", "amount": 280.0, "company": "搂席小馆·明厨家宴", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}, {"name": "王俊", "amount": 280.0, "company": "忻州晋北跤乡挠羊文化有限责任公司", "plan": "微信 (开通单岗月度会员)", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "jieshou": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 580.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 580.0, "company": "界首市卓诗尼鞋店", "plan": "微信，送暂停 (开通单岗季度会员)", "kind": "新签"}]}, "4": {"amount": 380.0, "orders": 2, "list": [{"name": "徐磊", "amount": 280.0, "company": "界首市区国寿", "plan": "微信 (续开通单岗位月度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "界首市东城爱车坊汽车美容会所", "plan": "套餐", "kind": "其他"}]}, "5": {"amount": 0.0, "orders": 0, "list": []}, "6": {"amount": 1100.0, "orders": 3, "list": [{"name": "潘云", "amount": 900.0, "company": "沈丘县共赢货运有限公司", "plan": "微信补差价升级，赠送金币500个，一个岗位置顶1个月，名企置顶3个月，10桶水，额外再赠送10天会员时长 (续开通特惠年度会员)", "kind": "续费"}, {"name": "鲁露", "amount": 100.0, "company": "润东餐饮有限公司", "plan": "购买100个金币", "kind": "其他"}, {"name": "鲁露", "amount": 100.0, "company": "润东餐饮有限公司", "plan": "套餐", "kind": "其他"}]}, "7": {"amount": 2440.0, "orders": 3, "list": [{"name": "佘玉凤", "amount": 980.0, "company": "文昌府颖河府", "plan": "微信 (开通单岗年度会员)", "kind": "新签"}, {"name": "鲁露", "amount": 780.0, "company": "润东餐饮有限公司", "plan": "微信，冲金币补差价 (开通单岗年度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 680.0, "company": "界首阿明互娱/酒柒传媒", "plan": "微信， 赠送500金币，后台的在线聊调到30 (开通特惠季度会员)", "kind": "新签"}]}, "8": {"amount": 1580.0, "orders": 1, "list": [{"name": "徐磊", "amount": 1580.0, "company": "界首极胜货物运输代理有限公司", "plan": "微信，送159个金币 (续开通特惠年度会员)", "kind": "续费"}]}, "9": {"amount": 100.0, "orders": 1, "list": [{"name": "潘云", "amount": 100.0, "company": "红贞商贸", "plan": "购买100个金币", "kind": "其他"}]}, "10": {"amount": 1080.0, "orders": 2, "list": [{"name": "潘云", "amount": 980.0, "company": "界首市刘记香米蛋糕店", "plan": "微信，赠送300个金币，6桶水，三个月企业置顶 (续开通单岗年度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "徐州烧烤店夜市", "plan": "购买100个金币", "kind": "其他"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 480.0, "orders": 1, "list": [{"name": "佘玉凤", "amount": 480.0, "company": "界首市飞帆服饰有限公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}]}, "14": {"amount": 980.0, "orders": 1, "list": [{"name": "潘云", "amount": 980.0, "company": "安徽瑞琦塑胶科技有限公司", "plan": "微信 (开通单岗年度会员)", "kind": "新签"}]}, "15": {"amount": 280.0, "orders": 1, "list": [{"name": "鲁露", "amount": 280.0, "company": "海盐东东服装厂", "plan": "微信 (开通单岗位月度会员)", "kind": "新签"}]}, "16": {"amount": 1980.0, "orders": 3, "list": [{"name": "潘云", "amount": 980.0, "company": "吉舜牧业", "plan": "微信，送随用随停  赠送6桶水 (开通单岗年度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 900.0, "company": "界首优圣房产经纪有限公司", "plan": "微信，补差价升级 (续开通特惠年度会员)", "kind": "续费"}, {"name": "潘云", "amount": 100.0, "company": "冠羚羊行（光明路店）", "plan": "购买100个金币", "kind": "其他"}]}, "17": {"amount": 2080.0, "orders": 2, "list": [{"name": "佘玉凤", "amount": 1600.0, "company": "界首市百姿文化传媒有限公司", "plan": "微信，补差价升级，金币保留 (续开通名企年度套餐)", "kind": "续费"}, {"name": "潘云", "amount": 480.0, "company": "东景服饰厂", "plan": "微信，赠送100金币，三桶水 (续开通单岗季度会员)", "kind": "续费"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 1640.0, "orders": 5, "list": [{"name": "佘玉凤", "amount": 480.0, "company": "界首鸣镝五金衣架厂", "plan": "微信，金币一共700 (开通单岗季度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 480.0, "company": "界首市承远塑料制品有限公司", "plan": "微信 (开通单岗季度会员)", "kind": "新签"}, {"name": "潘云", "amount": 480.0, "company": "界首农贸市场鱼行", "plan": "微信，送暂停，送两桶水 (开通单岗季度会员)", "kind": "新签"}, {"name": "佘玉凤", "amount": 100.0, "company": "界首市统领盛世娱乐有限公司", "plan": "购买100个金币", "kind": "其他"}, {"name": "佘玉凤", "amount": 100.0, "company": "界首市米嘉家居定制有限公司", "plan": "购买100个金币", "kind": "其他"}]}, "20": {"amount": 1060.0, "orders": 3, "list": [{"name": "潘云", "amount": 480.0, "company": "安徽华宇机械制造有限公司", "plan": "微信，送三桶水 (开通单岗季度会员)", "kind": "新签"}, {"name": "潘云", "amount": 480.0, "company": "东鹏瓷砖(界首达实商贸城店)", "plan": "微信，送暂停 (开通单岗季度会员)", "kind": "新签"}, {"name": "鲁露", "amount": 100.0, "company": "界光路幸运咖", "plan": "购买100个金币", "kind": "其他"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "huaiyuan": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 0.0, "orders": 0, "list": []}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 0.0, "orders": 0, "list": []}, "6": {"amount": 2560.0, "orders": 2, "list": [{"name": "刘平", "amount": 1980.0, "company": "蚌埠三餐四季商贸有限公司", "plan": "送500金币，3次暂停 (续开通特惠年度会员)", "kind": "续费"}, {"name": "刘平", "amount": 580.0, "company": "云织冬暖枕皮工厂", "plan": "季度错开成单岗位季度了", "kind": "新签"}]}, "7": {"amount": 0.0, "orders": 0, "list": []}, "8": {"amount": 0.0, "orders": 0, "list": []}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 1060.0, "orders": 2, "list": [{"name": "杜紫依", "amount": 780.0, "company": "安徽东冶建设工程有限公司", "plan": "续开通季度会员", "kind": "续费"}, {"name": "刘平", "amount": 280.0, "company": "五毛串串地摊涮锅", "plan": "开通单岗位月度", "kind": "新签"}]}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 1500.0, "orders": 1, "list": [{"name": "刘平", "amount": 1500.0, "company": "蚌埠鸿卫服饰有限公司", "plan": "开通特惠年度会员", "kind": "新签"}]}, "14": {"amount": 280.0, "orders": 1, "list": [{"name": "杜紫依", "amount": 280.0, "company": "鸡柳大人（大操场/远大未来城）", "plan": "送15天 (开通单岗位月度)", "kind": "新签"}]}, "15": {"amount": 0.0, "orders": 0, "list": []}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 380.0, "orders": 1, "list": [{"name": "刘平", "amount": 380.0, "company": "越豹新能源科技蚌埠分公司", "plan": "续开通月度会员", "kind": "续费"}]}, "18": {"amount": 0.0, "orders": 0, "list": []}, "19": {"amount": 580.0, "orders": 1, "list": [{"name": "刘平", "amount": 580.0, "company": "蚌埠水晶酒店餐饮管理有限公司", "plan": "开通单岗位季度", "kind": "新签"}]}, "20": {"amount": 300.0, "orders": 1, "list": [{"name": "刘平", "amount": 300.0, "company": "怀远县小明瓷砖批发", "plan": "续开通单岗位季度", "kind": "续费"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}, "guzhen": {"1": {"amount": 0.0, "orders": 0, "list": []}, "2": {"amount": 0.0, "orders": 0, "list": []}, "3": {"amount": 0.0, "orders": 0, "list": []}, "4": {"amount": 0.0, "orders": 0, "list": []}, "5": {"amount": 1980.0, "orders": 1, "list": [{"name": "张雪", "amount": 1980.0, "company": "安徽朗诗德科技有限公司", "plan": "开通特惠年度会员", "kind": "新签"}]}, "6": {"amount": 0.0, "orders": 0, "list": []}, "7": {"amount": 1360.0, "orders": 2, "list": [{"name": "张雪", "amount": 780.0, "company": "宝城汽修", "plan": "开通季度会员", "kind": "新签"}, {"name": "张雪", "amount": 580.0, "company": "固镇铭哲渔具厂", "plan": "开通单岗位季度", "kind": "新签"}]}, "8": {"amount": 0.0, "orders": 0, "list": []}, "9": {"amount": 0.0, "orders": 0, "list": []}, "10": {"amount": 0.0, "orders": 0, "list": []}, "11": {"amount": 0.0, "orders": 0, "list": []}, "12": {"amount": 0.0, "orders": 0, "list": []}, "13": {"amount": 0.0, "orders": 0, "list": []}, "14": {"amount": 0.0, "orders": 0, "list": []}, "15": {"amount": 0.0, "orders": 0, "list": []}, "16": {"amount": 0.0, "orders": 0, "list": []}, "17": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "固镇县金语良言艺术培训", "plan": "开通单岗位季度", "kind": "新签"}]}, "18": {"amount": 500.0, "orders": 1, "list": [{"name": "张雪", "amount": 500.0, "company": "网约车", "plan": "开通单岗位季度", "kind": "新签"}]}, "19": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "周姐美学中心", "plan": "开通单岗位季度", "kind": "新签"}]}, "20": {"amount": 580.0, "orders": 1, "list": [{"name": "张雪", "amount": 580.0, "company": "蚌埠市星之派装饰设计有限公司", "plan": "开通单岗位季度", "kind": "新签"}]}, "21": {"amount": 0.0, "orders": 0, "list": []}, "22": {"amount": 0.0, "orders": 0, "list": []}, "23": {"amount": 0.0, "orders": 0, "list": []}, "24": {"amount": 0.0, "orders": 0, "list": []}, "25": {"amount": 0.0, "orders": 0, "list": []}, "26": {"amount": 0.0, "orders": 0, "list": []}, "27": {"amount": 0.0, "orders": 0, "list": []}, "28": {"amount": 0.0, "orders": 0, "list": []}, "29": {"amount": 0.0, "orders": 0, "list": []}, "30": {"amount": 0.0, "orders": 0, "list": []}, "31": {"amount": 0.0, "orders": 0, "list": []}}}, "salespeople": {"fengyang": ["杨维志", "佘玉凤", "孙念婷", "徐磊", "未分配"], "xinzhou": ["王司佳", "徐磊", "江莉", "王俊", "赵杨"], "jieshou": ["佘玉凤", "潘云", "徐磊", "鲁露"], "huaiyuan": ["刘平", "杜紫依"], "guzhen": ["张雪"]}};
+/*__SALES_DATA_END__*/
+</script>
+
+        <script>
+          (function(){
+            var sites = ['fengyang','xinzhou','jieshou','huaiyuan','guzhen'];
+            var EXT = (window.SALES_DATA && window.SALES_DATA.sites) ? window.SALES_DATA : null;
+            var siteMeta = (EXT && EXT.siteMeta) ? EXT.siteMeta : {
+              fengyang:{name:'凤阳',stage:'成熟',stageClass:'s-mature',color:'#1a9c5b',bg:'#e8f4ee',monthTarget:100000,dailyTarget:3226},
+              xinzhou:{name:'忻州',stage:'瓶颈',stageClass:'s-bottleneck',color:'#e0483e',bg:'#fdeaea',monthTarget:50000,dailyTarget:1613},
+              jieshou:{name:'界首',stage:'成长',stageClass:'s-grow',color:'#2f6fed',bg:'#eaf1fd',monthTarget:60000,dailyTarget:1935},
+              huaiyuan:{name:'怀远',stage:'冷启动',stageClass:'s-cold',color:'#7c3aed',bg:'#f0eafd',monthTarget:30000,dailyTarget:968},
+              guzhen:{name:'固镇',stage:'冷启动',stageClass:'s-cold',color:'#7c3aed',bg:'#f0eafd',monthTarget:25000,dailyTarget:806}
+            };
+            var currentSite = 'fengyang';
+            var currentDay = 21;
+
+            var salespeople = (EXT && EXT.salespeople) ? EXT.salespeople : {
+              fengyang:['杨维志','朱愿愿','吴凤','孙念婷','陈方运'],
+              xinzhou:['王强','李梅','张伟','刘洋'],
+              jieshou:['陈晨','周杰','赵敏','孙丽'],
+              huaiyuan:['吴刚','郑华','钱波'],
+              guzhen:['黄磊','林涛','何静']
+            };
+
+            function fmt(n){ return '¥'+n.toLocaleString('zh-CN'); }
+            function heatColor(amount, target){
+              if(amount===0) return 'zero';
+              if(amount < target*0.5) return 'low';
+              if(amount < target) return 'mid';
+              return 'high';
+            }
+
+            function genDayData(site){
+              var target = siteMeta[site].dailyTarget;
+              var data = {};
+              var rng = function(d){ return Math.sin(d*7+site.length)*0.5+0.5; };
+              for(var d=1; d<=31; d++){
+                var base;
+                if(site==='fengyang'){
+                  var hardcoded = {1:2400,2:600,3:1200,4:5900,5:950,6:2400,7:1500,8:900,9:3300,10:3200,11:1200,12:3600,13:3300,14:5100,15:300,16:200,17:1200,18:2400,19:2000,20:0,21:0,22:0,23:0,24:0,25:0,26:0,27:0,28:0,29:0,30:0,31:0};
+                  base = hardcoded[d] || 0;
+                } else {
+                  base = Math.round((rng(d)*target)/100)*100;
+                  if(d>18) base = 0;
+                }
+                var orders = base===0 ? 0 : Math.max(1, Math.round(base/(site==='fengyang'?600:500)));
+                var list = [];
+                var names = salespeople[site];
+                var remain = base;
+                for(var i=0; i<orders && remain>0; i++){
+                  var amt = i===orders-1 ? remain : Math.min(remain, Math.round(base/orders/100)*100 + (i%2===0?200:-100));
+                  if(amt<=0) break;
+                  list.push({name:names[i%names.length], amount:amt, company:'企业名称待补采'});
+                  remain -= amt;
+                }
+                data[d] = {amount:base, orders:orders, list:list};
+              }
+              return data;
+            }
+
+            var allData = (EXT && EXT.sites) ? EXT.sites : {};
+            if(!EXT){ sites.forEach(function(s){ allData[s] = genDayData(s); }); }
+
+            function renderTabs(){
+              var box = document.getElementById('srSiteTabs');
+              box.innerHTML = '';
+              sites.forEach(function(s){
+                var m = siteMeta[s];
+                var monthSum = 0;
+                for(var d=1; d<=31; d++) monthSum += allData[s][d].amount;
+                var div = document.createElement('div');
+                div.className = 'sr-tab' + (s===currentSite?' active':'');
+                div.style.background = m.bg;
+                div.style.borderColor = s===currentSite ? m.color : 'transparent';
+                div.innerHTML = '<div class="name" style="color:'+m.color+'">'+m.name+'</div>'+
+                  '<div class="stage"><span class="stage '+m.stageClass+'">'+m.stage+'</span></div>'+
+                  '<div class="amt" style="color:#1f2329">'+fmt(monthSum)+'</div>';
+                div.onclick = function(){ currentSite=s; currentDay=19; renderAll(); };
+                box.appendChild(div);
+              });
+            }
+
+            function renderCalendar(){
+              var m = siteMeta[currentSite];
+              var data = allData[currentSite];
+              document.getElementById('srMonthTarget').textContent = fmt(m.monthTarget);
+              document.getElementById('srDayTarget').textContent = fmt(m.dailyTarget);
+              var monthSum = 0;
+              for(var d=1; d<=31; d++) monthSum += data[d].amount;
+              document.getElementById('srMonthSum').textContent = fmt(monthSum);
+              document.getElementById('srTodaySum').textContent = fmt(data[currentDay].amount);
+
+              var grid = document.getElementById('srCalGrid');
+              grid.innerHTML = '<div class="sr-cal-th">一</div><div class="sr-cal-th">二</div><div class="sr-cal-th">三</div><div class="sr-cal-th">四</div><div class="sr-cal-th">五</div><div class="sr-cal-th">六</div><div class="sr-cal-th">日</div>';
+              var start = 5; // 2026-08-01 是周六，周一为第0列
+              for(var i=0; i<start; i++){ grid.appendChild(document.createElement('div')); }
+              for(var d=1; d<=31; d++){
+                var cell = document.createElement('div');
+                var day = data[d];
+                cell.className = 'sr-cal-day ' + heatColor(day.amount, m.dailyTarget) + (d===currentDay?' active':'');
+                cell.innerHTML = '<div class="d">'+d+'日</div>'+
+                  '<div style="text-align:right"><div class="money">'+fmt(day.amount)+'</div><div class="orders">'+day.orders+'单</div></div>';
+                cell.onclick = (function(dd){ return function(){ currentDay=dd; renderDetail(); }; })(d);
+                grid.appendChild(cell);
+              }
+            }
+
+            function renderDetail(){
+              var m = siteMeta[currentSite];
+              var data = allData[currentSite][currentDay];
+              document.getElementById('srTodaySum').textContent = fmt(data.amount);
+              document.getElementById('srRankTitle').textContent = '2026-08-'+String(currentDay).padStart(2,'0')+' · '+m.name+'当日销售排行';
+              document.getElementById('srOrderTitle').textContent = '2026-08-'+String(currentDay).padStart(2,'0')+' · 当日套餐订单';
+
+              var rankList = document.getElementById('srRankList');
+              rankList.innerHTML = '';
+              if(data.amount===0){
+                rankList.innerHTML = '<div class="sr-empty">当日暂无出单</div>';
+                document.getElementById('srChamp').textContent = '暂无冠军数据';
+                return;
+              }
+              var byName = {};
+              data.list.forEach(function(o){
+                if(!byName[o.name]) byName[o.name] = {amount:0, orders:0};
+                byName[o.name].amount += o.amount;
+                byName[o.name].orders += 1;
+              });
+              var arr = salespeople[currentSite].map(function(name){
+                var it = byName[name] || {amount:0, orders:0};
+                return {name:name, amount:it.amount, orders:it.orders};
+              });
+              arr.sort(function(a,b){ return b.amount - a.amount; });
+              var total = data.amount;
+              var top = arr[0];
+              document.getElementById('srChamp').textContent = '冠军 '+top.name+' '+fmt(top.amount)+' · 出单 '+arr.filter(function(x){return x.amount>0;}).length+'/'+salespeople[currentSite].length+'人 · 贡献 '+Math.round(top.amount/total*100)+'%';
+              arr.forEach(function(p, idx){
+                var numCls = 'sr-rank-num ' + (idx===0?'top1':idx===1?'top2':idx===2?'top3':'');
+                var pct = total>0 ? Math.round(p.amount/total*100) : 0;
+                var div = document.createElement('div');
+                div.className = 'sr-rank-item';
+                div.innerHTML = '<div class="'+numCls+'">'+(idx+1)+'</div>'+
+                  '<div class="sr-rank-info">'+
+                    '<div class="sr-rank-name">'+p.name+'</div>'+
+                    '<div class="sr-rank-meta">'+p.orders+'单 · 贡献 '+pct+'%</div>'+
+                    '<div class="sr-rank-bar"><span style="width:'+pct+'%;background:'+m.color+'"></span></div>'+
+                  '</div>'+
+                  '<div class="sr-rank-amt">'+fmt(p.amount)+'</div>';
+                rankList.appendChild(div);
+              });
+
+              var orderList = document.getElementById('srOrderList');
+              orderList.innerHTML = '';
+              if(data.list.length===0){
+                orderList.innerHTML = '<div class="sr-empty">当日暂无订单</div>';
+              } else {
+                data.list.forEach(function(o){
+                  var div = document.createElement('div');
+                  div.className = 'sr-order-item';
+                  div.innerHTML = '<div class="sr-order-main">'+
+                    '<div class="sr-order-company">'+(o.company||'企业名称待补采')+'</div>'+
+                    '<div class="sr-order-meta">'+(o.plan||'套餐')+' · '+(o.kind||'')+' · 销售 '+o.name+'</div>'+
+                    '</div>'+
+                    '<div class="sr-order-amt">'+fmt(o.amount)+'</div>';
+                  orderList.appendChild(div);
+                });
+              }
+              renderCalendar();
+            }
+
+            function renderAll(){
+              renderTabs();
+              renderCalendar();
+              renderDetail();
+            }
+
+            document.addEventListener('DOMContentLoaded', renderAll);
+          })();
+        </script>
+      </div>
+
+      <!-- ⑤ 员工看板 -->
+      <div class="section" id="staff">
+        <div class="page-title">员工看板</div>
+        <div class="page-sub">入职 / 离职 / 业绩 / 走势（HR 维度）· 真实数据（在职销售 18 人，按站点分组，含年度业绩同比）</div>
+        <iframe id="staffFrame" src="员工看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑥ 资产盘点 -->
+      <div class="section" id="asset">
+        <div class="page-title">资产盘点</div>
+        <div class="page-sub">地面团队实体资产 · 站点资产信息统计（微信/企微 · 手机卡 · 电脑&手机 · 账号管理 · 员工 · 物料采购）· 真实数据</div>
+        <iframe id="assetFrame" src="资产盘点看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑦ 经营盘点 -->
+      <div class="section" id="biz">
+        <div class="page-title">经营盘点</div>
+        <div class="page-sub">各站营收 / 支出 / 成本 · 完整经营盘点看板（真实数据 2026年1-7月）</div>
+        <iframe id="bizFrame" src="经营盘点看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑩ 分层指标 -->
+      <div class="section" id="stage">
+        <div class="page-title">分层指标板块</div>
+        <div class="page-sub">独立成栏 · 按站点阶段给不同健康度视角（避免统一 KPI 误判）· 指标重心先以 AI 维度搭，后续优化</div>
+        <div class="cards" style="flex-direction:column; gap:14px;">
+          <div class="panel"><div class="panel-head"><span class="stage s-mature">成熟期</span> 凤阳 · 存量经营质量</div>
+            <table><tbody><tr><td>续费率</td><td><b>68%</b></td><td>在招会员活跃率</td><td><b>71%</b></td><td>ARPU</td><td><b>¥1,180</b></td><td>到期回收率</td><td><b>54%</b></td></tr></tbody></table></div>
+          <div class="panel"><div class="panel-head"><span class="stage s-bottleneck">瓶颈期</span> 忻州 · 人的行为质量</div>
+            <table><tbody><tr><td>人均有效跟进</td><td class="warn"><b>113</b></td><td>1-2-3次分布</td><td><b>360/190/130</b></td><td>客户覆盖率</td><td class="warn"><b>61%</b></td><td>通话质量</td><td class="warn"><b>待提升</b></td></tr></tbody></table></div>
+          <div class="panel"><div class="panel-head"><span class="stage s-grow">成长期</span> 界首 · 跑通规模</div>
+            <table><tbody><tr><td>新增企业</td><td><b>73</b></td><td>已审核新增</td><td><b>68</b></td><td>在招客户</td><td><b>268</b></td><td>新签单量</td><td><b>29</b></td></tr></tbody></table></div>
+          <div class="panel"><div class="panel-head"><span class="stage s-cold">冷启动</span> 怀远 / 固镇 · 验证模式能跑通</div>
+            <table><tbody><tr><td>SOP执行率(日报提交)</td><td><b>92%</b></td><td>客户积累速度</td><td><b>+49/月</b></td><td>地面推广量</td><td><b>120</b></td><td>新签破零</td><td><b>已破零</b></td></tr></tbody></table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+  // iframe 高度自适应：内容加载后撑到实际高度（部署到 HTTP 后同源可读）
+  function fitFrame(id){
+    try {
+      var f = document.getElementById(id);
+      if (f && f.contentWindow && f.contentWindow.document && f.contentWindow.document.body) {
+        var h = f.contentWindow.document.body.scrollHeight;
+        if (h > 200) f.style.height = (h + 60) + 'px';
+      }
+    } catch(e) {}
+  }
+  ['staffFrame','assetFrame','bizFrame'].forEach(function(id){
+    var f = document.getElementById(id);
+    if (f) f.addEventListener('load', function(){ fitFrame(id); });
+  });
+  document.querySelectorAll('.nav-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      var target = el.getAttribute('data-target');
+      if (!target) return;
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(target).classList.add('active');
+      var frameMap = { biz:'bizFrame', asset:'assetFrame', staff:'staffFrame' };
+      if (frameMap[target]) setTimeout(function(){ fitFrame(frameMap[target]); }, 60);
+    });
+  });
+</script>
+
+</body>
+
