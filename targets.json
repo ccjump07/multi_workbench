@@ -1,0 +1,30 @@
+{
+  "fengyang": {
+    "yearTarget": 1200000,
+    "monthTarget": 100000
+  },
+  "xinzhou": {
+    "yearTarget": 600000,
+    "monthTarget": 50000
+  },
+  "jieshou": {
+    "yearTarget": 720000,
+    "monthTarget": 60000
+  },
+  "huaiyuan": {
+    "yearTarget": 360000,
+    "monthTarget": 30000
+  },
+  "guzhen": {
+    "yearTarget": 300000,
+    "monthTarget": 25000
+  },
+  "tongcheng": {
+    "yearTarget": 960000,
+    "monthTarget": 80000
+  },
+  "guoyang": {
+    "yearTarget": 391752,
+    "monthTarget": 32646
+  }
+}

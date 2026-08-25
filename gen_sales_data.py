@@ -21,6 +21,7 @@ import json, os, datetime
 PIPELINE = "/Users/cc/Desktop/SKILL/pipeline"
 RAW = os.path.join(PIPELINE, "raw")
 HTML = "/Users/cc/Desktop/多站点工作台/销售排名.html"
+TARGETS = "/Users/cc/Desktop/多站点工作台/targets.json"
 
 SITES = {
     "fengyang": "凤阳",
@@ -108,11 +109,27 @@ def plan_name(remark):
     return remark.split("[")[0].strip() or "套餐"
 
 
+def load_targets():
+    """从 targets.json 加载各站点的年度/月度目标"""
+    if not os.path.exists(TARGETS):
+        print(f"警告: 未找到 {TARGETS}，使用空目标")
+        return {}
+    try:
+        with open(TARGETS, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        print(f"读取 targets.json 失败: {e}")
+        return {}
+
+
 def build():
     print("1. 构建各站点 admin_id → 姓名 映射...")
     site_admin_maps = build_per_site_admin_map()
     
-    print("\n2. 按站读取 orders.json + admin 映射，分配订单...")
+    print("\n2. 加载目标数据...")
+    targets = load_targets()
+    
+    print("\n3. 按站读取 orders.json + admin 映射，分配订单...")
     # 初始化各站数据结构
     sites_data = {}
     salespeople_data = {}
@@ -195,19 +212,27 @@ def build():
         total_orders = sum(sites_data[key][d]["orders"] for d in range(1, 32))
         print(f"  {name}: 成交订单 {total_orders} 笔，销售 {len(ranked)} 人，排行={', '.join('%s(¥%d)' % (n, int(v)) for n, v in ranked[:5])}")
     
-    return {"sites": final_sites, "salespeople": final_salespeople}
+    return {
+        "sites": final_sites,
+        "salespeople": final_salespeople,
+        "targets": targets
+    }
 
 
 def inject(payload):
     html = open(HTML, encoding="utf-8").read()
-    START, END = "/*__SALES_DATA_START__*/", "/*__SALES_DATA_END__*/"
-    i, j = html.find(START), html.find(END)
-    if i < 0 or j < 0:
-        raise RuntimeError("未找到注入标记")
-    block = START + "\nwindow.SALES_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n" + END
-    html = html[:i] + block + html[j + len(END):]
+    
+    # 查找 INJECT_PLACEHOLDER 占位符
+    placeholder = "INJECT_PLACEHOLDER"
+    if placeholder not in html:
+        raise RuntimeError(f"HTML 模板中未找到占位符: {placeholder}")
+    
+    # 替换占位符为 JSON 数据
+    json_data = json.dumps(payload, ensure_ascii=False, indent=2)
+    html = html.replace(f"= {placeholder};", f"= {json_data};")
+    
     open(HTML, "w", encoding="utf-8").write(html)
-    print("\n已注入 HTML: %s (数据 %d 字节)" % (HTML, len(block)))
+    print("\n已注入 HTML: %s (数据 %d 字节)" % (HTML, len(json_data)))
 
 
 if __name__ == "__main__":

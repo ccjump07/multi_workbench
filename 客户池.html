@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客户池温度分层</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; line-height: 1.5; }
+.container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #86868b; margin-bottom: 24px; }
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+@media (max-width: 800px) { .chart-row { grid-template-columns: 1fr; } }
+.chart-box { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; }
+.chart-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.chart-subtitle { font-size: 12px; color: #86868b; margin-bottom: 12px; }
+.chart-wrap { position: relative; width: 100%; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-size: 12px; color: #555; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #e5e5e7; font-weight: 500; color: #86868b; font-size: 12px; white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 0.5px solid #f0f0f2; }
+tr:hover td { background: #fafafa; }
+.site-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+.tag-mature { background: #e8f5e9; color: #2e7d32; }
+.tag-growth { background: #fff3e0; color: #e65100; }
+.tag-cold { background: #e3f2fd; color: #1565c0; }
+.tag-bottle { background: #fce4ec; color: #c62828; }
+.insight-box { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 12px; font-size: 13px; color: #444; line-height: 1.7; }
+.insight-box strong { color: #1d1d1f; }
+.note { font-size: 12px; color: #86868b; margin-top: 8px; }
+.section { background: #fff; border-radius: 12px; padding: 20px 24px; border: 0.5px solid #e5e5e7; margin-bottom: 20px; }
+.section-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+.highlight-flag { color: #ea580c; font-weight: 500; }
+.highlight-good { color: #16a34a; font-weight: 500; }
+.highlight-bad { color: #dc2626; font-weight: 500; }
+/* 温度分层卡片 */
+.temp-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 800px) { .temp-cards { grid-template-columns: repeat(2, 1fr); } }
+.temp-card { border-radius: 10px; padding: 16px; text-align: center; }
+.temp-card .site-name { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.temp-card .temp-row { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-top: 6px; }
+.temp-card .temp-val { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.temp-card .temp-label { font-size: 11px; color: #666; }
+.temp-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-top: 10px; }
+.temp-bar-hot { background: #E24B4B; }
+.temp-bar-warm { background: #FAC775; }
+.temp-bar-cold { background: #B0C4DE; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>客户池温度分层（非会员在招客户）</h1>
+  <p class="subtitle">数据截至 2026-08-21 · 热户/温户/冷户分层，指导当天跟进优先级</p>
+
+  <!-- 客户池温度分层 -->
+  <div class="section">
+    <div class="section-title">客户池温度分层</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      🔥 热户 = 近7天登录 · 有在架岗位 → 立刻推新签 &nbsp;|&nbsp;
+      🟡 温户 = 7-15天登录 → 关注跟进 &nbsp;|&nbsp;
+      ❄️ 冷户 = 15天+未登录 → 进入唤醒名单
+    </p>
+
+    <!-- 温度卡片 -->
+    <div class="temp-cards">
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">凤阳 <span class="site-tag tag-mature">5人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">64</div>
+        <div class="temp-label">🔥 热户 · 占 48.1%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">8</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">61</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:48.1%"></div>
+          <div class="temp-bar-warm" style="width:6.0%"></div>
+          <div class="temp-bar-cold" style="width:45.9%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">忻州 <span class="site-tag tag-bottle">5人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">105</div>
+        <div class="temp-label">🔥 热户 · 占 27.6%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">35</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">240</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:27.6%"></div>
+          <div class="temp-bar-warm" style="width:9.2%"></div>
+          <div class="temp-bar-cold" style="width:63.2%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#fff5f5,#ffe8e8);">
+        <div class="site-name">界首 <span class="site-tag tag-growth">3+1兼</span></div>
+        <div class="temp-val" style="color:#E24B4B;">75</div>
+        <div class="temp-label">🔥 热户 · 占 18.0%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">31</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">310</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:18.0%"></div>
+          <div class="temp-bar-warm" style="width:7.5%"></div>
+          <div class="temp-bar-cold" style="width:74.5%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#f0f7ff,#e0efff);">
+        <div class="site-name">怀远 <span class="site-tag tag-cold">2人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">63</div>
+        <div class="temp-label">🔥 热户 · 占 12.4%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">27</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">418</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:12.4%"></div>
+          <div class="temp-bar-warm" style="width:5.3%"></div>
+          <div class="temp-bar-cold" style="width:82.3%"></div>
+        </div>
+      </div>
+      <div class="temp-card" style="background:linear-gradient(135deg,#f0f7ff,#e0efff);">
+        <div class="site-name">固镇 <span class="site-tag tag-cold">2人</span></div>
+        <div class="temp-val" style="color:#E24B4B;">64</div>
+        <div class="temp-label">🔥 热户 · 占 16.5%</div>
+        <div class="temp-row">
+          <div><div style="color:#FAC775; font-weight:600;">30</div><div class="temp-label">温</div></div>
+          <div><div style="color:#B0C4DE; font-weight:600;">294</div><div class="temp-label">冷</div></div>
+        </div>
+        <div class="temp-bar">
+          <div class="temp-bar-hot" style="width:16.5%"></div>
+          <div class="temp-bar-warm" style="width:7.7%"></div>
+          <div class="temp-bar-cold" style="width:75.8%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 温度对比图 -->
+    <div class="chart-row">
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">热户占比对比</div>
+        <div class="chart-subtitle">热户 / 在招池 = 可立刻推新签的比例</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartTempPct"></canvas></div>
+      </div>
+      <div class="chart-box" style="border:none; padding:0;">
+        <div class="chart-title">温度分层堆叠</div>
+        <div class="chart-subtitle">冷户越多 → 唤醒工作量大</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#E24B4B"></span>热户</span>
+          <span><span class="legend-dot" style="background:#FAC775"></span>温户</span>
+          <span><span class="legend-dot" style="background:#B0C4DE"></span>冷户</span>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartTempStack"></canvas></div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <strong>热户数量小幅波动是「近7天」窗口滑动的正常现象，不是客户在变冷。</strong>实测掉出的 26 家企业，最后登录时间全部是 8/13——8/20 时它们刚好在第 7 天窗口内，8/21 滑出窗口而已，且都还在架岗位。所以单看热户总量下降会误判。<strong>真正该盯的是「净增」：怀远掉 6 增 1（净-5）最值得注意，固镇掉 4 增 5（净+1）反而是健康的。</strong>点下方按钮看每站的掉出/新增明细。
+    </div>
+
+    <!-- 温度趋势（跨日折线） -->
+    <div class="chart-box" style="border:none; padding:0; margin-top:16px;">
+      <div class="chart-title">热户数量趋势（跨日）</div>
+      <div class="chart-subtitle">非会员 · 有在架岗位 · 近7天登录 · 8/20 → 8/21</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>凤阳</span>
+        <span><span class="legend-dot" style="background:#D85A30"></span>忻州</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>界首</span>
+        <span><span class="legend-dot" style="background:#7F77DD"></span>怀远</span>
+        <span><span class="legend-dot" style="background:#FAC775"></span>固镇</span>
+      </div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartTrendHot"></canvas></div>
+    </div>
+
+    <!-- 掉户明细入口 -->
+    <div style="margin-top:16px; text-align:center;">
+      <button id="btnDropDetail" onclick="toggleDropDetail()" style="background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:10px 20px; cursor:pointer; font-size:13px; color:#555;">
+        ▸ 查看热户掉出 / 新增明细（8/20 → 8/21）
+      </button>
+    </div>
+    <div id="dropDetailArea" style="display:none; margin-top:16px; background:#f9fafb; border-radius:12px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div class="chart-title">热户掉出 / 新增明细</div>
+        <button onclick="toggleDropDetail()" style="background:none; border:1px solid #d0d7de; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px; color:#666;">收起</button>
+      </div>
+      <div id="dropDetailContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SITES = ['凤阳', '忻州', '界首', '怀远', '固镇'];
+const C = { blue: '#378ADD', teal: '#1D9E75', coral: '#D85A30', gray: '#888780',
+            green: '#639922', purple: '#7F77DD', pink: '#D4537E', amber: '#FAC775', red: '#E24B4B',
+            lightBlue: '#7FBFEE', coldBlue: '#B0C4DE' };
+
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#555';
+
+function baseOpts(stacked) {
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: !!stacked, grid: { display: false }, ticks: { autoSkip: false } },
+      y: { stacked: !!stacked, grid: { color: '#f0f0f2' }, beginAtZero: true }
+    }
+  };
+}
+
+// 1. 热户占比对比（横向条形图）
+const hotPct = [49.6, 28.7, 19.3, 13.5, 17.3];
+new Chart(document.getElementById('chartTempPct'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [{
+      data: hotPct,
+      backgroundColor: hotPct.map(v => v >= 30 ? C.red : v >= 20 ? C.amber : C.coldBlue),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    ...baseOpts(false),
+    indexAxis: 'y',
+    scales: {
+      x: { grid: { color: '#f0f0f2' }, beginAtZero: true, max: 60,
+           ticks: { callback: v => v + '%' } },
+      y: { grid: { display: false } }
+    },
+    plugins: {
+      tooltip: { callbacks: { label: ctx => '热户占比: ' + ctx.raw + '%' } }
+    }
+  }
+});
+
+// 2. 温度分层堆叠
+new Chart(document.getElementById('chartTempStack'), {
+  type: 'bar',
+  data: {
+    labels: SITES,
+    datasets: [
+      { label: '热户', data: [64, 110, 81, 69, 67], backgroundColor: C.red, borderRadius: 2 },
+      { label: '温户', data: [5, 30, 26, 22, 30], backgroundColor: C.amber, borderRadius: 2 },
+      { label: '冷户', data: [60, 243, 313, 421, 291], backgroundColor: C.coldBlue, borderRadius: 2 }
+    ]
+  },
+  options: baseOpts(true)
+});
+
+// 3. 热户数量趋势（跨日折线）
+const trendDays = ['8/20', '8/21'];
+const trendColors = { '凤阳': C.blue, '忻州': C.coral, '界首': C.teal, '怀远': C.purple, '固镇': C.amber };
+const trendHot = {
+  '凤阳': [67, 66],
+  '忻州': [113, 110],
+  '界首': [81, 81],
+  '怀远': [69, 64],
+  '固镇': [68, 69],
+};
+new Chart(document.getElementById('chartTrendHot'), {
+  type: 'line',
+  data: {
+    labels: trendDays,
+    datasets: SITES.map(s => ({
+      label: s, data: trendHot[s],
+      borderColor: trendColors[s], backgroundColor: trendColors[s],
+      tension: 0.2, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + ' 家' } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: false, grid: { color: '#f0f0f2' } }
+    }
+  }
+});
+
+// 4. 热户掉出 / 新增明细（8/20 → 8/21 差集）
+const dropData = {
+  '凤阳': {
+    dropped: [
+      { name: '凤阳县临淮关镇四季广告', jobs: 1 },
+      { name: '凤阳县聚荣石英砂有限公司', jobs: 1 },
+      { name: '小馋嘴汤包', jobs: 1 },
+    ],
+    gained: [
+      { name: '颐寿苑养老中心', jobs: 2 },
+      { name: '杰瑞科技', jobs: 1 },
+    ],
+  },
+  '忻州': {
+    dropped: [
+      { name: '忻州市忻府区发韵美发店', jobs: 3 },
+      { name: '忻州饺子就酒', jobs: 2 },
+      { name: '忻州市忻府区时代商贸经销部', jobs: 1 },
+      { name: '忻州市忻府区阳光假日酒店忻州宴', jobs: 2 },
+      { name: '全季酒店', jobs: 1 },
+      { name: '华为ICT授权服务中心(雁门大道店)', jobs: 1 },
+      { name: '忻州古城定襄饭铺·地方菜', jobs: 1 },
+    ],
+    gained: [
+      { name: '山西兴农有道农业科技有限公司', jobs: 1 },
+      { name: '忻州忻琪广汽传祺4S店', jobs: 1 },
+      { name: '忻州市忻府区乐天汇酒吧（个体工商户）', jobs: 2 },
+      { name: '太原韵必达装卸服务有限公司', jobs: 2 },
+    ],
+  },
+  '界首': {
+    dropped: [
+      { name: '东骏工程机械', jobs: 1 },
+      { name: '鸿运装饰批发部', jobs: 2 },
+      { name: '胡家小吃店', jobs: 1 },
+      { name: '安徽省博航智能科技有限公司', jobs: 1 },
+      { name: '安徽省冠士达新能源科技有限公司', jobs: 1 },
+      { name: '蜀朴·椒麻鱼锅', jobs: 2 },
+    ],
+    gained: [
+      { name: '界首市立玺商贸有限公司', jobs: 1 },
+      { name: '雅迪电动车旗舰店', jobs: 1 },
+      { name: '界首国贤中西医结合医院有限公司', jobs: 3 },
+      { name: '国祯大润发超市', jobs: 1 },
+      { name: '界首市泉阳镇素云加油站', jobs: 1 },
+      { name: '界首市颍南彭伟浴池', jobs: 1 },
+    ],
+  },
+  '怀远': {
+    dropped: [
+      { name: '怀远县山中无老虎餐饮店', jobs: 2 },
+      { name: '安妮贝可', jobs: 2 },
+      { name: '梵世造型(远大未来城店)', jobs: 1 },
+      { name: '本田铃木（怀远店）', jobs: 1 },
+      { name: '南方汽车修理', jobs: 1 },
+      { name: '怀远县金盛商贸有限公司', jobs: 2 },
+    ],
+    gained: [
+      { name: '千邺健康生活(禹王中路)', jobs: 2 },
+    ],
+  },
+  '固镇': {
+    dropped: [
+      { name: '好想来（圣邦永福花园）', jobs: 1 },
+      { name: '众翔服饰', jobs: 1 },
+      { name: '安徽艾索尔家具有限公司', jobs: 1 },
+      { name: '无为老卤熟食', jobs: 1 },
+    ],
+    gained: [
+      { name: '玖香商贸', jobs: 1 },
+      { name: '安徽守旺智能家居有限公司', jobs: 3 },
+      { name: '迎客松木门', jobs: 1 },
+      { name: '安徽纳斯特供应链科技有限公司', jobs: 1 },
+      { name: '潮芸里烤吧', jobs: 2 },
+    ],
+  },
+};
+
+function toggleDropDetail() {
+  const area = document.getElementById('dropDetailArea');
+  const btn = document.getElementById('btnDropDetail');
+  if (area.style.display === 'none') {
+    area.style.display = 'block';
+    btn.textContent = '▾ 收起热户掉出 / 新增明细';
+    renderDropDetail();
+  } else {
+    area.style.display = 'none';
+    btn.textContent = '▸ 查看热户掉出 / 新增明细（8/20 → 8/21）';
+  }
+}
+
+function renderDropDetail() {
+  const container = document.getElementById('dropDetailContent');
+  let html = '';
+  SITES.forEach(site => {
+    const d = dropData[site];
+    const net = d.gained.length - d.dropped.length;
+    const netColor = net > 0 ? '#16a34a' : net < 0 ? '#dc2626' : '#86868b';
+    const netText = net > 0 ? '+' + net : net;
+    html += '<div style="margin-bottom:20px;">';
+    html += '<div style="font-size:14px; font-weight:600; margin-bottom:8px;">' + site +
+            ' <span style="font-weight:400; font-size:12px; color:#86868b;">掉出 ' + d.dropped.length +
+            ' 家 · 新增 ' + d.gained.length + ' 家</span>' +
+            ' <span style="font-weight:600; font-size:13px; color:' + netColor + ';">净 ' + netText + '</span></div>';
+    html += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">';
+    // 掉出列
+    html += '<div style="background:#fff; border:0.5px solid #fde8e8; border-radius:8px; padding:12px;">';
+    html += '<div style="font-size:12px; color:#dc2626; font-weight:600; margin-bottom:6px;">▼ 掉出（登录滑出7天窗口）</div>';
+    d.dropped.forEach(x => {
+      html += '<div style="font-size:13px; padding:4px 0; border-bottom:0.5px solid #f5f5f5; display:flex; justify-content:space-between;">' +
+              '<span>' + x.name + '</span><span style="color:#999; font-size:12px;">' + x.jobs + ' 岗</span></div>';
+    });
+    html += '</div>';
+    // 新增列
+    html += '<div style="background:#fff; border:0.5px solid #e8f5e9; border-radius:8px; padding:12px;">';
+    html += '<div style="font-size:12px; color:#16a34a; font-weight:600; margin-bottom:6px;">▲ 新增（今日进入热户）</div>';
+    d.gained.forEach(x => {
+      html += '<div style="font-size:13px; padding:4px 0; border-bottom:0.5px solid #f5f5f5; display:flex; justify-content:space-between;">' +
+              '<span>' + x.name + '</span><span style="color:#999; font-size:12px;">' + x.jobs + ' 岗</span></div>';
+    });
+    html += '</div>';
+    html += '</div></div>';
+  });
+  html += '<div style="font-size:12px; color:#86868b; padding:8px 12px; background:#fff; border-radius:8px;">' +
+          '口径说明：掉出 = 8/20 是热户、8/21 不是热户的企业。这些企业最后登录都是 8/13，8/20 恰在近7天窗口内、8/21 滑出窗口，<strong>并非客户变冷或岗位下架</strong>（在架岗位均 ≥1）。' +
+          '所以热户总量下降是「近7天」滑动窗口的口径效应，看净增更准确。</div>';
+  container.innerHTML = html;
+}
+</script>
+</body>
+</html>

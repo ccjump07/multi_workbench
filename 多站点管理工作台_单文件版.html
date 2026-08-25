@@ -108,19 +108,37 @@
       <h1>多站点管理工作台</h1>
       <p>节点人才 · 5站统一运营</p>
     </div>
-    <div class="nav-group">数据看板</div>
-    <div class="nav-item active" data-target="rev">营收数据</div>
-    <div class="nav-item" data-target="work">站点数据</div>
-    <div class="nav-item" data-target="ops">运营数据</div>
-    <div class="nav-item" data-target="sales">销售数据</div>
-    <div class="nav-group">过程管理</div>
-    <div class="nav-item" data-target="chance">销售排名</div>
-    <div class="nav-item" data-target="staff">员工看板</div>
-    <div class="nav-group">资产经营</div>
-    <div class="nav-item" data-target="asset">资产盘点</div>
-    <div class="nav-item" data-target="biz">经营盘点</div>
-    <div class="nav-group">专项</div>
-    <div class="nav-item" data-target="stage">分层指标板块</div>
+    <div class="nav-parent">
+      <div class="nav-item parent"><span class="caret">▾</span>过程管理</div>
+      <div class="nav-children">
+        <div class="nav-item child" data-target="chance">销售排名</div>
+        <div class="nav-item child" data-target="pool">客户池</div>
+        <div class="nav-item child" data-target="bizopp">商机管理</div>
+      </div>
+    </div>
+    <div class="nav-parent">
+      <div class="nav-item parent"><span class="caret">▾</span>数据看板</div>
+      <div class="nav-children">
+        <div class="nav-item child active" data-target="rev">营收数据</div>
+        <div class="nav-item child" data-target="work">站点数据</div>
+        <div class="nav-item child" data-target="ops">运营数据</div>
+        <div class="nav-item child" data-target="sales">销售数据</div>
+        <div class="nav-item child" data-target="staff">员工看板</div>
+      </div>
+    </div>
+    <div class="nav-parent">
+      <div class="nav-item parent"><span class="caret">▾</span>资产经营</div>
+      <div class="nav-children">
+        <div class="nav-item child" data-target="asset">资产盘点</div>
+        <div class="nav-item child" data-target="biz">经营盘点</div>
+      </div>
+    </div>
+    <div class="nav-parent">
+      <div class="nav-item parent"><span class="caret">▾</span>专项</div>
+      <div class="nav-children">
+        <div class="nav-item child" data-target="stage">分层指标板块</div>
+      </div>
+    </div>
   </div>
 
   <div class="main">
@@ -163,6 +181,18 @@
         <iframe id="staffFrame" src="员工看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
       </div>
 
+      <!-- ⑥-1 客户池 -->
+      <div class="section" id="pool">
+        <div class="page-title">客户池</div>
+        <div class="page-sub">非会员在招客户温度分层 · 热户/温户/冷户分布与占比趋势</div>
+        <iframe id="poolFrame" src="客户池.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑥-2 商机管理 -->
+      <div class="section" id="bizopp">
+        <iframe src="商机管理.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
       <!-- ⑦ 资产盘点 -->
       <div class="section" id="asset">
         <div class="page-title">资产盘点</div>
@@ -203,19 +233,26 @@
       }
     } catch(e) {}
   }
-  ['staffFrame','assetFrame','bizFrame'].forEach(function(id){
+  ['staffFrame','assetFrame','bizFrame','poolFrame'].forEach(function(id){
     var f = document.getElementById(id);
     if (f) f.addEventListener('load', function(){ fitFrame(id); });
   });
-  document.querySelectorAll('.nav-item').forEach(function(el){
+  // 折叠/展开父菜单
+  document.querySelectorAll('.nav-item.parent').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.stopPropagation();
+      var parent = el.closest('.nav-parent');
+      if (parent) parent.classList.toggle('collapsed');
+    });
+  });
+  document.querySelectorAll('.nav-item[data-target]').forEach(function(el){
     el.addEventListener('click', function(){
       var target = el.getAttribute('data-target');
-      if (!target) return;
       document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
       el.classList.add('active');
       document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
       document.getElementById(target).classList.add('active');
-      var frameMap = { biz:'bizFrame', asset:'assetFrame', staff:'staffFrame' };
+      var frameMap = { biz:'bizFrame', asset:'assetFrame', staff:'staffFrame', pool:'poolFrame' };
       if (frameMap[target]) setTimeout(function(){ fitFrame(frameMap[target]); }, 60);
     });
   });

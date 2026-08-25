@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商机管理</title>
+<script src="opportunity-data.js"></script>
+<script src="targets.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1f2329; font-size: 14px; padding: 24px; }
+  .page-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 12.5px; color: #7a8699; margin-bottom: 16px; }
+  .calib { background:#e8f4ee; border:1px solid #bfe3cd; color:#1a7a47; padding:9px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px; }
+  .cards { display: flex; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .kpi { background: #fff; border: 1px solid #e6e8eb; border-radius: 10px; padding: 16px 18px; min-width: 150px; flex: 1; }
+  .kpi .label { font-size: 12px; color: #8a93a2; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .kpi .delta { font-size: 12px; margin-top: 4px; }
+  .up { color: #1a9c5b; } .down { color: #e0483e; }
+  .stage { display:inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .s-mature { background:#e8f4ee; color:#1a9c5b; }
+  .s-bottleneck { background:#fdeee9; color:#e0483e; }
+  .s-grow { background:#eaf2fe; color:#2f6fed; }
+  .s-cold { background:#f3eefb; color:#7b54d4; }
+  .warn { color:#e0483e; font-weight:600; }
+  .ok { color:#1a9c5b; }
+  /* 销售个人商机明细 */
+  .sales-block { margin-top: 22px; }
+  .sales-tabs { display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap; }
+  .sales-tab { padding:7px 18px;border:1px solid #d6deea;background:#fff;border-radius:20px;font-size:13px;cursor:pointer;color:#475569;font-weight:600; }
+  .sales-tab:hover { border-color:#2f6fed;color:#2f6fed; }
+  .sales-tab.active { background:#2f6fed;color:#fff;border-color:#2f6fed; }
+  .site-target-input { width:82px;padding:3px 5px;border:1px solid #c9d2dd;border-radius:5px;font-size:11px;text-align:right; }
+  .site-target-input:focus { outline:none;border-color:#2f6fed; }
+  .sales-head { font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px; }
+  .sales-toolbar { display:flex;align-items:center;gap:12px;margin-bottom:14px; }
+  .btn { border:1px solid #c9d2dd;background:#fff;color:#2f6fed;padding:6px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;font-weight:600; }
+  .btn:hover { background:#f0f5ff; }
+  .btn-primary { background:#2f6fed;color:#fff;border-color:#2f6fed; }
+  .btn-primary:hover { background:#245fd6; }
+  .save-hint { font-size:12px;color:#1a9c5b; }
+  .sales-group { background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:12px;overflow:hidden; }
+  .sales-group-head { display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;background:#f8fafc;font-weight:600;font-size:13.5px;user-select:none; }
+  .sales-group-head:hover { background:#f1f5f9; }
+  .sales-group-head .meta { font-size:11.5px;color:#7a8699;font-weight:400; }
+  .sales-group-body { padding:6px 16px 14px; display:none; }
+  .sales-group.open .sales-group-body { display:block; }
+  .sales-table { width:100%;border-collapse:collapse;font-size:12.5px; }
+  .sales-table th { text-align:left;color:#8a93a2;font-weight:600;padding:8px 8px;border-bottom:1px solid #eef1f5;font-size:11.5px; }
+  .sales-table td { padding:9px 8px;border-bottom:1px solid #f4f6f9;vertical-align:middle; }
+  .sales-table tr:last-child td { border-bottom:none; }
+  .sales-name { font-weight:600; }
+  .sales-input { width:92px;padding:5px 7px;border:1px solid #c9d2dd;border-radius:6px;font-size:12.5px;text-align:right; }
+  .sales-input:focus { outline:none;border-color:#2f6fed; }
+  .gap-neg { color:#dc2626;font-weight:600; }
+  .gap-pos { color:#1a9c5b;font-weight:600; }
+  .mini-btn { border:1px solid #d6deea;background:#fff;color:#475569;padding:4px 10px;border-radius:6px;font-size:11.5px;cursor:pointer; }
+  .mini-btn:hover { background:#f1f5f9;color:#2f6fed; }
+  /* 客户明细弹窗 */
+  .modal-mask { position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:999; }
+  .modal-mask.show { display:flex; }
+  .modal { background:#fff;width:440px;max-width:92vw;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .modal-head { padding:14px 18px;border-bottom:1px solid #f0f2f5;font-weight:600;display:flex;justify-content:space-between;align-items:center;font-size:14px; }
+  .modal-close { cursor:pointer;border:none;background:#f1f5f9;width:26px;height:26px;border-radius:50%;font-size:15px;color:#64748b;line-height:1; }
+  .modal-close:hover { background:#e2e8f0; }
+  .modal-body { padding:8px 18px 18px;max-height:60vh;overflow:auto; }
+  .cust-row { display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f4f6f9;font-size:13px; }
+  .cust-row:last-child { border-bottom:none; }
+  .cust-name { color:#1f2329; }
+  .cust-amt { color:#0e7490;font-weight:700; }
+  .cust-sum { padding:10px 0 2px;font-size:12.5px;color:#475569;text-align:right; }
+  .cust-empty { padding:30px;text-align:center;color:#9aa3b0;font-size:13px;line-height:1.8; }
+</style>
+</head>
+<body>
+  <div class="section active" id="opportunity">
+    <div class="page-title">商机管理</div>
+    <div class="page-sub">多站点数据看板 · 2026-08 · 月度目标完成与商机储备</div>
+    <div class="calib">✅ 数据来源与营收数据一致：商机金额 = predict_at 落 8 月 + stage 分组；改 opportunity-data.js 即可同步更新营收数据与本页。</div>
+
+    <!-- 汇总指标 -->
+    <div class="cards" id="summaryCards">
+      <!-- JS 渲染 -->
+    </div>
+
+    <!-- 站点商机卡片 -->
+    <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">🎯</span> 本月业绩 vs 商机金额 <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月数据 · 五站目标完成与商机覆盖</span>
+        <button class="btn" id="saveSites" style="margin-left:auto;">保存目标</button>
+        <button class="btn btn-primary" id="exportTargets">导出配置</button>
+        <span class="save-hint" id="siteSaveHint"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;" id="opportunityCards">
+        <!-- JS 渲染 -->
+      </div>
+    </div>
+
+    <!-- 商机覆盖排名 -->
+    <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">🏅</span> 商机覆盖缺口排名 <span style="font-size:11px;color:#8a93a2;font-weight:400;">覆盖率从高到低</span>
+      </div>
+      <div id="coverRanking">
+        <!-- JS 渲染 -->
+      </div>
+    </div>
+
+      <!-- 销售个人商机明细 -->
+      <div class="sales-block">
+        <div class="sales-head">👤 销售个人商机明细 <span style="font-size:11px;color:#8a93a2;font-weight:400;">各站销售目标 / 业绩 / 缺口 / 商机，点击「客户明细」查看对应客户</span></div>
+        <div class="sales-toolbar">
+          <button class="btn btn-primary" id="saveAllSales">保存全部目标</button>
+          <span class="save-hint" id="salesSaveHint"></span>
+          <span style="font-size:11.5px;color:#9aa3b0;margin-left:auto;">业绩 / 商机为占位值，目标可手动改并存本地；真实数据待接入商机列表</span>
+        </div>
+        <div class="sales-tabs" id="salesTabs"></div>
+        <div id="salesTableWrap"></div>
+      </div>
+
+  </div>
+
+    <!-- 客户明细弹窗 -->
+    <div class="modal-mask" id="custModal">
+      <div class="modal">
+        <div class="modal-head"><span id="custModalTitle">客户明细</span><button class="modal-close" onclick="closeCustModal()">×</button></div>
+        <div class="modal-body" id="custModalBody"></div>
+      </div>
+    </div>
+
+<script>
+(function(){
+  const sites = getOpportunitySites();
+  const totalTarget = sites.reduce((s, i) => s + i.target, 0);
+  const totalRevenue = sites.reduce((s, i) => s + i.revenue, 0);
+  const totalOpportunity = sites.reduce((s, i) => s + i.opportunity, 0);
+  const totalGap = sites.reduce((s, i) => s + i.gap, 0);
+  const totalCover = totalGap > 0 ? Math.round((totalOpportunity / totalGap) * 100) : 0;
+  const avgCompletion = Math.round((totalRevenue / totalTarget) * 100);
+
+  // 汇总卡片
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="kpi"><div class="label">5站月度目标</div><div class="val">${formatMoney(totalTarget)}</div></div>
+    <div class="kpi"><div class="label">5站月度业绩</div><div class="val">${formatMoney(totalRevenue)}</div><div class="delta ${avgCompletion>=60?'up':'down'}">完成率 ${avgCompletion}%</div></div>
+    <div class="kpi"><div class="label">5站业绩缺口</div><div class="val" style="color:#e0483e;">${formatMoney(totalGap)}</div></div>
+    <div class="kpi"><div class="label">5站商机金额</div><div class="val" style="color:#0e7490;">${formatMoney(totalOpportunity)}</div></div>
+    <div class="kpi"><div class="label">商机覆盖率</div><div class="val" style="color:${totalCover>=100?'#1a9c5b':(totalCover>=50?'#d97706':'#e0483e')};">${totalCover}%</div><div class="delta">缺口覆盖 ${totalCover>=100?'可覆盖':(totalCover>=50?'过半':'不足')}</div></div>
+  `;
+
+  // 站点卡片
+  document.getElementById('opportunityCards').innerHTML = sites.map(s => `
+    <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;">
+      <div style="font-size:13px;font-weight:700;color:${s.color};margin-bottom:10px;text-align:center;">${s.name}</div>
+      <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+        <span>月度目标</span>
+        <input class="site-target-input" type="number" value="${s.target}" data-site="${s.key}">
+      </div>
+      <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span>月度业绩</span><span style="color:${s.color};font-weight:700;">${formatMoney(s.revenue)}</span>
+      </div>
+      <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
+        <div style="height:100%;width:${Math.min(s.completion,100)}%;background:${s.barColor};"></div>
+      </div>
+      <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span>完成率</span><span style="color:${s.barColor};font-weight:700;">${s.completion}%</span>
+      </div>
+      <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span>业绩缺口</span><span style="color:#dc2626;font-weight:700;">${formatMoney(s.gap)}</span>
+      </div>
+      <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
+        <span>商机金额</span><span style="color:#0e7490;font-weight:700;">${formatMoney(s.opportunity)}</span>
+      </div>
+      <div style="padding:4px 6px;background:${s.statusBg};border-radius:4px;font-size:10px;color:${s.statusClass==='danger'?'#dc2626':(s.statusClass==='warning'?'#d97706':'#059669')};font-weight:600;text-align:center;">
+        ${s.statusText}
+      </div>
+    </div>
+  `).join('');
+
+  // 覆盖排名
+  const sorted = [...sites].sort((a, b) => b.coverRate - a.coverRate);
+  document.getElementById('coverRanking').innerHTML = sorted.map((s, idx) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f2f4f7;">
+      <div style="width:24px;height:24px;border-radius:50%;background:${idx<3?s.color:'#94a3b8'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">${idx+1}</div>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:13px;">${s.name} <span class="stage ${s.stageClass}">${s.stage}</span></div>
+        <div style="font-size:11px;color:#7a8699;margin-top:2px;">缺口 ${formatMoney(s.gap)} · 商机 ${formatMoney(s.opportunity)}</div>
+      </div>
+      <div style="width:120px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
+          <span>覆盖率</span><span style="font-weight:700;color:${s.coverRate>=100?'#1a9c5b':(s.coverRate>=50?'#d97706':'#e0483e')};">${s.coverRate>=999?'∞':s.coverRate+'%'}</span>
+        </div>
+        <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${Math.min(s.coverRate,100)}%;background:${s.coverRate>=100?'#22c55e':(s.coverRate>=50?'#f59e0b':'#ef4444')};"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+})();
+</script>
+
+<script>
+(function () {
+  const sites = OPPORTUNITY_DATA.sites;
+  const tabsEl = document.getElementById('salesTabs');
+  const wrapEl = document.getElementById('salesTableWrap');
+
+  function fmt(n) { return '¥' + Number(n).toLocaleString('zh-CN'); }
+
+  function renderTabs() {
+    tabsEl.innerHTML = sites.map(function (s, i) {
+      return '<div class="sales-tab' + (i === 0 ? ' active' : '') + '" data-key="' + s.key + '">' + s.name + '</div>';
+    }).join('');
+    tabsEl.querySelectorAll('.sales-tab').forEach(function (t) {
+      t.onclick = function () {
+        tabsEl.querySelectorAll('.sales-tab').forEach(function (x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        renderTable(t.dataset.key);
+      };
+    });
+  }
+
+  function renderTable(siteKey) {
+    const site = sites.find(function (s) { return s.key === siteKey; });
+    const roster = getSalesForSite(siteKey);
+    const totalTarget = roster.reduce((a, b) => a + b.target, 0);
+    const totalRev = roster.reduce((a, b) => a + b.revenue, 0);
+    const totalOpp = roster.reduce((a, b) => a + b.opportunity, 0);
+    wrapEl.innerHTML =
+      '<div style="background:#f8fafc;border:1px solid #eef1f5;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12.5px;color:#475569;">' +
+        '<b style="color:' + site.color + ';">' + site.name + '</b> · ' + roster.length + ' 名销售　站点目标 <b>' + fmt(totalTarget) + '</b> / 业绩 <b>' + fmt(totalRev) + '</b> / 商机 <b style="color:#0e7490;">' + fmt(totalOpp) + '</b>' +
+      '</div>' +
+      '<table class="sales-table"><thead><tr>' +
+        '<th>销售</th><th>月度目标</th><th>月度业绩</th><th>业绩缺口</th><th>商机金额</th><th>操作</th>' +
+      '</tr></thead><tbody>' + roster.map(function (s) {
+        const gapCls = s.gap > 0 ? 'gap-neg' : 'gap-pos';
+        return '<tr>' +
+          '<td class="sales-name">' + s.name + '</td>' +
+          '<td><input class="sales-input" type="number" value="' + s.target + '" data-site="' + siteKey + '" data-name="' + s.name + '"></td>' +
+          '<td>' + fmt(s.revenue) + '</td>' +
+          '<td class="' + gapCls + '">' + fmt(s.gap) + '</td>' +
+          '<td style="color:#0e7490;font-weight:700;">' + fmt(s.opportunity) + '</td>' +
+          '<td><button class="mini-btn" onclick="openCustModal(\'' + siteKey + '\',\'' + s.name + '\')">客户明细 (' + (s.customers ? s.customers.length : 0) + ')</button></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  renderTabs();
+  renderTable(sites[0].key);
+
+  // 保存全部销售目标到本地
+  document.getElementById('saveAllSales').onclick = function () {
+    const inputs = wrapEl.querySelectorAll('.sales-input');
+    inputs.forEach(function (inp) {
+      const v = parseFloat(inp.value);
+      if (!isNaN(v)) saveSalesTarget(inp.dataset.site, inp.dataset.name, v);
+    });
+    const hint = document.getElementById('salesSaveHint');
+    hint.textContent = '✓ 已保存 ' + inputs.length + ' 名销售目标（本地）';
+    setTimeout(function () { hint.textContent = ''; }, 3000);
+    const active = tabsEl.querySelector('.sales-tab.active');
+    if (active) renderTable(active.dataset.key);
+  };
+
+  // 保存站点目标到本地
+  document.getElementById('saveSites').onclick = function () {
+    const inputs = document.querySelectorAll('.site-target-input');
+    inputs.forEach(function (inp) {
+      const v = parseFloat(inp.value);
+      if (!isNaN(v)) saveSiteTarget(inp.dataset.site, v);
+    });
+    const hint = document.getElementById('siteSaveHint');
+    hint.textContent = '✓ 已保存 ' + inputs.length + ' 站目标（本地）';
+    setTimeout(function () { hint.textContent = ''; }, 3000);
+    location.reload();
+  };
+
+  // 导出目标配置为 targets.js（覆盖源文件永久保存）
+  document.getElementById('exportTargets').onclick = function () {
+    exportTargetsJS();
+    const hint = document.getElementById('siteSaveHint');
+    hint.textContent = '✓ 已导出 targets.js，覆盖源文件即永久保存';
+    setTimeout(function () { hint.textContent = ''; }, 4000);
+  };
+
+  // 客户明细弹窗
+  window.openCustModal = function (siteKey, name) {
+    const roster = getSalesForSite(siteKey);
+    const s = roster.find(function (x) { return x.name === name; });
+    const siteName = (OPPORTUNITY_DATA.sites.find(function (x) { return x.key === siteKey; }) || {}).name || siteKey;
+    const body = document.getElementById('custModalBody');
+    document.getElementById('custModalTitle').textContent = siteName + ' · ' + name + ' · 客户明细';
+    if (!s || !s.customers || !s.customers.length) {
+      body.innerHTML = '<div class="cust-empty">暂无商机客户明细<br><span style="font-size:11px;">待接入商机列表</span></div>';
+    } else {
+      const sum = s.customers.reduce((a, b) => a + b.amount, 0);
+      body.innerHTML = s.customers.map(function (c) {
+        return '<div class="cust-row"><span class="cust-name">' + c.name + '</span><span class="cust-amt">' + fmt(c.amount) + '</span></div>';
+      }).join('') + '<div class="cust-sum">合计商机 ' + fmt(sum) + '</div>';
+    }
+    document.getElementById('custModal').classList.add('show');
+  };
+  window.closeCustModal = function () { document.getElementById('custModal').classList.remove('show'); };
+  document.getElementById('custModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
