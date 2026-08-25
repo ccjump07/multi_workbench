@@ -133,9 +133,17 @@ def build():
     # 初始化各站数据结构
     sites_data = {}
     salespeople_data = {}
+    # 年度累计数据结构
+    yearly_data = {}       # {site_key: total_amount}
+    yearly_by_month = {}   # {site_key: {month: amount}}
+    yearly_sales = {}      # {site_key: {salesperson: amount}}
+    
     for key in SITES:
         sites_data[key] = {d: {"amount": 0.0, "orders": 0, "list": []} for d in range(1, 32)}
         salespeople_data[key] = {}
+        yearly_data[key] = 0.0
+        yearly_by_month[key] = {m: 0.0 for m in range(1, 13)}
+        yearly_sales[key] = {}
     
     # 每站读自己的 orders.json（已验证：各站的 orders.json 就是该站的数据，
     # 8 月 type1+2 单量和金额与 board_fetch 的 ground truth 完美匹配）
@@ -164,16 +172,28 @@ def build():
                 continue
             # 数据口径：所有 status==1 且 amount>0 的订单都算（含直豆充值）
             ymd = bj_day(o.get("created_at"))
-            if not ymd or ymd[0] != YEAR or ymd[1] != MONTH:
+            if not ymd or ymd[0] != YEAR:
                 continue
-            d = ymd[2]
+            
+            order_month = ymd[1]
             
             aid = o.get("admin_id")
             aid_str = str(aid) if aid is not None else ""
-            # 用该站的 admin 映射；未匹配的归入"未分配"
             sname = admin_map.get(aid_str) or "未分配"
             
             assigned += 1
+            
+            # 年度累计（所有月份）
+            yearly_data[key] += amt
+            yearly_by_month[key][order_month] += amt
+            yearly_sales[key].setdefault(sname, 0.0)
+            yearly_sales[key][sname] += amt
+            
+            # 月度日回款（只统计当月）
+            if order_month != MONTH:
+                continue
+            d = ymd[2]
+            
             uid = o.get("user_id")
             company = comp_map.get(str(uid)) if uid is not None else None
             if not company:
@@ -194,7 +214,7 @@ def build():
             salespeople_data[key].setdefault(sname, 0.0)
             salespeople_data[key][sname] += amt
         
-        print(f"  {site_name}: 已分配 {assigned} 单，未分配 {unassigned} 单")
+        print(f"  {site_name}: 已分配 {assigned} 单, 年度累计 ¥{yearly_data[key]:,.0f}")
     
     # 汇总排行
     print("\n5. 生成各站销售排行...")
@@ -215,24 +235,25 @@ def build():
     return {
         "sites": final_sites,
         "salespeople": final_salespeople,
-        "targets": targets
+        "targets": targets,
+        "yearly": {
+            "total": {k: round(v, 2) for k, v in yearly_data.items()},
+            "by_month": {k: {m: round(amt, 2) for m, amt in months.items()} for k, months in yearly_by_month.items()},
+            "sales": {k: {name: round(amt, 2) for name, amt in sales.items()} for k, sales in yearly_sales.items()}
+        }
     }
 
 
 def inject(payload):
     html = open(HTML, encoding="utf-8").read()
-    
-    # 查找 INJECT_PLACEHOLDER 占位符
-    placeholder = "INJECT_PLACEHOLDER"
-    if placeholder not in html:
-        raise RuntimeError(f"HTML 模板中未找到占位符: {placeholder}")
-    
-    # 替换占位符为 JSON 数据
-    json_data = json.dumps(payload, ensure_ascii=False, indent=2)
-    html = html.replace(f"= {placeholder};", f"= {json_data};")
-    
+    START, END = "/*__SALES_DATA_START__*/", "/*__SALES_DATA_END__*/"
+    i, j = html.find(START), html.find(END)
+    if i < 0 or j < 0:
+        raise RuntimeError("HTML 模板中未找到注入标记")
+    block = START + "\nwindow.SALES_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n" + END
+    html = html[:i] + block + html[j + len(END):]
     open(HTML, "w", encoding="utf-8").write(html)
-    print("\n已注入 HTML: %s (数据 %d 字节)" % (HTML, len(json_data)))
+    print("\n已注入 HTML: %s (数据 %d 字节)" % (HTML, len(block)))
 
 
 if __name__ == "__main__":
