@@ -26,8 +26,16 @@ import os
 import re
 import sys
 import subprocess
+import calendar
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, "/Users/cc/Desktop/SKILL/pipeline")
+import dates
+
+# 目标月（数据看板默认上月整月；main 会按 --y/--m/--scope 改写，并声明 global）
+TY, TM = dates.PREV_Y, dates.PREV_M
+TMM = f"{TM:02d}"
 
 # 路径配置
 WORKBENCH_DIR = Path("/Users/cc/Desktop/多站点工作台")
@@ -86,19 +94,19 @@ def run_script(script_name, args=None):
         return False
 
 
-def load_board_data():
-    """加载 5 站的 board 数据"""
-    year = datetime.now().year
-    month = datetime.now().month
+def load_board_data(year=None, month=None):
+    """加载 board 数据（默认目标月 TY/TM，由 main 传入）"""
+    year = year or TY
+    month = month or TM
     month_str = f"{year}{month:02d}"
 
-    sites = ["凤阳", "忻州", "界首", "怀远", "固镇"]
+    sites = ["凤阳", "桐城", "涡阳", "忻州", "界首", "怀远", "固镇"]
     board_data = {}
 
     for site in sites:
         json_path = OUT_DIR / f"{site}_board_{month_str}.json"
         if not json_path.exists():
-            log(f"⚠️  数据文件不存在: {json_path}")
+            log(f"⚠️  数据文件不存在: {json_path}（请先 --pull）")
             continue
 
         with open(json_path, 'r', encoding='utf-8') as f:
@@ -107,14 +115,16 @@ def load_board_data():
     return board_data
 
 
-def transform_rev_data(board_data):
-    """转换营收数据格式"""
-    year = datetime.now().year
-    month = datetime.now().month
-    as_of = datetime.now().strftime("%Y-%m-%d")
+def transform_rev_data(board_data, y=None, m=None):
+    """转换营收数据格式（y/m 为目标月，默认 TY/TM）"""
+    y = y or TY
+    m = m or TM
+    month = f"{y}-{m:02d}"
+    last = calendar.monthrange(y, m)[1]
+    as_of = f"{y}-{m:02d}-{last:02d}"
 
     rev_data = {
-        "month": f"{year}-{month:02d}",
+        "month": month,
         "as_of": as_of,
         "structure": {},
         "alerts": [],
@@ -297,10 +307,12 @@ def _load_history_series(site):
 
 
 # 站点顺序 + 纯销售人头（主管/兼职不计入工作量分母，编制稳定）+ 阶段标签（按确认版）
-SITES_ORDER = ['凤阳', '忻州', '界首', '怀远', '固镇']
-SALES_HEADCOUNT = {'凤阳': 4, '忻州': 3, '界首': 3, '怀远': 2, '固镇': 2}
+SITES_ORDER = ['凤阳', '桐城', '涡阳', '忻州', '界首', '怀远', '固镇']
+SALES_HEADCOUNT = {'凤阳': 4, '桐城': 3, '涡阳': 3, '忻州': 3, '界首': 3, '怀远': 2, '固镇': 2}
 SITE_STAGE = {
     '凤阳': ('成熟期', 's-mature'),
+    '桐城': ('成长期', 's-grow'),
+    '涡阳': ('成长期', 's-grow'),
     '忻州': ('瓶颈期', 's-bottleneck'),
     '界首': ('成长期', 's-grow'),
     '怀远': ('冷启动', 's-cold'),
@@ -308,9 +320,12 @@ SITE_STAGE = {
 }
 
 
-def transform_work_data(board_data):
-    """转换站点数据：整合 board(营收/工作) + 当日快照(温度/滚动7天/岗位流动) + 行业成交"""
-    as_of = datetime.now().strftime("%Y-%m-%d")
+def transform_work_data(board_data, y=None, m=None):
+    """转换站点数据（y/m 为目标月，默认 TY/TM）"""
+    y = y or TY
+    m = m or TM
+    last = calendar.monthrange(y, m)[1]
+    as_of = f"{y}-{m:02d}-{last:02d}"
     snapshot = _load_latest_snapshot()
     industry = _load_industry()
     snap_by_site = {s['site']: s for s in snapshot} if isinstance(snapshot, list) else {}
@@ -437,7 +452,22 @@ def main():
     parser = argparse.ArgumentParser(description="数据更新中枢调度脚本")
     parser.add_argument("--pull", action="store_true", help="传递子脚本，自动从 API 拉取原始数据")
     parser.add_argument("--deploy", action="store_true", help="更新完成后自动部署")
+    parser.add_argument("--scope", choices=["all", "databoard", "tier"], default="all",
+                        help="--pull 时只跑指定范围：databoard=营收/站点/员工/运营；tier=分层指标；all=全部（默认）")
+    parser.add_argument("--y", type=int, help="目标年（数据看板默认上月整月；不传则按规则）")
+    parser.add_argument("--m", type=int, help="目标月（数据看板默认上月整月；不传则按规则）")
     args = parser.parse_args()
+
+    global TY, TM, TMM
+    # 数据看板目标月：默认上月整月（看月度数据）；过程管理/全量当前月由 daily_update 控制
+    if args.y and args.m:
+        TY, TM = args.y, args.m
+    elif args.scope in ("all", "databoard"):
+        TY, TM = dates.PREV_Y, dates.PREV_M   # 上月整月
+    else:
+        TY, TM = dates.Y, dates.M
+    TMM = f"{TM:02d}"
+    log(f"📅 数据看板目标月 = {TY}-{TMM}（{'上月整月' if not (args.y and args.m) and args.scope in ('all','databoard') else '指定'}）")
 
     log("=" * 60)
     log("🚀 开始数据更新")
@@ -445,45 +475,67 @@ def main():
 
     # 1. 运行数据拉取脚本
     if args.pull:
-        log("\n[1/5] 拉取看板数据...")
-        year = datetime.now().year
-        month = datetime.now().month
-        for site in ["凤阳", "忻州", "界首", "怀远", "固镇"]:
-            run_script("board_fetch.py", [site, str(year), str(month), "--pull"])
+        scope = args.scope
+        log(f"\n▶ 更新范围 scope = {scope}  目标月 = {TY}-{TMM}")
+        log(f"\n[1/5] 拉取看板数据（7站全量，{TY}-{TMM}）...")
+        for site in ["凤阳", "桐城", "涡阳", "忻州", "界首", "怀远", "固镇"]:
+            run_script("board_fetch.py", [site, str(TY), str(TM), "--pull"])
 
-        log("\n[2/5] 拉取员工看板数据 → 员工业绩数据.json")
-        run_script("fetch_employee_dashboard.py")
+        if scope in ("all", "databoard"):
+            log("\n[2/5] 拉取员工看板数据 → 员工业绩数据.json")
+            run_script("fetch_employee_dashboard.py")
 
-        log("\n[3/5] 重生员工看板整页（gen_visual_dashboard.py 直接写出多站点工作台/员工看板.html）")
-        run_script("gen_visual_dashboard.py")
+            log("\n[3/5] 重生员工看板整页（gen_visual_dashboard.py 直接写出多站点工作台/员工看板.html）")
+            run_script("gen_visual_dashboard.py")
 
-        log("\n[4/5] 计算分层指标...")
-        run_script("compute.py")
+            log(f"\n[4.5/5] 重算运营数据（fetch_dashboard 拉 {TY}-{TMM} 整月 + 拉上月基线 + gen_ops_html 重写）...")
+            # 拉目标月
+            run_script("fetch_dashboard.py", ["--y", str(TY), "--m", str(TM)])
+            # 拉上月作为环比基线（若缺失，gen_ops_html 会报错提示）
+            if TM == 1:
+                pY, pM = TY - 1, 12
+            else:
+                pY, pM = TY, TM - 1
+            run_script("fetch_dashboard.py", ["--y", str(pY), "--m", str(pM)])
+            try:
+                subprocess.run([sys.executable, str(WORKBENCH_DIR / "gen_ops_html.py"),
+                                "--y", str(TY), "--m", str(TM)],
+                               cwd=str(WORKBENCH_DIR), check=True)
+                log(f"✅ 运营数据.html 已重算（{TY}-{TMM}）")
+            except Exception as e:
+                log(f"❌ 运营数据重算失败: {e}")
+
+        if scope in ("all", "tier"):
+            log("\n[4/5] 重算分层指标板块（gen_tier_metrics.py，运营实时版，已移除财务）...")
+            run_script("gen_tier_metrics.py")
 
     # 2. 加载数据
-    log("\n[5/5] 加载数据并注入数据驱动模块...")
-    board_data = load_board_data()
-    if not board_data:
-        log("❌ 未找到看板数据")
-        return 1
+    if args.scope in ("all", "databoard"):
+        log("\n[5/5] 加载数据并注入数据驱动模块...")
+        board_data = load_board_data()
+        if not board_data:
+            log("❌ 未找到看板数据")
+            return 1
 
-    # 营收数据（数据驱动）
-    rev_data = transform_rev_data(board_data)
-    if rev_data:
-        start, end, var = DATA_MARKERS["营收数据"]
-        update_html_data(MODULE_FILES["营收数据"], var, rev_data, start, end)
+        # 营收数据（数据驱动）
+        rev_data = transform_rev_data(board_data, TY, TM)
+        if rev_data:
+            start, end, var = DATA_MARKERS["营收数据"]
+            update_html_data(MODULE_FILES["营收数据"], var, rev_data, start, end)
 
-    # 站点数据（数据驱动）
-    work_data = transform_work_data(board_data)
-    if work_data:
-        start, end, var = DATA_MARKERS["站点数据"]
-        update_html_data(MODULE_FILES["站点数据"], var, work_data, start, end)
+        # 站点数据（数据驱动）
+        work_data = transform_work_data(board_data, TY, TM)
+        if work_data:
+            start, end, var = DATA_MARKERS["站点数据"]
+            update_html_data(MODULE_FILES["站点数据"], var, work_data, start, end)
 
-    # 员工看板：本步由 [3/5] 的生成器整页写出，无需数据标记注入。
-    log("ℹ️  员工看板：已由 gen_visual_dashboard.py 重生整页（覆盖确认版）")
+        # 员工看板：本步由 [3/5] 的生成器整页写出，无需数据标记注入。
+        log("ℹ️  员工看板：已由 gen_visual_dashboard.py 重生整页（覆盖确认版）")
 
-    # 运营数据：保持确认版（7 月运营核对源，无 8 月数据；无工作台生成器）。
-    log("ℹ️  运营数据：保持确认版（7 月即当前最新可获，不自动刷新）")
+        # 运营数据：已由 [4.5/5] 重算（当月1号~昨天）。
+        log("ℹ️  运营数据：已由 gen_ops_html.py 重算（当月最新）")
+    else:
+        log("\nℹ️  scope=tier 无需注入营收/站点，跳过数据驱动模块")
 
     # 3. 部署
     if args.deploy:

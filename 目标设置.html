@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>/*__INJECTED_TARGETS__*/window.TARGETS={"fengyang": {"yearTarget": 700000, "monthTarget": 70000}, "xinzhou": {"yearTarget": 400000, "monthTarget": 30000}, "jieshou": {"yearTarget": 300000, "monthTarget": 20000}, "huaiyuan": {"yearTarget": 100000, "monthTarget": 10000}, "guzhen": {"yearTarget": 100000, "monthTarget": 10000}, "tongcheng": {"yearTarget": 960000, "monthTarget": 80000}, "guoyang": {"yearTarget": 391752, "monthTarget": 32646}, "sites": {"fengyang": 70000, "xinzhou": 30000, "jieshou": 20000, "huaiyuan": 10000, "guzhen": 10000, "tongcheng": 80000, "guoyang": 32646}, "salesCount": {"fengyang": 6, "xinzhou": 5, "jieshou": 5, "huaiyuan": 2, "guzhen": 1, "tongcheng": 5, "guoyang": 5}, "month": 8};</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标设置 · 多站点管理工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1f2329; font-size: 14px; padding: 24px; }
+  .page-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 12.5px; color: #7a8699; margin-bottom: 16px; }
+  .note { background:#eef4ff; border:1px solid #cfe0ff; color:#1d4ed8; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:18px; line-height:1.7;}
+  .panel { background:#fff; border:1px solid #e6e8eb; border-radius:10px; padding:18px; margin-bottom:20px; }
+  .panel h3 { font-size:14px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:11px 14px; text-align:left; border-bottom:1px solid #f2f4f7; }
+  th { background:#fafbfc; color:#6b7585; font-weight:600; font-size:12px; }
+  td.site { font-weight:600; }
+  input { width:160px; padding:7px 10px; border:1px solid #d4d7dd; border-radius:6px; font-size:13px; }
+  input:focus { outline:none; border-color:#2f6fed; }
+  .actions { display:flex; gap:12px; align-items:center; margin-top:6px; }
+  .btn { padding:9px 18px; border:none; border-radius:8px; font-size:13.5px; cursor:pointer; font-weight:600; }
+  .btn-primary { background:#2f6fed; color:#fff; }
+  .btn-ghost { background:#eef0f3; color:#374151; }
+  .status { font-size:12.5px; }
+  .ok { color:#1a9c5b; } .err { color:#e0483e; } .muted { color:#9aa3b0; }
+  .hint { font-size:11.5px; color:#9aa3b0; margin-top:8px; line-height:1.7;}
+  code { background:#f3f4f6; padding:1px 6px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+  <div class="page-title">🎯 目标设置（单一数据源）</div>
+  <div class="page-sub">年度目标 / 月度目标 · 一次设置，销售排名、营收数据、商机管理等所有模块共用</div>
+  <div class="note">
+    这里的设置写入 <code>targets.json</code>，是<b>唯一数据源</b>。保存后自动同步到所有会话目录，
+    各模块从同一份目标读取，无需在每个板块分别填。销售个人目标 = 站点月度目标 ÷ 有效销售人数（由销售排名自动计算）。
+  </div>
+
+  <div class="panel">
+    <h3>各站点目标</h3>
+    <table>
+      <thead>
+        <tr><th>站点</th><th>年度目标（元）</th><th id="monthTh">月度目标（元）</th><th>有效销售数</th><th>人均月目标（元）</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="actions">
+      <button class="btn btn-primary" id="saveBtn">保存并同步</button>
+      <span class="status muted" id="status">就绪</span>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="panel">
+    <h3>各站销售个人目标（人均）</h3>
+    <div class="desc" style="color:#6b7585;font-size:12.5px;margin-bottom:12px;">人均月目标 = 站点月度目标 ÷ 有效销售数（有效销售数由订单归属自动统计，可在此手动修正）。</div>
+    <table>
+      <thead>
+        <tr><th>站点</th><th>月度目标（元）</th><th>有效销售数</th><th>人均月目标（元）</th><th>年度人均目标（元）</th></tr>
+      </thead>
+      <tbody id="perSales"></tbody>
+    </table>
+  </div>
+
+<script>
+/* 站点 key→名称（与 targets.json / 同步脚本一致） */
+var SITES = [
+  ["fengyang","凤阳"],["xinzhou","忻州"],["jieshou","界首"],
+  ["huaiyuan","怀远"],["guzhen","固镇"],["tongcheng","桐城"],["guoyang","涡阳"]
+];
+var API = "http://127.0.0.1:8765/api/targets";
+var data = (window.TARGETS && typeof window.TARGETS === "object") ? window.TARGETS : {};
+var TARGET_MONTH = (window.TARGETS && window.TARGETS.month) ? window.TARGETS.month : new Date().getMonth()+1;
+
+function fmt(n){ return (n==null?"":String(n)); }
+function fmtMoney(n){ n = Number(n)||0; return n.toLocaleString("zh-CN"); }
+function render(){
+  var tb = document.getElementById("rows");
+  tb.innerHTML = "";
+  var mt = document.getElementById("monthTh");
+  if(mt) mt.textContent = TARGET_MONTH + "月目标（元）";
+  SITES.forEach(function(s){
+    var key = s[0], name = s[1];
+    var t = data[key] || {};
+    var sc = (window.TARGETS && window.TARGETS.salesCount && window.TARGETS.salesCount[key]) || t.salesCount || 0;
+    var monthTarget = t.monthTarget || 0;
+    var per = sc > 0 ? Math.round(monthTarget / sc) : 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="site">'+name+'</td>'+
+      '<td><input type="number" min="0" step="1000" data-k="'+key+'" data-f="yearTarget" value="'+fmt(t.yearTarget)+'"></td>'+
+      '<td><input type="number" min="0" step="500" data-k="'+key+'" data-f="monthTarget" value="'+fmt(t.monthTarget)+'"></td>'+
+      '<td><input type="number" min="0" step="1" data-k="'+key+'" data-f="salesCount" value="'+fmt(sc)+'" style="width:90px"></td>'+
+      '<td class="num">'+(per>0?fmtMoney(per):'<span class="muted">—</span>')+'</td>';
+    tb.appendChild(tr);
+  });
+  renderPerSales();
+  var h = document.getElementById("hint");
+  if(window.TARGETS){
+    h.innerHTML = "已从 targets.json 载入当前值。当前标注月份：<b>"+TARGET_MONTH+"月</b>。";
+  } else {
+    h.innerHTML = "未检测到本地 targets.json（请先运行同步脚本）。保存将生成默认结构。";
+  }
+}
+function renderPerSales(){
+  var tb = document.getElementById("perSales");
+  if(!tb) return;
+  tb.innerHTML = "";
+  SITES.forEach(function(s){
+    var key = s[0], name = s[1];
+    var t = data[key] || {};
+    var sc = (window.TARGETS && window.TARGETS.salesCount && window.TARGETS.salesCount[key]) || t.salesCount || 0;
+    var monthTarget = t.monthTarget || 0;
+    var yearTarget = t.yearTarget || 0;
+    var perM = sc > 0 ? Math.round(monthTarget / sc) : 0;
+    var perY = sc > 0 ? Math.round(yearTarget / sc) : 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="site">'+name+'</td>'+
+      '<td class="num">'+fmtMoney(monthTarget)+'</td>'+
+      '<td class="num">'+fmt(sc)+'</td>'+
+      '<td class="num">'+(perM>0?fmtMoney(perM):'<span class="muted">—</span>')+'</td>'+
+      '<td class="num">'+(perY>0?fmtMoney(perY):'<span class="muted">—</span>')+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function collect(){
+  var obj = {};
+  document.querySelectorAll("#rows input").forEach(function(inp){
+    var k = inp.getAttribute("data-k"), f = inp.getAttribute("data-f");
+    var v = parseFloat(inp.value);
+    obj[k] = obj[k] || {};
+    obj[k][f] = isNaN(v) ? 0 : v;
+  });
+  return obj;
+}
+function setStatus(msg, cls){
+  var s = document.getElementById("status");
+  s.textContent = msg; s.className = "status " + (cls||"muted");
+}
+function downloadFallback(obj){
+  var blob = new Blob([JSON.stringify(obj, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "targets.json";
+  a.click();
+  setStatus("已下载 targets.json，请覆盖到 /Users/cc/Desktop/多站点工作台/targets.json，再运行 python3 gen_sales_data.py 同步", "err");
+}
+
+document.getElementById("saveBtn").addEventListener("click", function(){
+  var obj = collect();
+  setStatus("保存中…", "muted");
+  fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(obj)})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if(res && res.ok){
+        data = obj; render();
+        setStatus("✓ 已保存并同步到所有会话目录", "ok");
+      } else {
+        downloadFallback(obj);
+      }
+    })
+    .catch(function(){
+      // 服务未启动或跨域被拦：走下载兜底
+      downloadFallback(obj);
+    });
+});
+
+render();
+// 若服务可用，优先用服务里的最新值覆盖（保证看到的是磁盘真实值）
+fetch(API).then(function(r){ return r.json(); }).then(function(res){
+  if(res && Object.keys(res).length){ data = res; render(); }
+}).catch(function(){});
+</script>
+</body>
+</html>

@@ -36,6 +36,28 @@ tr:hover td { background: #fafafa; }
 .highlight-flag { color: #ea580c; font-weight: 500; }
 .highlight-good { color: #16a34a; font-weight: 500; }
 .highlight-bad { color: #dc2626; font-weight: 500; }
+
+/* 跟进链路漏斗 */
+.chain-row { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #f0f0f2; font-size: 13px; }
+.chain-row:last-child { border-bottom: none; }
+.chain-name { flex: 0 0 56px; font-weight: 600; color: #1d1d1f; }
+.chain-site { flex: 0 0 40px; font-size: 11px; color: #888; }
+.chain-bar { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+.chain-cell { display: inline-flex; align-items: center; gap: 6px; min-width: max-content; }
+.chain-bar-fill { height: 22px; border-radius: 4px; min-width: 4px; flex: 0 0 auto; }
+.chain-cell-label { font-size: 11px; color: #4b5563; white-space: nowrap; font-weight: 500; line-height: 1; }
+.chain-cell-label b { color: #1d1d1f; font-weight: 600; margin-right: 2px; }
+.chain-cell-label .pct { color: #b91c1c; font-weight: 500; }
+.chain-bar-fill.step1 { background: #BFDBFE; }
+.chain-bar-fill.step2 { background: #FBBF77; }
+.chain-bar-fill.step3 { background: #F4B6C2; }
+.chain-bar-fill.step4 { background: #86EFAC; }
+.chain-bar-fill.step5 { background: #34D399; }
+.chain-num { font-size: 12px; color: #1d1d1f; min-width: 30px; }
+.chain-pct { font-size: 11px; color: #b91c1c; font-weight: 500; }
+.chain-arrow { color: #d1d5db; font-size: 12px; }
+.chain-meta { flex: 0 0 78px; text-align: right; font-size: 11px; color: #666; line-height: 1.5; }
+
 /* 温度分层卡片 */
 .temp-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
 @media (max-width: 800px) { .temp-cards { grid-template-columns: repeat(2, 1fr); } }
@@ -69,6 +91,32 @@ tr:hover td { background: #fafafa; }
 <div class="container">
   <h1>节点人才 5 站 · 2026 年 8 月站点数据看板</h1>
   <p class="subtitle">数据截至 2026-08-21 · 客户池温度分层已独立为「客户池」模块</p>
+
+  <!-- 0. 全量明细表（置顶） -->
+  <div class="section">
+    <div class="section-title">全量明细表</div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>站点</th>
+          <th>阶段</th>
+          <th>人数</th>
+          <th>营收</th>
+          <th>新签/续费</th>
+          <th>跟进量</th>
+          <th>电话量</th>
+          <th>接通时长</th>
+          <th>新增企业</th>
+          <th>月度三档<br><span style="font-weight:400;font-size:11px;">快/慢/沉</span></th>
+          <th>🔥热/🟡温/❄️冷</th>
+        </tr>
+      </thead>
+      <tbody id="workTbody"></tbody>
+    </table>
+    </div>
+    <div class="note">口径：快速激活(≤30天) / 慢激活(1-6月) / 沉睡唤醒(>6月)。温度分层：热户=近7天登录+有在架岗位，温户=7-15天登录，冷户=15天+未登录。通话时长 = 仅接通通话。</div>
+  </div>
 
   <!-- 1. 营收结构 + 非会员发岗三档 -->
   <div class="chart-row">
@@ -120,133 +168,79 @@ tr:hover td { background: #fafafa; }
     </div>
   </div>
 
-  <!-- 4. 滚动7天发岗漏斗（核心新增） -->
-  <div class="section">
-    <div class="section-title">滚动 7 天发岗漏斗</div>
-    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
-      过去 7 天内非会员发布的岗位，按注册→发岗间隔分档 · 与上方月度三档互补：<strong>月度看全貌，滚动看近期节奏</strong>
-    </p>
-
-    <div class="rolling-grid" id="rollingGrid"></div>
-
-    <div class="chart-row">
-      <div class="chart-box" style="border:none; padding:0;">
-        <div class="chart-title">滚动 7 天 vs 月度全量对比</div>
-        <div class="chart-subtitle">快速激活：近7天 vs 全月</div>
-        <div class="legend-row">
-          <span><span class="legend-dot" style="background:#378ADD"></span>月度全量</span>
-          <span><span class="legend-dot" style="background:#7FBFEE"></span>滚动7天</span>
-        </div>
-        <div class="chart-wrap" style="height:200px"><canvas id="chartRollingCompare"></canvas></div>
+  <!-- 3. 新增企业 + 新增岗位（总量 vs 人均） -->
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">新增企业对比（总量 vs 人均）</div>
+      <div class="chart-subtitle">8月新注册企业数 · 括号内为销售人数</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#3EAF7C"></span>新增企业总量</span>
+        <span><span class="legend-dot" style="background:#5AC8FA"></span>人均新增</span>
       </div>
-      <div class="chart-box" style="border:none; padding:0;">
-        <div class="chart-title">滚动7天三档堆叠</div>
-        <div class="chart-subtitle">近一周节奏：谁在拉新、谁在捞老客</div>
-        <div class="legend-row">
-          <span><span class="legend-dot" style="background:#378ADD"></span>快速激活</span>
-          <span><span class="legend-dot" style="background:#FAC775"></span>慢激活</span>
-          <span><span class="legend-dot" style="background:#D85A30"></span>沉睡唤醒</span>
-        </div>
-        <div class="chart-wrap" style="height:200px"><canvas id="chartRollingStack"></canvas></div>
-      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="chartNewCompanies"></canvas></div>
+      <div class="insight-box">从人均拉新看：<strong>怀远（64.0家/人）> 固镇（36.0）≈ 忻州（36.3）> 界首（23.0）> 凤阳（22.0）</strong>。怀远2人团队产出128家新企业，相当于人均每天拉2家，效率碾压全场；凤阳虽然总量第三（88家），但4人团队人均仅22，是「人多但拉新慢」的反面案例。桐城、涡阳数据待补（0表示未跑数据）。</div>
     </div>
-
-    <div class="insight-box">
-      <strong>怀远和固镇的滚动漏斗几乎全是「快速激活」</strong>——怀远 57/84（68%）、固镇 16/26（61%），说明它们近7天在拉新上节奏很好。
-      反过来，<strong>界首滚动唤醒 54/81（67%）</strong>——近一周仍在大量捞老客，快速激活偏少，新客拉入在减速。
+    <div class="chart-box">
+      <div class="chart-title">新增岗位对比（总量 vs 人均）</div>
+      <div class="chart-subtitle">8月非会员发岗总数（快+慢+沉） · 括号内为销售人数</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#7F77DD"></span>新增岗位总量</span>
+        <span><span class="legend-dot" style="background:#D4537E"></span>人均新增</span>
+      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="chartNewJobs"></canvas></div>
+      <div class="insight-box">从人均发岗看：<strong>怀远（83.5个/人）> 忻州（63.3）> 界首（56.0）> 固镇（45.0）> 凤阳（32.0）</strong>。忻州总量最高（190个），但怀远人均 83.5 仍稳居第一——2人团队每人每月发岗超80个，是真正的「发岗机器」。凤阳岗位产出仅 32/人，与其4人团队规模明显不匹配，建议复盘新签/发岗节奏。</div>
     </div>
   </div>
 
-  <!-- 4.5 岗位流动月度趋势（新增） -->
-  <div class="section">
-    <div class="section-title">岗位流动月度趋势（新增）</div>
-    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
-      在架岗位总量（折线）+ 当日新增岗位类型（堆叠柱） · 点击某站卡片展开月度曲线
-    </p>
-
-    <div class="rolling-grid" id="jobsGrid"></div>
-
-    <div id="siteDetailArea" style="display:none; margin-top:20px; background:#f9fafb; border-radius:12px; padding:20px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div>
-          <div class="chart-title" id="detailSiteTitle">凤阳 · 月度岗位流动</div>
-          <div class="chart-subtitle" style="margin-top:4px;">折线=在架岗位总量，柱子=当日新增（快速激活/慢激活/沉睡唤醒）</div>
-        </div>
-        <button onclick="hideSiteDetail()" style="background:none; border:1px solid #d0d7de; border-radius:6px; padding:6px 12px; cursor:pointer; font-size:12px; color:#666;">收起</button>
-      </div>
-      <div class="chart-wrap" style="height:320px;">
-        <canvas id="chartSiteDetail"></canvas>
-      </div>
-      <p style="font-size:11px; color:#999; margin-top:12px;">
-        注：今日（8月20日）为基线日，从明日起每日采样，到月底将形成完整的月度曲线。届时可观察：哪天新增突然飙升（销售集中发力）、哪天在架总量下降（下架>新增）。
-      </p>
-    </div>
-
-    <div class="insight-box">
-      <strong>忻州今日新增最活跃（24个岗位）</strong>，其中快速激活占一半（12个），说明新客拉入节奏健康。
-      <strong>凤阳今日新增仅3个，且全是沉睡唤醒</strong>，结合热户占比 50.4%，说明在架岗位质量尚可，但新客补给不足。
-      <strong>怀远今日新增16个，快速激活占一半（8个）</strong>，冷启动站的拉新动作在持续。
-    </div>
-  </div>
+  <!-- 4. 滚动7天发岗漏斗 / 4.5 岗位流动月度趋势 已删除 -->
 
   <!-- 5. 行业成交分析 -->
-  <div class="section">
-    <div class="section-title">行业成交分析（注册 vs 转化）</div>
+   <div class="section">
+    <div class="section-title">行业成交分析（13大类口径，对齐后台财务看板）</div>
     <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
-      每个行业：注册企业数 → 开通会员数 → 成交占比 · 有岗位 = 该行业真实在招聘的需求 · <strong>看「有岗但成交占比低」的行业 = 有需求没拿下</strong>
+      按后台<strong>会员企业行业分布</strong>13 大类（国民经济行业大类口径）合并汇总 · 每个大类：注册企业数 → 开通会员数 → 成交占比 · 有岗位 = 该大类企业真实在招聘的需求 · <strong>看「有岗但成交占比低」的大类 = 有需求没拿下</strong>
     </p>
     <div class="industry-tabs" id="industryTabs"></div>
-    <div class="industry-grid">
-      <div class="chart-box" style="border:none; padding:0;">
-        <div class="chart-title">各行业成交占比（%）</div>
-        <div class="chart-subtitle">横向条 = 该行业开通会员的企业占注册企业比例</div>
-        <div class="chart-wrap" style="height:340px"><canvas id="chartIndustryRate"></canvas></div>
+    <div class="chart-box" style="border:none; padding:0; margin-bottom:20px;">
+      <div class="chart-title">各大类成交占比（%）</div>
+      <div class="chart-subtitle">横向条 = 该大类开通会员的企业占注册企业比例</div>
+      <div class="chart-wrap" style="height:460px"><canvas id="chartIndustryRate"></canvas></div>
+    </div>
+    <div class="chart-box" style="border:none; padding:0;">
+      <div class="chart-title">会员在招企业 vs 非会员在招企业（家）</div>
+      <div class="chart-subtitle">蓝色 = 该行业已开通会员且有在招岗位的企业数（已转化），橙色 = 非会员但有在招岗位的企业数（未转化潜在需求）</div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#378ADD"></span>会员在招</span>
+        <span><span class="legend-dot" style="background:#FAC775"></span>非会员在招</span>
       </div>
-      <div class="chart-box" style="border:none; padding:0;">
-        <div class="chart-title">有岗企业 vs 成交企业（家）</div>
-        <div class="chart-subtitle">橙色 = 有在架岗位的企业数（需求侧），蓝色 = 已成交会员数</div>
-        <div class="legend-row">
-          <span><span class="legend-dot" style="background:#FAC775"></span>有岗企业</span>
-          <span><span class="legend-dot" style="background:#378ADD"></span>成交会员</span>
-        </div>
-        <div class="chart-wrap" style="height:340px"><canvas id="chartIndustryJob"></canvas></div>
-      </div>
+      <div class="chart-wrap" style="height:460px"><canvas id="chartIndustryJob"></canvas></div>
     </div>
     <div id="industryInsight" class="insight-box" style="margin-top:16px;"></div>
   </div>
 
-  <!-- 6. 全量明细 -->
+  <!-- 7. 客户跟进次数链路（1次/2次/3次/4+次） -->
   <div class="section">
-    <div class="section-title">全量明细表</div>
-    <div style="overflow-x:auto;">
-    <table>
-      <thead>
-        <tr>
-          <th>站点</th>
-          <th>阶段</th>
-          <th>人数</th>
-          <th>营收</th>
-          <th>新签/续费</th>
-          <th>跟进量</th>
-          <th>电话量</th>
-          <th>接通时长</th>
-          <th>新增企业</th>
-          <th>月度三档<br><span style="font-weight:400;font-size:11px;">快/慢/沉</span></th>
-          <th>🔥热/🟡温/❄️冷</th>
-          <th>滚动7天<br><span style="font-weight:400;font-size:11px;">快/慢/沉</span></th>
-        </tr>
-      </thead>
-      <tbody id="workTbody"></tbody>
-    </table>
+    <div class="section-title">客户跟进次数链路（按站点）</div>
+    <p style="font-size:12px; color:#86868b; margin:-8px 0 16px;">
+      站内被销售跟进过的企业，按"被跟次数"分档 · 颜色宽度按该站点跟进总量比例缩放，<strong>数字 + 占比</strong>直接标在每段柱子后面
+    </p>
+    <div style="background:#f9fafb; border-radius:8px; padding:4px 0;">
+      <div class="chain-row" style="background:#f3f4f6; font-size:11px; color:#666; font-weight:500;">
+        <div class="chain-name">站点</div>
+        <div class="chain-site"></div>
+        <div class="chain-bar"><div class="chain-cell" style="flex:1; min-width:120px;">1次跟进（初次接触）</div><div class="chain-cell">→ 2次（建立认知）</div><div class="chain-cell">→ 3次（深度意向）</div><div class="chain-cell">→ 4+次（持续运营）</div></div>
+      </div>
+      <div id="chainRows"></div>
     </div>
-    <div class="note">口径：快速激活(≤30天) / 慢激活(1-6月) / 沉睡唤醒(>6月)。温度分层：热户=近7天登录+有在架岗位，温户=7-15天登录，冷户=15天+未登录。通话时长 = 仅接通通话。</div>
   </div>
+
+  <!-- 6. 全量明细 已移到顶部 -->
 </div>
 
 <script>
 // __WORK_DATA_START__
 window.WORK_DATA = {
-  "as_of": "2026-08-25",
+  "as_of": "2026-07-31",
   "sites": {
     "凤阳": {
       "stage": "成熟期",
@@ -254,27 +248,27 @@ window.WORK_DATA = {
       "headcount": "4人",
       "headcount_sales": 4,
       "rev": {
-        "total": 31840,
-        "new": 7280,
-        "renew": 24560,
-        "new_cnt": 10,
-        "renew_cnt": 20
+        "total": 38500,
+        "new": 12100,
+        "renew": 26399,
+        "new_cnt": 23,
+        "renew_cnt": 41
       },
       "activation": {
-        "fast": 38,
-        "slow": 12,
-        "wake": 78
+        "fast": 3,
+        "slow": 3,
+        "wake": 8
       },
       "workload": {
-        "follow": 7284,
-        "phone": 6715,
-        "net": 566,
-        "visit": 3,
-        "avg_follow": 1821
+        "follow": 12147,
+        "phone": 11283,
+        "net": 848,
+        "visit": 16,
+        "avg_follow": 3036
       },
       "duration": {
-        "total": 1906.9,
-        "perCap": 476.7
+        "total": 2793.6,
+        "perCap": 698.4
       },
       "rolling": {
         "fast": 18,
@@ -322,7 +316,107 @@ window.WORK_DATA = {
           1
         ]
       },
-      "new_companies": 88
+      "new_companies": 78
+    },
+    "桐城": {
+      "stage": "成长期",
+      "stage_class": "s-grow",
+      "headcount": "3人",
+      "headcount_sales": 3,
+      "rev": {
+        "total": 45100,
+        "new": 26200,
+        "renew": 18900,
+        "new_cnt": 33,
+        "renew_cnt": 23
+      },
+      "activation": {
+        "fast": 6,
+        "slow": 3,
+        "wake": 29
+      },
+      "workload": {
+        "follow": 11446,
+        "phone": 10918,
+        "net": 528,
+        "visit": 0,
+        "avg_follow": 3815
+      },
+      "duration": {
+        "total": 5723.5,
+        "perCap": 1907.8
+      },
+      "rolling": {
+        "fast": 0,
+        "slow": 0,
+        "wake": 0
+      },
+      "pool": {
+        "total": 0,
+        "hot": 0,
+        "warm": 0,
+        "cold": 0,
+        "hot_pct": 0
+      },
+      "jobsFlow": {
+        "on_shelf": 0,
+        "new_today": 0,
+        "fast": 0,
+        "slow": 0,
+        "wake": 0
+      },
+      "jobsFlowDaily": null,
+      "new_companies": 62
+    },
+    "涡阳": {
+      "stage": "成长期",
+      "stage_class": "s-grow",
+      "headcount": "3人",
+      "headcount_sales": 3,
+      "rev": {
+        "total": 41844,
+        "new": 11616,
+        "renew": 30227,
+        "new_cnt": 19,
+        "renew_cnt": 37
+      },
+      "activation": {
+        "fast": 14,
+        "slow": 8,
+        "wake": 34
+      },
+      "workload": {
+        "follow": 12081,
+        "phone": 11932,
+        "net": 148,
+        "visit": 1,
+        "avg_follow": 4027
+      },
+      "duration": {
+        "total": 4247.3,
+        "perCap": 1415.8
+      },
+      "rolling": {
+        "fast": 0,
+        "slow": 0,
+        "wake": 0
+      },
+      "pool": {
+        "total": 0,
+        "hot": 0,
+        "warm": 0,
+        "cold": 0,
+        "hot_pct": 0
+      },
+      "jobsFlow": {
+        "on_shelf": 0,
+        "new_today": 0,
+        "fast": 0,
+        "slow": 0,
+        "wake": 0
+      },
+      "jobsFlowDaily": null,
+      "new_companies": 97
     },
     "忻州": {
       "stage": "瓶颈期",
@@ -330,27 +424,27 @@ window.WORK_DATA = {
       "headcount": "3人",
       "headcount_sales": 3,
       "rev": {
-        "total": 15660,
-        "new": 7520,
-        "renew": 8140,
-        "new_cnt": 16,
-        "renew_cnt": 10
+        "total": 14220,
+        "new": 8800,
+        "renew": 5419,
+        "new_cnt": 15,
+        "renew_cnt": 6
       },
       "activation": {
-        "fast": 88,
-        "slow": 28,
-        "wake": 74
+        "fast": 30,
+        "slow": 12,
+        "wake": 35
       },
       "workload": {
-        "follow": 5322,
-        "phone": 4960,
-        "net": 359,
-        "visit": 3,
-        "avg_follow": 1774
+        "follow": 9199,
+        "phone": 8315,
+        "net": 877,
+        "visit": 7,
+        "avg_follow": 3066
       },
       "duration": {
-        "total": 2499.7,
-        "perCap": 833.2
+        "total": 3920.6,
+        "perCap": 1306.9
       },
       "rolling": {
         "fast": 37,
@@ -398,7 +492,7 @@ window.WORK_DATA = {
           0
         ]
       },
-      "new_companies": 109
+      "new_companies": 117
     },
     "界首": {
       "stage": "成长期",
@@ -406,27 +500,27 @@ window.WORK_DATA = {
       "headcount": "3人",
       "headcount_sales": 3,
       "rev": {
-        "total": 14860,
-        "new": 8139,
-        "renew": 6720,
-        "new_cnt": 13,
-        "renew_cnt": 7
+        "total": 10600,
+        "new": 8119,
+        "renew": 2480,
+        "new_cnt": 9,
+        "renew_cnt": 4
       },
       "activation": {
-        "fast": 38,
-        "slow": 15,
-        "wake": 115
+        "fast": 30,
+        "slow": 4,
+        "wake": 83
       },
       "workload": {
-        "follow": 4116,
-        "phone": 3779,
-        "net": 337,
+        "follow": 8466,
+        "phone": 8004,
+        "net": 462,
         "visit": 0,
-        "avg_follow": 1372
+        "avg_follow": 2822
       },
       "duration": {
-        "total": 2228.8,
-        "perCap": 742.9
+        "total": 3930.4,
+        "perCap": 1310.1
       },
       "rolling": {
         "fast": 16,
@@ -474,7 +568,7 @@ window.WORK_DATA = {
           0
         ]
       },
-      "new_companies": 69
+      "new_companies": 120
     },
     "怀远": {
       "stage": "冷启动",
@@ -482,27 +576,27 @@ window.WORK_DATA = {
       "headcount": "2人",
       "headcount_sales": 2,
       "rev": {
-        "total": 6660,
-        "new": 3220,
-        "renew": 3440,
-        "new_cnt": 5,
-        "renew_cnt": 4
+        "total": 6400,
+        "new": 4480,
+        "renew": 1920,
+        "new_cnt": 13,
+        "renew_cnt": 5
       },
       "activation": {
-        "fast": 118,
-        "slow": 37,
-        "wake": 12
+        "fast": 113,
+        "slow": 43,
+        "wake": 3
       },
       "workload": {
-        "follow": 3926,
-        "phone": 3664,
-        "net": 262,
-        "visit": 0,
-        "avg_follow": 1963
+        "follow": 5414,
+        "phone": 5003,
+        "net": 410,
+        "visit": 1,
+        "avg_follow": 2707
       },
       "duration": {
-        "total": 1482.1,
-        "perCap": 741.0
+        "total": 2449.8,
+        "perCap": 1224.9
       },
       "rolling": {
         "fast": 36,
@@ -550,7 +644,7 @@ window.WORK_DATA = {
           0
         ]
       },
-      "new_companies": 128
+      "new_companies": 178
     },
     "固镇": {
       "stage": "冷启动",
@@ -558,27 +652,27 @@ window.WORK_DATA = {
       "headcount": "2人",
       "headcount_sales": 2,
       "rev": {
-        "total": 5580,
-        "new": 5579,
+        "total": 3880,
+        "new": 3880,
         "renew": 0,
-        "new_cnt": 7,
+        "new_cnt": 6,
         "renew_cnt": 0
       },
       "activation": {
-        "fast": 60,
-        "slow": 22,
-        "wake": 8
+        "fast": 49,
+        "slow": 25,
+        "wake": 3
       },
       "workload": {
-        "follow": 2904,
-        "phone": 2777,
-        "net": 127,
-        "visit": 0,
-        "avg_follow": 1452
+        "follow": 5922,
+        "phone": 5623,
+        "net": 292,
+        "visit": 7,
+        "avg_follow": 2961
       },
       "duration": {
-        "total": 1403.2,
-        "perCap": 701.6
+        "total": 2125.7,
+        "perCap": 1062.8
       },
       "rolling": {
         "fast": 19,
@@ -626,55 +720,75 @@ window.WORK_DATA = {
           0
         ]
       },
-      "new_companies": 72
+      "new_companies": 79
     }
   },
   "industry": {
     "凤阳": [
       {
         "industry": "餐饮",
-        "total": 918,
+        "total": 928,
         "vip": 151,
-        "vip_rate": 16.4,
-        "has_job": 50,
-        "job_rate": 5.4,
-        "jobs": 162
+        "vip_rate": 16.3,
+        "has_job": 67,
+        "job_rate": 7.2,
+        "jobs": 185,
+        "vip_jobs": 155,
+        "nonvip_jobs": 30,
+        "vip_has_job": 40,
+        "nonvip_has_job": 27
       },
       {
         "industry": "休闲娱乐",
         "total": 337,
         "vip": 75,
         "vip_rate": 22.3,
-        "has_job": 19,
-        "job_rate": 5.6,
-        "jobs": 53
+        "has_job": 16,
+        "job_rate": 4.7,
+        "jobs": 49,
+        "vip_jobs": 48,
+        "nonvip_jobs": 1,
+        "vip_has_job": 15,
+        "nonvip_has_job": 1
       },
       {
         "industry": "零售商贸",
-        "total": 333,
+        "total": 334,
         "vip": 89,
-        "vip_rate": 26.7,
-        "has_job": 26,
-        "job_rate": 7.8,
-        "jobs": 66
+        "vip_rate": 26.6,
+        "has_job": 28,
+        "job_rate": 8.4,
+        "jobs": 68,
+        "vip_jobs": 60,
+        "nonvip_jobs": 8,
+        "vip_has_job": 21,
+        "nonvip_has_job": 7
       },
       {
         "industry": "制造",
-        "total": 271,
-        "vip": 82,
-        "vip_rate": 30.3,
-        "has_job": 41,
-        "job_rate": 15.1,
-        "jobs": 152
+        "total": 272,
+        "vip": 83,
+        "vip_rate": 30.5,
+        "has_job": 42,
+        "job_rate": 15.4,
+        "jobs": 157,
+        "vip_jobs": 146,
+        "nonvip_jobs": 11,
+        "vip_has_job": 34,
+        "nonvip_has_job": 8
       },
       {
         "industry": "物流运输",
-        "total": 261,
+        "total": 262,
         "vip": 45,
         "vip_rate": 17.2,
-        "has_job": 15,
-        "job_rate": 5.7,
-        "jobs": 50
+        "has_job": 17,
+        "job_rate": 6.5,
+        "jobs": 51,
+        "vip_jobs": 49,
+        "nonvip_jobs": 2,
+        "vip_has_job": 15,
+        "nonvip_has_job": 2
       },
       {
         "industry": "建筑装饰",
@@ -683,43 +797,76 @@ window.WORK_DATA = {
         "vip_rate": 20.0,
         "has_job": 9,
         "job_rate": 3.9,
-        "jobs": 18
+        "jobs": 17,
+        "vip_jobs": 16,
+        "nonvip_jobs": 1,
+        "vip_has_job": 8,
+        "nonvip_has_job": 1
       },
       {
         "industry": "生活服务",
         "total": 228,
-        "vip": 60,
-        "vip_rate": 26.3,
-        "has_job": 18,
-        "job_rate": 7.9,
-        "jobs": 46
+        "vip": 61,
+        "vip_rate": 26.8,
+        "has_job": 16,
+        "job_rate": 7.0,
+        "jobs": 46,
+        "vip_jobs": 44,
+        "nonvip_jobs": 2,
+        "vip_has_job": 15,
+        "nonvip_has_job": 1
       },
       {
         "industry": "科技互联网",
-        "total": 178,
-        "vip": 59,
-        "vip_rate": 33.1,
-        "has_job": 17,
-        "job_rate": 9.6,
-        "jobs": 47
+        "total": 179,
+        "vip": 60,
+        "vip_rate": 33.5,
+        "has_job": 15,
+        "job_rate": 8.4,
+        "jobs": 49,
+        "vip_jobs": 45,
+        "nonvip_jobs": 4,
+        "vip_has_job": 12,
+        "nonvip_has_job": 3
       },
       {
         "industry": "制造加工",
         "total": 159,
         "vip": 55,
         "vip_rate": 34.6,
-        "has_job": 31,
-        "job_rate": 19.5,
-        "jobs": 106
+        "has_job": 29,
+        "job_rate": 18.2,
+        "jobs": 104,
+        "vip_jobs": 99,
+        "nonvip_jobs": 5,
+        "vip_has_job": 25,
+        "nonvip_has_job": 4
       },
       {
         "industry": "服装纺织",
         "total": 151,
         "vip": 30,
         "vip_rate": 19.9,
-        "has_job": 11,
-        "job_rate": 7.3,
-        "jobs": 33
+        "has_job": 10,
+        "job_rate": 6.6,
+        "jobs": 31,
+        "vip_jobs": 29,
+        "nonvip_jobs": 2,
+        "vip_has_job": 8,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "美容健康",
+        "total": 142,
+        "vip": 46,
+        "vip_rate": 32.4,
+        "has_job": 17,
+        "job_rate": 12.0,
+        "jobs": 31,
+        "vip_jobs": 24,
+        "nonvip_jobs": 7,
+        "vip_has_job": 11,
+        "nonvip_has_job": 6
       },
       {
         "industry": "托管/制造",
@@ -728,16 +875,11 @@ window.WORK_DATA = {
         "vip_rate": 12.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
-      },
-      {
-        "industry": "美容健康",
-        "total": 141,
-        "vip": 46,
-        "vip_rate": 32.6,
-        "has_job": 14,
-        "job_rate": 9.9,
-        "jobs": 28
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "工程建筑",
@@ -746,7 +888,11 @@ window.WORK_DATA = {
         "vip_rate": 17.1,
         "has_job": 5,
         "job_rate": 3.6,
-        "jobs": 17
+        "jobs": 15,
+        "vip_jobs": 13,
+        "nonvip_jobs": 2,
+        "vip_has_job": 3,
+        "nonvip_has_job": 2
       },
       {
         "industry": "纺织服装",
@@ -755,70 +901,102 @@ window.WORK_DATA = {
         "vip_rate": 21.5,
         "has_job": 10,
         "job_rate": 7.7,
-        "jobs": 20
+        "jobs": 19,
+        "vip_jobs": 16,
+        "nonvip_jobs": 3,
+        "vip_has_job": 7,
+        "nonvip_has_job": 3
       },
       {
         "industry": "酒旅住宿",
         "total": 128,
         "vip": 26,
         "vip_rate": 20.3,
-        "has_job": 10,
-        "job_rate": 7.8,
-        "jobs": 46
+        "has_job": 12,
+        "job_rate": 9.4,
+        "jobs": 49,
+        "vip_jobs": 46,
+        "nonvip_jobs": 3,
+        "vip_has_job": 9,
+        "nonvip_has_job": 3
       },
       {
         "industry": "教育培训",
         "total": 102,
         "vip": 24,
         "vip_rate": 23.5,
-        "has_job": 3,
-        "job_rate": 2.9,
-        "jobs": 11
+        "has_job": 8,
+        "job_rate": 7.8,
+        "jobs": 16,
+        "vip_jobs": 12,
+        "nonvip_jobs": 4,
+        "vip_has_job": 4,
+        "nonvip_has_job": 4
       },
       {
         "industry": "文旅传媒",
         "total": 101,
-        "vip": 19,
-        "vip_rate": 18.8,
+        "vip": 20,
+        "vip_rate": 19.8,
         "has_job": 5,
         "job_rate": 5.0,
-        "jobs": 11
+        "jobs": 10,
+        "vip_jobs": 10,
+        "nonvip_jobs": 0,
+        "vip_has_job": 5,
+        "nonvip_has_job": 0
       },
       {
         "industry": "新能源",
         "total": 98,
         "vip": 31,
         "vip_rate": 31.6,
-        "has_job": 6,
-        "job_rate": 6.1,
-        "jobs": 14
+        "has_job": 5,
+        "job_rate": 5.1,
+        "jobs": 12,
+        "vip_jobs": 12,
+        "nonvip_jobs": 0,
+        "vip_has_job": 5,
+        "nonvip_has_job": 0
       },
       {
         "industry": "广告传媒",
         "total": 97,
         "vip": 25,
         "vip_rate": 25.8,
-        "has_job": 4,
-        "job_rate": 4.1,
-        "jobs": 7
+        "has_job": 3,
+        "job_rate": 3.1,
+        "jobs": 7,
+        "vip_jobs": 7,
+        "nonvip_jobs": 0,
+        "vip_has_job": 3,
+        "nonvip_has_job": 0
       },
       {
         "industry": "商贸",
-        "total": 93,
+        "total": 94,
         "vip": 30,
-        "vip_rate": 32.3,
-        "has_job": 10,
-        "job_rate": 10.8,
-        "jobs": 37
+        "vip_rate": 31.9,
+        "has_job": 11,
+        "job_rate": 11.7,
+        "jobs": 38,
+        "vip_jobs": 36,
+        "nonvip_jobs": 2,
+        "vip_has_job": 9,
+        "nonvip_has_job": 2
       },
       {
         "industry": "矿业建材",
-        "total": 88,
+        "total": 89,
         "vip": 17,
-        "vip_rate": 19.3,
-        "has_job": 9,
-        "job_rate": 10.2,
-        "jobs": 23
+        "vip_rate": 19.1,
+        "has_job": 10,
+        "job_rate": 11.2,
+        "jobs": 29,
+        "vip_jobs": 27,
+        "nonvip_jobs": 2,
+        "vip_has_job": 8,
+        "nonvip_has_job": 2
       },
       {
         "industry": "制造装备",
@@ -827,34 +1005,50 @@ window.WORK_DATA = {
         "vip_rate": 35.2,
         "has_job": 10,
         "job_rate": 11.4,
-        "jobs": 68
+        "jobs": 69,
+        "vip_jobs": 68,
+        "nonvip_jobs": 1,
+        "vip_has_job": 9,
+        "nonvip_has_job": 1
       },
       {
         "industry": "房产中介",
-        "total": 82,
+        "total": 83,
         "vip": 15,
-        "vip_rate": 18.3,
-        "has_job": 2,
-        "job_rate": 2.4,
-        "jobs": 2
+        "vip_rate": 18.1,
+        "has_job": 3,
+        "job_rate": 3.6,
+        "jobs": 5,
+        "vip_jobs": 4,
+        "nonvip_jobs": 1,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "物业劳务",
         "total": 81,
         "vip": 6,
         "vip_rate": 7.4,
-        "has_job": 4,
-        "job_rate": 4.9,
-        "jobs": 6
+        "has_job": 2,
+        "job_rate": 2.5,
+        "jobs": 4,
+        "vip_jobs": 2,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "汽车服务",
         "total": 79,
         "vip": 15,
         "vip_rate": 19.0,
-        "has_job": 6,
-        "job_rate": 7.6,
-        "jobs": 12
+        "has_job": 8,
+        "job_rate": 10.1,
+        "jobs": 13,
+        "vip_jobs": 9,
+        "nonvip_jobs": 4,
+        "vip_has_job": 4,
+        "nonvip_has_job": 4
       },
       {
         "industry": "食品",
@@ -863,7 +1057,11 @@ window.WORK_DATA = {
         "vip_rate": 30.0,
         "has_job": 7,
         "job_rate": 14.0,
-        "jobs": 22
+        "jobs": 23,
+        "vip_jobs": 22,
+        "nonvip_jobs": 1,
+        "vip_has_job": 6,
+        "nonvip_has_job": 1
       },
       {
         "industry": "零售",
@@ -872,43 +1070,63 @@ window.WORK_DATA = {
         "vip_rate": 28.3,
         "has_job": 6,
         "job_rate": 13.0,
-        "jobs": 15
+        "jobs": 11,
+        "vip_jobs": 10,
+        "nonvip_jobs": 1,
+        "vip_has_job": 5,
+        "nonvip_has_job": 1
       },
       {
         "industry": "医疗健康",
         "total": 46,
         "vip": 10,
         "vip_rate": 21.7,
-        "has_job": 5,
-        "job_rate": 10.9,
-        "jobs": 18
+        "has_job": 6,
+        "job_rate": 13.0,
+        "jobs": 18,
+        "vip_jobs": 17,
+        "nonvip_jobs": 1,
+        "vip_has_job": 5,
+        "nonvip_has_job": 1
       },
       {
         "industry": "商贸科技",
         "total": 44,
         "vip": 10,
         "vip_rate": 22.7,
-        "has_job": 4,
-        "job_rate": 9.1,
-        "jobs": 6
+        "has_job": 6,
+        "job_rate": 13.6,
+        "jobs": 8,
+        "vip_jobs": 5,
+        "nonvip_jobs": 3,
+        "vip_has_job": 3,
+        "nonvip_has_job": 3
       },
       {
         "industry": "通信供应链",
         "total": 40,
         "vip": 12,
         "vip_rate": 30.0,
-        "has_job": 5,
-        "job_rate": 12.5,
-        "jobs": 11
+        "has_job": 4,
+        "job_rate": 10.0,
+        "jobs": 12,
+        "vip_jobs": 11,
+        "nonvip_jobs": 1,
+        "vip_has_job": 3,
+        "nonvip_has_job": 1
       },
       {
         "industry": "科技通讯",
-        "total": 36,
+        "total": 37,
         "vip": 7,
-        "vip_rate": 19.4,
-        "has_job": 4,
-        "job_rate": 11.1,
-        "jobs": 5
+        "vip_rate": 18.9,
+        "has_job": 5,
+        "job_rate": 13.5,
+        "jobs": 7,
+        "vip_jobs": 4,
+        "nonvip_jobs": 3,
+        "vip_has_job": 3,
+        "nonvip_has_job": 2
       },
       {
         "industry": "农业",
@@ -917,16 +1135,24 @@ window.WORK_DATA = {
         "vip_rate": 27.8,
         "has_job": 2,
         "job_rate": 5.6,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
       },
       {
         "industry": "包装制造",
         "total": 30,
         "vip": 9,
         "vip_rate": 30.0,
-        "has_job": 6,
-        "job_rate": 20.0,
-        "jobs": 21
+        "has_job": 5,
+        "job_rate": 16.7,
+        "jobs": 20,
+        "vip_jobs": 18,
+        "nonvip_jobs": 2,
+        "vip_has_job": 4,
+        "nonvip_has_job": 1
       },
       {
         "industry": "综合",
@@ -935,7 +1161,11 @@ window.WORK_DATA = {
         "vip_rate": 20.0,
         "has_job": 1,
         "job_rate": 3.3,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "金融保险",
@@ -944,7 +1174,11 @@ window.WORK_DATA = {
         "vip_rate": 44.8,
         "has_job": 4,
         "job_rate": 13.8,
-        "jobs": 7
+        "jobs": 8,
+        "vip_jobs": 8,
+        "nonvip_jobs": 0,
+        "vip_has_job": 4,
+        "nonvip_has_job": 0
       },
       {
         "industry": "人力服务",
@@ -953,7 +1187,11 @@ window.WORK_DATA = {
         "vip_rate": 30.8,
         "has_job": 7,
         "job_rate": 26.9,
-        "jobs": 26
+        "jobs": 27,
+        "vip_jobs": 26,
+        "nonvip_jobs": 1,
+        "vip_has_job": 6,
+        "nonvip_has_job": 1
       },
       {
         "industry": "工程人力",
@@ -962,7 +1200,11 @@ window.WORK_DATA = {
         "vip_rate": 52.0,
         "has_job": 6,
         "job_rate": 24.0,
-        "jobs": 18
+        "jobs": 18,
+        "vip_jobs": 18,
+        "nonvip_jobs": 0,
+        "vip_has_job": 6,
+        "nonvip_has_job": 0
       },
       {
         "industry": "电竞传媒",
@@ -971,7 +1213,11 @@ window.WORK_DATA = {
         "vip_rate": 21.7,
         "has_job": 1,
         "job_rate": 4.3,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "家居工艺",
@@ -980,16 +1226,24 @@ window.WORK_DATA = {
         "vip_rate": 34.8,
         "has_job": 3,
         "job_rate": 13.0,
-        "jobs": 11
+        "jobs": 10,
+        "vip_jobs": 10,
+        "nonvip_jobs": 0,
+        "vip_has_job": 3,
+        "nonvip_has_job": 0
       },
       {
         "industry": "科技电商",
         "total": 21,
         "vip": 7,
         "vip_rate": 33.3,
-        "has_job": 2,
-        "job_rate": 9.5,
-        "jobs": 2
+        "has_job": 3,
+        "job_rate": 14.3,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 3,
+        "nonvip_has_job": 0
       },
       {
         "industry": "医药",
@@ -998,7 +1252,11 @@ window.WORK_DATA = {
         "vip_rate": 10.5,
         "has_job": 1,
         "job_rate": 5.3,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "包装",
@@ -1007,7 +1265,11 @@ window.WORK_DATA = {
         "vip_rate": 21.1,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "建筑环保",
@@ -1016,16 +1278,24 @@ window.WORK_DATA = {
         "vip_rate": 22.2,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "汽车",
         "total": 18,
         "vip": 4,
         "vip_rate": 22.2,
-        "has_job": 2,
-        "job_rate": 11.1,
-        "jobs": 12
+        "has_job": 1,
+        "job_rate": 5.6,
+        "jobs": 10,
+        "vip_jobs": 10,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "机电制造",
@@ -1034,7 +1304,11 @@ window.WORK_DATA = {
         "vip_rate": 44.4,
         "has_job": 5,
         "job_rate": 27.8,
-        "jobs": 20
+        "jobs": 20,
+        "vip_jobs": 19,
+        "nonvip_jobs": 1,
+        "vip_has_job": 4,
+        "nonvip_has_job": 1
       },
       {
         "industry": "宠物养殖",
@@ -1043,7 +1317,11 @@ window.WORK_DATA = {
         "vip_rate": 29.4,
         "has_job": 1,
         "job_rate": 5.9,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "家居",
@@ -1052,7 +1330,11 @@ window.WORK_DATA = {
         "vip_rate": 47.1,
         "has_job": 4,
         "job_rate": 23.5,
-        "jobs": 8
+        "jobs": 8,
+        "vip_jobs": 8,
+        "nonvip_jobs": 0,
+        "vip_has_job": 4,
+        "nonvip_has_job": 0
       },
       {
         "industry": "家居建材",
@@ -1061,7 +1343,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 2,
         "job_rate": 13.3,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "养殖",
@@ -1070,7 +1356,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "汽车配件",
@@ -1079,7 +1369,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "金属制造",
@@ -1088,7 +1382,24 @@ window.WORK_DATA = {
         "vip_rate": 20.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "饮品",
+        "total": 14,
+        "vip": 3,
+        "vip_rate": 21.4,
+        "has_job": 2,
+        "job_rate": 14.3,
+        "jobs": 13,
+        "vip_jobs": 12,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "科技工程",
@@ -1097,16 +1408,11 @@ window.WORK_DATA = {
         "vip_rate": 38.5,
         "has_job": 1,
         "job_rate": 7.7,
-        "jobs": 1
-      },
-      {
-        "industry": "饮品",
-        "total": 13,
-        "vip": 3,
-        "vip_rate": 23.1,
-        "has_job": 1,
-        "job_rate": 7.7,
-        "jobs": 12
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "养生保健",
@@ -1115,7 +1421,11 @@ window.WORK_DATA = {
         "vip_rate": 8.3,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "服装",
@@ -1124,7 +1434,11 @@ window.WORK_DATA = {
         "vip_rate": 27.3,
         "has_job": 3,
         "job_rate": 27.3,
-        "jobs": 18
+        "jobs": 18,
+        "vip_jobs": 17,
+        "nonvip_jobs": 1,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "仓储公用",
@@ -1133,7 +1447,11 @@ window.WORK_DATA = {
         "vip_rate": 50.0,
         "has_job": 1,
         "job_rate": 12.5,
-        "jobs": 7
+        "jobs": 6,
+        "vip_jobs": 6,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "环保再生",
@@ -1142,7 +1460,11 @@ window.WORK_DATA = {
         "vip_rate": 14.3,
         "has_job": 1,
         "job_rate": 14.3,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "财务服务",
@@ -1151,7 +1473,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "水务",
@@ -1160,7 +1486,11 @@ window.WORK_DATA = {
         "vip_rate": 25.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "眼镜零售",
@@ -1169,7 +1499,11 @@ window.WORK_DATA = {
         "vip_rate": 50.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "专业服务",
@@ -1178,7 +1512,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "园林农业",
@@ -1187,7 +1525,11 @@ window.WORK_DATA = {
         "vip_rate": 33.3,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "教育",
@@ -1196,7 +1538,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "办公零售",
@@ -1205,7 +1551,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "工程",
@@ -1214,36 +1564,1434 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      }
+    ],
+    "桐城": [
+      {
+        "industry": "其他",
+        "total": 1486,
+        "vip": 351,
+        "vip_rate": 23.6,
+        "has_job": 177,
+        "job_rate": 11.9,
+        "jobs": 374,
+        "vip_jobs": 326,
+        "nonvip_jobs": 48,
+        "vip_has_job": 138,
+        "nonvip_has_job": 39
+      },
+      {
+        "industry": "餐饮",
+        "total": 745,
+        "vip": 157,
+        "vip_rate": 21.1,
+        "has_job": 61,
+        "job_rate": 8.2,
+        "jobs": 115,
+        "vip_jobs": 88,
+        "nonvip_jobs": 27,
+        "vip_has_job": 38,
+        "nonvip_has_job": 23
+      },
+      {
+        "industry": "托管/制造",
+        "total": 340,
+        "vip": 62,
+        "vip_rate": 18.2,
+        "has_job": 31,
+        "job_rate": 9.1,
+        "jobs": 63,
+        "vip_jobs": 52,
+        "nonvip_jobs": 11,
+        "vip_has_job": 21,
+        "nonvip_has_job": 10
+      },
+      {
+        "industry": "休闲娱乐",
+        "total": 244,
+        "vip": 42,
+        "vip_rate": 17.2,
+        "has_job": 14,
+        "job_rate": 5.7,
+        "jobs": 29,
+        "vip_jobs": 22,
+        "nonvip_jobs": 7,
+        "vip_has_job": 9,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "零售商贸",
+        "total": 213,
+        "vip": 56,
+        "vip_rate": 26.3,
+        "has_job": 16,
+        "job_rate": 7.5,
+        "jobs": 39,
+        "vip_jobs": 32,
+        "nonvip_jobs": 7,
+        "vip_has_job": 12,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "矿业建材",
+        "total": 178,
+        "vip": 23,
+        "vip_rate": 12.9,
+        "has_job": 10,
+        "job_rate": 5.6,
+        "jobs": 21,
+        "vip_jobs": 17,
+        "nonvip_jobs": 4,
+        "vip_has_job": 6,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "教育培训",
+        "total": 138,
+        "vip": 29,
+        "vip_rate": 21.0,
+        "has_job": 14,
+        "job_rate": 10.1,
+        "jobs": 33,
+        "vip_jobs": 29,
+        "nonvip_jobs": 4,
+        "vip_has_job": 10,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "纺织服装",
+        "total": 121,
+        "vip": 12,
+        "vip_rate": 9.9,
+        "has_job": 11,
+        "job_rate": 9.1,
+        "jobs": 21,
+        "vip_jobs": 16,
+        "nonvip_jobs": 5,
+        "vip_has_job": 6,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "物流运输",
+        "total": 115,
+        "vip": 40,
+        "vip_rate": 34.8,
+        "has_job": 12,
+        "job_rate": 10.4,
+        "jobs": 24,
+        "vip_jobs": 23,
+        "nonvip_jobs": 1,
+        "vip_has_job": 11,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "生活服务",
+        "total": 93,
+        "vip": 25,
+        "vip_rate": 26.9,
+        "has_job": 6,
+        "job_rate": 6.5,
+        "jobs": 19,
+        "vip_jobs": 16,
+        "nonvip_jobs": 3,
+        "vip_has_job": 3,
+        "nonvip_has_job": 3
+      },
+      {
+        "industry": "制造装备",
+        "total": 81,
+        "vip": 21,
+        "vip_rate": 25.9,
+        "has_job": 5,
+        "job_rate": 6.2,
+        "jobs": 19,
+        "vip_jobs": 15,
+        "nonvip_jobs": 4,
+        "vip_has_job": 3,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "酒旅住宿",
+        "total": 80,
+        "vip": 11,
+        "vip_rate": 13.8,
+        "has_job": 5,
+        "job_rate": 6.2,
+        "jobs": 11,
+        "vip_jobs": 8,
+        "nonvip_jobs": 3,
+        "vip_has_job": 3,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "包装",
+        "total": 78,
+        "vip": 10,
+        "vip_rate": 12.8,
+        "has_job": 7,
+        "job_rate": 9.0,
+        "jobs": 11,
+        "vip_jobs": 9,
+        "nonvip_jobs": 2,
+        "vip_has_job": 5,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "科技互联网",
+        "total": 69,
+        "vip": 22,
+        "vip_rate": 31.9,
+        "has_job": 8,
+        "job_rate": 11.6,
+        "jobs": 21,
+        "vip_jobs": 19,
+        "nonvip_jobs": 2,
+        "vip_has_job": 6,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "工程建筑",
+        "total": 67,
+        "vip": 15,
+        "vip_rate": 22.4,
+        "has_job": 4,
+        "job_rate": 6.0,
+        "jobs": 6,
+        "vip_jobs": 4,
+        "nonvip_jobs": 2,
+        "vip_has_job": 2,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "广告传媒",
+        "total": 57,
+        "vip": 14,
+        "vip_rate": 24.6,
+        "has_job": 2,
+        "job_rate": 3.5,
+        "jobs": 8,
+        "vip_jobs": 8,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "新能源",
+        "total": 50,
+        "vip": 17,
+        "vip_rate": 34.0,
+        "has_job": 5,
+        "job_rate": 10.0,
+        "jobs": 13,
+        "vip_jobs": 13,
+        "nonvip_jobs": 0,
+        "vip_has_job": 5,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "制造",
+        "total": 50,
+        "vip": 12,
+        "vip_rate": 24.0,
+        "has_job": 3,
+        "job_rate": 6.0,
+        "jobs": 12,
+        "vip_jobs": 11,
+        "nonvip_jobs": 1,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "文旅传媒",
+        "total": 40,
+        "vip": 9,
+        "vip_rate": 22.5,
+        "has_job": 2,
+        "job_rate": 5.0,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "房产中介",
+        "total": 35,
+        "vip": 6,
+        "vip_rate": 17.1,
+        "has_job": 2,
+        "job_rate": 5.7,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "零售",
+        "total": 35,
+        "vip": 3,
+        "vip_rate": 8.6,
+        "has_job": 1,
+        "job_rate": 2.9,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "物业劳务",
+        "total": 34,
+        "vip": 10,
+        "vip_rate": 29.4,
+        "has_job": 6,
+        "job_rate": 17.6,
+        "jobs": 12,
+        "vip_jobs": 11,
+        "nonvip_jobs": 1,
+        "vip_has_job": 5,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "医疗健康",
+        "total": 32,
+        "vip": 10,
+        "vip_rate": 31.2,
+        "has_job": 3,
+        "job_rate": 9.4,
+        "jobs": 5,
+        "vip_jobs": 5,
+        "nonvip_jobs": 0,
+        "vip_has_job": 3,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "科技通讯",
+        "total": 29,
+        "vip": 6,
+        "vip_rate": 20.7,
+        "has_job": 1,
+        "job_rate": 3.4,
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "食品",
+        "total": 23,
+        "vip": 9,
+        "vip_rate": 39.1,
+        "has_job": 2,
+        "job_rate": 8.7,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "汽车",
+        "total": 18,
+        "vip": 5,
+        "vip_rate": 27.8,
+        "has_job": 1,
+        "job_rate": 5.6,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "通信供应链",
+        "total": 17,
+        "vip": 6,
+        "vip_rate": 35.3,
+        "has_job": 2,
+        "job_rate": 11.8,
+        "jobs": 6,
+        "vip_jobs": 6,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "电竞传媒",
+        "total": 16,
+        "vip": 7,
+        "vip_rate": 43.8,
+        "has_job": 2,
+        "job_rate": 12.5,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "家居工艺",
+        "total": 16,
+        "vip": 7,
+        "vip_rate": 43.8,
+        "has_job": 1,
+        "job_rate": 6.2,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "科技工程",
+        "total": 12,
+        "vip": 2,
+        "vip_rate": 16.7,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "工程人力",
+        "total": 12,
+        "vip": 2,
+        "vip_rate": 16.7,
+        "has_job": 1,
+        "job_rate": 8.3,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "制造加工",
+        "total": 11,
+        "vip": 3,
+        "vip_rate": 27.3,
+        "has_job": 1,
+        "job_rate": 9.1,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "机电制造",
+        "total": 11,
+        "vip": 1,
+        "vip_rate": 9.1,
+        "has_job": 2,
+        "job_rate": 18.2,
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "商贸科技",
+        "total": 10,
+        "vip": 4,
+        "vip_rate": 40.0,
+        "has_job": 1,
+        "job_rate": 10.0,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "建筑环保",
+        "total": 10,
+        "vip": 2,
+        "vip_rate": 20.0,
+        "has_job": 1,
+        "job_rate": 10.0,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "汽车服务",
+        "total": 8,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "科技电商",
+        "total": 7,
+        "vip": 3,
+        "vip_rate": 42.9,
+        "has_job": 3,
+        "job_rate": 42.9,
+        "jobs": 4,
+        "vip_jobs": 3,
+        "nonvip_jobs": 1,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "综合",
+        "total": 6,
+        "vip": 2,
+        "vip_rate": 33.3,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "仓储公用",
+        "total": 5,
+        "vip": 1,
+        "vip_rate": 20.0,
+        "has_job": 1,
+        "job_rate": 20.0,
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "金属制造",
+        "total": 5,
+        "vip": 2,
+        "vip_rate": 40.0,
+        "has_job": 1,
+        "job_rate": 20.0,
+        "jobs": 4,
+        "vip_jobs": 4,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "专业服务",
+        "total": 3,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      }
+    ],
+    "涡阳": [
+      {
+        "industry": "餐饮",
+        "total": 1304,
+        "vip": 101,
+        "vip_rate": 7.7,
+        "has_job": 74,
+        "job_rate": 5.7,
+        "jobs": 94,
+        "vip_jobs": 33,
+        "nonvip_jobs": 61,
+        "vip_has_job": 20,
+        "nonvip_has_job": 54
+      },
+      {
+        "industry": "托管/制造",
+        "total": 621,
+        "vip": 63,
+        "vip_rate": 10.1,
+        "has_job": 26,
+        "job_rate": 4.2,
+        "jobs": 60,
+        "vip_jobs": 49,
+        "nonvip_jobs": 11,
+        "vip_has_job": 16,
+        "nonvip_has_job": 10
+      },
+      {
+        "industry": "建筑装饰",
+        "total": 402,
+        "vip": 48,
+        "vip_rate": 11.9,
+        "has_job": 30,
+        "job_rate": 7.5,
+        "jobs": 55,
+        "vip_jobs": 36,
+        "nonvip_jobs": 19,
+        "vip_has_job": 15,
+        "nonvip_has_job": 15
+      },
+      {
+        "industry": "休闲娱乐",
+        "total": 347,
+        "vip": 36,
+        "vip_rate": 10.4,
+        "has_job": 19,
+        "job_rate": 5.5,
+        "jobs": 46,
+        "vip_jobs": 36,
+        "nonvip_jobs": 10,
+        "vip_has_job": 11,
+        "nonvip_has_job": 8
+      },
+      {
+        "industry": "零售商贸",
+        "total": 333,
+        "vip": 42,
+        "vip_rate": 12.6,
+        "has_job": 27,
+        "job_rate": 8.1,
+        "jobs": 47,
+        "vip_jobs": 37,
+        "nonvip_jobs": 10,
+        "vip_has_job": 17,
+        "nonvip_has_job": 10
+      },
+      {
+        "industry": "物流运输",
+        "total": 261,
+        "vip": 48,
+        "vip_rate": 18.4,
+        "has_job": 19,
+        "job_rate": 7.3,
+        "jobs": 40,
+        "vip_jobs": 35,
+        "nonvip_jobs": 5,
+        "vip_has_job": 14,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "商贸",
+        "total": 226,
+        "vip": 38,
+        "vip_rate": 16.8,
+        "has_job": 17,
+        "job_rate": 7.5,
+        "jobs": 31,
+        "vip_jobs": 25,
+        "nonvip_jobs": 6,
+        "vip_has_job": 11,
+        "nonvip_has_job": 6
+      },
+      {
+        "industry": "科技互联网",
+        "total": 207,
+        "vip": 38,
+        "vip_rate": 18.4,
+        "has_job": 5,
+        "job_rate": 2.4,
+        "jobs": 8,
+        "vip_jobs": 8,
+        "nonvip_jobs": 0,
+        "vip_has_job": 5,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "服装纺织",
+        "total": 175,
+        "vip": 12,
+        "vip_rate": 6.9,
+        "has_job": 6,
+        "job_rate": 3.4,
+        "jobs": 7,
+        "vip_jobs": 2,
+        "nonvip_jobs": 5,
+        "vip_has_job": 1,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "教育培训",
+        "total": 146,
+        "vip": 18,
+        "vip_rate": 12.3,
+        "has_job": 7,
+        "job_rate": 4.8,
+        "jobs": 14,
+        "vip_jobs": 9,
+        "nonvip_jobs": 5,
+        "vip_has_job": 3,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "生活服务",
+        "total": 126,
+        "vip": 14,
+        "vip_rate": 11.1,
+        "has_job": 5,
+        "job_rate": 4.0,
+        "jobs": 21,
+        "vip_jobs": 20,
+        "nonvip_jobs": 1,
+        "vip_has_job": 4,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "制造",
+        "total": 118,
+        "vip": 20,
+        "vip_rate": 16.9,
+        "has_job": 9,
+        "job_rate": 7.6,
+        "jobs": 18,
+        "vip_jobs": 11,
+        "nonvip_jobs": 7,
+        "vip_has_job": 5,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "美容健康",
+        "total": 117,
+        "vip": 9,
+        "vip_rate": 7.7,
+        "has_job": 11,
+        "job_rate": 9.4,
+        "jobs": 15,
+        "vip_jobs": 6,
+        "nonvip_jobs": 9,
+        "vip_has_job": 3,
+        "nonvip_has_job": 8
+      },
+      {
+        "industry": "矿业建材",
+        "total": 116,
+        "vip": 23,
+        "vip_rate": 19.8,
+        "has_job": 12,
+        "job_rate": 10.3,
+        "jobs": 17,
+        "vip_jobs": 11,
+        "nonvip_jobs": 6,
+        "vip_has_job": 6,
+        "nonvip_has_job": 6
+      },
+      {
+        "industry": "酒旅住宿",
+        "total": 107,
+        "vip": 12,
+        "vip_rate": 11.2,
+        "has_job": 7,
+        "job_rate": 6.5,
+        "jobs": 8,
+        "vip_jobs": 3,
+        "nonvip_jobs": 5,
+        "vip_has_job": 2,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "汽车服务",
+        "total": 105,
+        "vip": 12,
+        "vip_rate": 11.4,
+        "has_job": 9,
+        "job_rate": 8.6,
+        "jobs": 21,
+        "vip_jobs": 13,
+        "nonvip_jobs": 8,
+        "vip_has_job": 5,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "广告传媒",
+        "total": 103,
+        "vip": 10,
+        "vip_rate": 9.7,
+        "has_job": 4,
+        "job_rate": 3.9,
+        "jobs": 16,
+        "vip_jobs": 16,
+        "nonvip_jobs": 0,
+        "vip_has_job": 4,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "工程建筑",
+        "total": 100,
+        "vip": 12,
+        "vip_rate": 12.0,
+        "has_job": 4,
+        "job_rate": 4.0,
+        "jobs": 7,
+        "vip_jobs": 6,
+        "nonvip_jobs": 1,
+        "vip_has_job": 3,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "文旅传媒",
+        "total": 98,
+        "vip": 16,
+        "vip_rate": 16.3,
+        "has_job": 10,
+        "job_rate": 10.2,
+        "jobs": 26,
+        "vip_jobs": 24,
+        "nonvip_jobs": 2,
+        "vip_has_job": 8,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "纺织服装",
+        "total": 80,
+        "vip": 6,
+        "vip_rate": 7.5,
+        "has_job": 3,
+        "job_rate": 3.8,
+        "jobs": 4,
+        "vip_jobs": 1,
+        "nonvip_jobs": 3,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "农业",
+        "total": 74,
+        "vip": 7,
+        "vip_rate": 9.5,
+        "has_job": 6,
+        "job_rate": 8.1,
+        "jobs": 7,
+        "vip_jobs": 3,
+        "nonvip_jobs": 4,
+        "vip_has_job": 2,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "汽车",
+        "total": 74,
+        "vip": 12,
+        "vip_rate": 16.2,
+        "has_job": 6,
+        "job_rate": 8.1,
+        "jobs": 8,
+        "vip_jobs": 4,
+        "nonvip_jobs": 4,
+        "vip_has_job": 2,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "零售",
+        "total": 67,
+        "vip": 9,
+        "vip_rate": 13.4,
+        "has_job": 6,
+        "job_rate": 9.0,
+        "jobs": 11,
+        "vip_jobs": 7,
+        "nonvip_jobs": 4,
+        "vip_has_job": 2,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "房产中介",
+        "total": 66,
+        "vip": 5,
+        "vip_rate": 7.6,
+        "has_job": 2,
+        "job_rate": 3.0,
+        "jobs": 9,
+        "vip_jobs": 9,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "医疗健康",
+        "total": 62,
+        "vip": 6,
+        "vip_rate": 9.7,
+        "has_job": 2,
+        "job_rate": 3.2,
+        "jobs": 6,
+        "vip_jobs": 5,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "物业劳务",
+        "total": 61,
+        "vip": 9,
+        "vip_rate": 14.8,
+        "has_job": 3,
+        "job_rate": 4.9,
+        "jobs": 6,
+        "vip_jobs": 4,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "人力服务",
+        "total": 58,
+        "vip": 7,
+        "vip_rate": 12.1,
+        "has_job": 3,
+        "job_rate": 5.2,
+        "jobs": 3,
+        "vip_jobs": 1,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "金融保险",
+        "total": 47,
+        "vip": 18,
+        "vip_rate": 38.3,
+        "has_job": 13,
+        "job_rate": 27.7,
+        "jobs": 59,
+        "vip_jobs": 59,
+        "nonvip_jobs": 0,
+        "vip_has_job": 13,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "新能源",
+        "total": 45,
+        "vip": 5,
+        "vip_rate": 11.1,
+        "has_job": 1,
+        "job_rate": 2.2,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "商贸科技",
+        "total": 44,
+        "vip": 5,
+        "vip_rate": 11.4,
+        "has_job": 4,
+        "job_rate": 9.1,
+        "jobs": 7,
+        "vip_jobs": 3,
+        "nonvip_jobs": 4,
+        "vip_has_job": 2,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "食品",
+        "total": 44,
+        "vip": 9,
+        "vip_rate": 20.5,
+        "has_job": 5,
+        "job_rate": 11.4,
+        "jobs": 12,
+        "vip_jobs": 10,
+        "nonvip_jobs": 2,
+        "vip_has_job": 3,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "科技通讯",
+        "total": 40,
+        "vip": 7,
+        "vip_rate": 17.5,
+        "has_job": 3,
+        "job_rate": 7.5,
+        "jobs": 7,
+        "vip_jobs": 7,
+        "nonvip_jobs": 0,
+        "vip_has_job": 3,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "医药",
+        "total": 40,
+        "vip": 4,
+        "vip_rate": 10.0,
+        "has_job": 1,
+        "job_rate": 2.5,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "科技电商",
+        "total": 34,
+        "vip": 4,
+        "vip_rate": 11.8,
+        "has_job": 2,
+        "job_rate": 5.9,
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "科技工程",
+        "total": 30,
+        "vip": 4,
+        "vip_rate": 13.3,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "综合",
+        "total": 28,
+        "vip": 7,
+        "vip_rate": 25.0,
+        "has_job": 2,
+        "job_rate": 7.1,
+        "jobs": 9,
+        "vip_jobs": 9,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "通信供应链",
+        "total": 26,
+        "vip": 6,
+        "vip_rate": 23.1,
+        "has_job": 2,
+        "job_rate": 7.7,
+        "jobs": 3,
+        "vip_jobs": 2,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "家居工艺",
+        "total": 25,
+        "vip": 6,
+        "vip_rate": 24.0,
+        "has_job": 2,
+        "job_rate": 8.0,
+        "jobs": 4,
+        "vip_jobs": 3,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "家居建材",
+        "total": 25,
+        "vip": 4,
+        "vip_rate": 16.0,
+        "has_job": 2,
+        "job_rate": 8.0,
+        "jobs": 6,
+        "vip_jobs": 5,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "汽车配件",
+        "total": 23,
+        "vip": 3,
+        "vip_rate": 13.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "养殖",
+        "total": 21,
+        "vip": 3,
+        "vip_rate": 14.3,
+        "has_job": 1,
+        "job_rate": 4.8,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "其他",
+        "total": 20,
+        "vip": 2,
+        "vip_rate": 10.0,
+        "has_job": 2,
+        "job_rate": 10.0,
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "制造装备",
+        "total": 20,
+        "vip": 1,
+        "vip_rate": 5.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "财务服务",
+        "total": 20,
+        "vip": 1,
+        "vip_rate": 5.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "养生保健",
+        "total": 19,
+        "vip": 2,
+        "vip_rate": 10.5,
+        "has_job": 2,
+        "job_rate": 10.5,
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "电竞传媒",
+        "total": 15,
+        "vip": 2,
+        "vip_rate": 13.3,
+        "has_job": 1,
+        "job_rate": 6.7,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "制造加工",
+        "total": 15,
+        "vip": 1,
+        "vip_rate": 6.7,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "宠物养殖",
+        "total": 14,
+        "vip": 3,
+        "vip_rate": 21.4,
+        "has_job": 2,
+        "job_rate": 14.3,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "眼镜零售",
+        "total": 13,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "机电制造",
+        "total": 13,
+        "vip": 4,
+        "vip_rate": 30.8,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "家居",
+        "total": 13,
+        "vip": 1,
+        "vip_rate": 7.7,
+        "has_job": 1,
+        "job_rate": 7.7,
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "专业服务",
+        "total": 12,
+        "vip": 3,
+        "vip_rate": 25.0,
+        "has_job": 1,
+        "job_rate": 8.3,
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "包装",
+        "total": 11,
+        "vip": 3,
+        "vip_rate": 27.3,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "工程人力",
+        "total": 10,
+        "vip": 3,
+        "vip_rate": 30.0,
+        "has_job": 2,
+        "job_rate": 20.0,
+        "jobs": 4,
+        "vip_jobs": 4,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "办公零售",
+        "total": 8,
+        "vip": 3,
+        "vip_rate": 37.5,
+        "has_job": 1,
+        "job_rate": 12.5,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "饮品",
+        "total": 6,
+        "vip": 1,
+        "vip_rate": 16.7,
+        "has_job": 1,
+        "job_rate": 16.7,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
+      },
+      {
+        "industry": "服装",
+        "total": 6,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 2,
+        "job_rate": 33.3,
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
+      },
+      {
+        "industry": "环保再生",
+        "total": 6,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "包装制造",
+        "total": 5,
+        "vip": 1,
+        "vip_rate": 20.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "工程",
+        "total": 5,
+        "vip": 2,
+        "vip_rate": 40.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "建筑环保",
+        "total": 5,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "金属制造",
+        "total": 3,
+        "vip": 2,
+        "vip_rate": 66.7,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "水务",
+        "total": 3,
+        "vip": 1,
+        "vip_rate": 33.3,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "园林农业",
+        "total": 2,
+        "vip": 1,
+        "vip_rate": 50.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
+      },
+      {
+        "industry": "教育",
+        "total": 1,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       }
     ],
     "忻州": [
       {
         "industry": "餐饮",
-        "total": 1095,
+        "total": 1098,
         "vip": 65,
         "vip_rate": 5.9,
-        "has_job": 84,
-        "job_rate": 7.7,
-        "jobs": 121
+        "has_job": 87,
+        "job_rate": 7.9,
+        "jobs": 129,
+        "vip_jobs": 34,
+        "nonvip_jobs": 95,
+        "vip_has_job": 18,
+        "nonvip_has_job": 69
       },
       {
         "industry": "零售商贸",
-        "total": 513,
+        "total": 516,
         "vip": 61,
-        "vip_rate": 11.9,
-        "has_job": 60,
-        "job_rate": 11.7,
-        "jobs": 101
+        "vip_rate": 11.8,
+        "has_job": 58,
+        "job_rate": 11.2,
+        "jobs": 94,
+        "vip_jobs": 41,
+        "nonvip_jobs": 53,
+        "vip_has_job": 21,
+        "nonvip_has_job": 37
       },
       {
         "industry": "酒旅住宿",
-        "total": 380,
+        "total": 382,
         "vip": 25,
-        "vip_rate": 6.6,
-        "has_job": 51,
-        "job_rate": 13.4,
-        "jobs": 85
+        "vip_rate": 6.5,
+        "has_job": 52,
+        "job_rate": 13.6,
+        "jobs": 83,
+        "vip_jobs": 16,
+        "nonvip_jobs": 67,
+        "vip_has_job": 7,
+        "nonvip_has_job": 45
       },
       {
         "industry": "托管/制造",
@@ -1252,25 +3000,37 @@ window.WORK_DATA = {
         "vip_rate": 6.0,
         "has_job": 6,
         "job_rate": 1.9,
-        "jobs": 14
+        "jobs": 15,
+        "vip_jobs": 10,
+        "nonvip_jobs": 5,
+        "vip_has_job": 3,
+        "nonvip_has_job": 3
       },
       {
         "industry": "教育培训",
-        "total": 278,
+        "total": 280,
         "vip": 21,
-        "vip_rate": 7.6,
-        "has_job": 38,
-        "job_rate": 13.7,
-        "jobs": 64
+        "vip_rate": 7.5,
+        "has_job": 37,
+        "job_rate": 13.2,
+        "jobs": 64,
+        "vip_jobs": 24,
+        "nonvip_jobs": 40,
+        "vip_has_job": 9,
+        "nonvip_has_job": 28
       },
       {
         "industry": "休闲娱乐",
         "total": 270,
         "vip": 16,
         "vip_rate": 5.9,
-        "has_job": 24,
-        "job_rate": 8.9,
-        "jobs": 36
+        "has_job": 25,
+        "job_rate": 9.3,
+        "jobs": 36,
+        "vip_jobs": 12,
+        "nonvip_jobs": 24,
+        "vip_has_job": 5,
+        "nonvip_has_job": 20
       },
       {
         "industry": "美容健康",
@@ -1279,7 +3039,11 @@ window.WORK_DATA = {
         "vip_rate": 6.0,
         "has_job": 33,
         "job_rate": 13.3,
-        "jobs": 49
+        "jobs": 49,
+        "vip_jobs": 6,
+        "nonvip_jobs": 43,
+        "vip_has_job": 3,
+        "nonvip_has_job": 30
       },
       {
         "industry": "生活服务",
@@ -1288,25 +3052,37 @@ window.WORK_DATA = {
         "vip_rate": 11.2,
         "has_job": 26,
         "job_rate": 11.2,
-        "jobs": 44
+        "jobs": 44,
+        "vip_jobs": 18,
+        "nonvip_jobs": 26,
+        "vip_has_job": 7,
+        "nonvip_has_job": 19
       },
       {
         "industry": "矿业建材",
         "total": 170,
         "vip": 21,
         "vip_rate": 12.4,
-        "has_job": 12,
-        "job_rate": 7.1,
-        "jobs": 30
+        "has_job": 11,
+        "job_rate": 6.5,
+        "jobs": 28,
+        "vip_jobs": 20,
+        "nonvip_jobs": 8,
+        "vip_has_job": 6,
+        "nonvip_has_job": 5
       },
       {
         "industry": "服装纺织",
         "total": 165,
         "vip": 7,
         "vip_rate": 4.2,
-        "has_job": 7,
-        "job_rate": 4.2,
-        "jobs": 8
+        "has_job": 6,
+        "job_rate": 3.6,
+        "jobs": 7,
+        "vip_jobs": 1,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 5
       },
       {
         "industry": "商贸",
@@ -1315,7 +3091,11 @@ window.WORK_DATA = {
         "vip_rate": 8.3,
         "has_job": 9,
         "job_rate": 6.2,
-        "jobs": 11
+        "jobs": 11,
+        "vip_jobs": 4,
+        "nonvip_jobs": 7,
+        "vip_has_job": 2,
+        "nonvip_has_job": 7
       },
       {
         "industry": "物流运输",
@@ -1324,7 +3104,11 @@ window.WORK_DATA = {
         "vip_rate": 25.9,
         "has_job": 22,
         "job_rate": 16.3,
-        "jobs": 48
+        "jobs": 48,
+        "vip_jobs": 41,
+        "nonvip_jobs": 7,
+        "vip_has_job": 15,
+        "nonvip_has_job": 7
       },
       {
         "industry": "广告传媒",
@@ -1333,25 +3117,37 @@ window.WORK_DATA = {
         "vip_rate": 12.8,
         "has_job": 7,
         "job_rate": 6.0,
-        "jobs": 11
+        "jobs": 11,
+        "vip_jobs": 7,
+        "nonvip_jobs": 4,
+        "vip_has_job": 3,
+        "nonvip_has_job": 4
+      },
+      {
+        "industry": "零售",
+        "total": 112,
+        "vip": 9,
+        "vip_rate": 8.0,
+        "has_job": 8,
+        "job_rate": 7.1,
+        "jobs": 15,
+        "vip_jobs": 10,
+        "nonvip_jobs": 5,
+        "vip_has_job": 4,
+        "nonvip_has_job": 4
       },
       {
         "industry": "文旅传媒",
         "total": 111,
         "vip": 5,
         "vip_rate": 4.5,
-        "has_job": 4,
-        "job_rate": 3.6,
-        "jobs": 8
-      },
-      {
-        "industry": "零售",
-        "total": 111,
-        "vip": 9,
-        "vip_rate": 8.1,
-        "has_job": 9,
-        "job_rate": 8.1,
-        "jobs": 16
+        "has_job": 5,
+        "job_rate": 4.5,
+        "jobs": 10,
+        "vip_jobs": 4,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "汽车",
@@ -1360,7 +3156,11 @@ window.WORK_DATA = {
         "vip_rate": 4.1,
         "has_job": 8,
         "job_rate": 8.2,
-        "jobs": 11
+        "jobs": 11,
+        "vip_jobs": 1,
+        "nonvip_jobs": 10,
+        "vip_has_job": 1,
+        "nonvip_has_job": 7
       },
       {
         "industry": "汽车服务",
@@ -1369,25 +3169,37 @@ window.WORK_DATA = {
         "vip_rate": 6.0,
         "has_job": 5,
         "job_rate": 6.0,
-        "jobs": 12
+        "jobs": 12,
+        "vip_jobs": 5,
+        "nonvip_jobs": 7,
+        "vip_has_job": 2,
+        "nonvip_has_job": 3
       },
       {
         "industry": "建筑装饰",
-        "total": 79,
+        "total": 80,
         "vip": 9,
-        "vip_rate": 11.4,
-        "has_job": 19,
-        "job_rate": 24.1,
-        "jobs": 39
+        "vip_rate": 11.2,
+        "has_job": 18,
+        "job_rate": 22.5,
+        "jobs": 35,
+        "vip_jobs": 19,
+        "nonvip_jobs": 16,
+        "vip_has_job": 5,
+        "nonvip_has_job": 13
       },
       {
         "industry": "医疗健康",
-        "total": 77,
+        "total": 76,
         "vip": 8,
-        "vip_rate": 10.4,
+        "vip_rate": 10.5,
         "has_job": 11,
-        "job_rate": 14.3,
-        "jobs": 15
+        "job_rate": 14.5,
+        "jobs": 15,
+        "vip_jobs": 4,
+        "nonvip_jobs": 11,
+        "vip_has_job": 1,
+        "nonvip_has_job": 10
       },
       {
         "industry": "科技电商",
@@ -1396,7 +3208,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 5,
         "job_rate": 6.7,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 3,
+        "nonvip_jobs": 3,
+        "vip_has_job": 2,
+        "nonvip_has_job": 3
       },
       {
         "industry": "工程建筑",
@@ -1405,7 +3221,11 @@ window.WORK_DATA = {
         "vip_rate": 8.2,
         "has_job": 4,
         "job_rate": 5.5,
-        "jobs": 5
+        "jobs": 5,
+        "vip_jobs": 1,
+        "nonvip_jobs": 4,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "金融保险",
@@ -1414,7 +3234,11 @@ window.WORK_DATA = {
         "vip_rate": 21.7,
         "has_job": 2,
         "job_rate": 4.3,
-        "jobs": 5
+        "jobs": 5,
+        "vip_jobs": 5,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
       },
       {
         "industry": "制造",
@@ -1423,7 +3247,11 @@ window.WORK_DATA = {
         "vip_rate": 11.1,
         "has_job": 8,
         "job_rate": 17.8,
-        "jobs": 13
+        "jobs": 13,
+        "vip_jobs": 2,
+        "nonvip_jobs": 11,
+        "vip_has_job": 2,
+        "nonvip_has_job": 6
       },
       {
         "industry": "商贸科技",
@@ -1432,16 +3260,24 @@ window.WORK_DATA = {
         "vip_rate": 6.8,
         "has_job": 4,
         "job_rate": 9.1,
-        "jobs": 7
+        "jobs": 7,
+        "vip_jobs": 2,
+        "nonvip_jobs": 5,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "新能源",
         "total": 43,
         "vip": 3,
         "vip_rate": 7.0,
-        "has_job": 4,
-        "job_rate": 9.3,
-        "jobs": 6
+        "has_job": 3,
+        "job_rate": 7.0,
+        "jobs": 4,
+        "vip_jobs": 2,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "综合",
@@ -1450,16 +3286,24 @@ window.WORK_DATA = {
         "vip_rate": 7.5,
         "has_job": 3,
         "job_rate": 7.5,
-        "jobs": 9
+        "jobs": 9,
+        "vip_jobs": 8,
+        "nonvip_jobs": 1,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "物业劳务",
         "total": 39,
-        "vip": 5,
-        "vip_rate": 12.8,
-        "has_job": 4,
-        "job_rate": 10.3,
-        "jobs": 7
+        "vip": 6,
+        "vip_rate": 15.4,
+        "has_job": 6,
+        "job_rate": 15.4,
+        "jobs": 9,
+        "vip_jobs": 7,
+        "nonvip_jobs": 2,
+        "vip_has_job": 4,
+        "nonvip_has_job": 2
       },
       {
         "industry": "医药",
@@ -1468,7 +3312,11 @@ window.WORK_DATA = {
         "vip_rate": 2.6,
         "has_job": 2,
         "job_rate": 5.3,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "制造装备",
@@ -1477,7 +3325,11 @@ window.WORK_DATA = {
         "vip_rate": 3.0,
         "has_job": 4,
         "job_rate": 12.1,
-        "jobs": 14
+        "jobs": 11,
+        "vip_jobs": 5,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "家居工艺",
@@ -1486,7 +3338,11 @@ window.WORK_DATA = {
         "vip_rate": 6.2,
         "has_job": 2,
         "job_rate": 6.2,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "人力服务",
@@ -1495,16 +3351,24 @@ window.WORK_DATA = {
         "vip_rate": 23.3,
         "has_job": 5,
         "job_rate": 16.7,
-        "jobs": 27
+        "jobs": 27,
+        "vip_jobs": 26,
+        "nonvip_jobs": 1,
+        "vip_has_job": 4,
+        "nonvip_has_job": 1
       },
       {
         "industry": "财务服务",
         "total": 29,
         "vip": 2,
         "vip_rate": 6.9,
-        "has_job": 4,
-        "job_rate": 13.8,
-        "jobs": 10
+        "has_job": 3,
+        "job_rate": 10.3,
+        "jobs": 9,
+        "vip_jobs": 7,
+        "nonvip_jobs": 2,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "金属制造",
@@ -1513,7 +3377,11 @@ window.WORK_DATA = {
         "vip_rate": 7.1,
         "has_job": 5,
         "job_rate": 17.9,
-        "jobs": 8
+        "jobs": 8,
+        "vip_jobs": 2,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "家居建材",
@@ -1522,7 +3390,11 @@ window.WORK_DATA = {
         "vip_rate": 15.4,
         "has_job": 3,
         "job_rate": 11.5,
-        "jobs": 10
+        "jobs": 10,
+        "vip_jobs": 6,
+        "nonvip_jobs": 4,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "科技",
@@ -1531,25 +3403,37 @@ window.WORK_DATA = {
         "vip_rate": 7.7,
         "has_job": 1,
         "job_rate": 3.8,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "家居",
         "total": 24,
         "vip": 3,
         "vip_rate": 12.5,
-        "has_job": 2,
-        "job_rate": 8.3,
-        "jobs": 3
+        "has_job": 3,
+        "job_rate": 12.5,
+        "jobs": 4,
+        "vip_jobs": 2,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "科技工程",
         "total": 23,
         "vip": 1,
         "vip_rate": 4.3,
-        "has_job": 1,
-        "job_rate": 4.3,
-        "jobs": 2
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "科技互联网",
@@ -1558,7 +3442,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "农业",
@@ -1567,7 +3455,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 3,
         "job_rate": 14.3,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "宠物",
@@ -1576,7 +3468,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 5.6,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "科技通讯",
@@ -1585,7 +3481,11 @@ window.WORK_DATA = {
         "vip_rate": 11.1,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "饮品",
@@ -1594,7 +3494,11 @@ window.WORK_DATA = {
         "vip_rate": 17.6,
         "has_job": 2,
         "job_rate": 11.8,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "食品",
@@ -1603,7 +3507,11 @@ window.WORK_DATA = {
         "vip_rate": 5.9,
         "has_job": 2,
         "job_rate": 11.8,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "电竞传媒",
@@ -1612,7 +3520,11 @@ window.WORK_DATA = {
         "vip_rate": 6.2,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "汽车配件",
@@ -1621,7 +3533,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "眼镜零售",
@@ -1630,16 +3546,24 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 3,
         "job_rate": 21.4,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "养殖",
         "total": 13,
         "vip": 1,
         "vip_rate": 7.7,
-        "has_job": 1,
-        "job_rate": 7.7,
-        "jobs": 1
+        "has_job": 2,
+        "job_rate": 15.4,
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "专业服务",
@@ -1648,7 +3572,11 @@ window.WORK_DATA = {
         "vip_rate": 11.1,
         "has_job": 2,
         "job_rate": 22.2,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 2,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "办公零售",
@@ -1657,16 +3585,24 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "制造加工",
         "total": 7,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 1,
-        "job_rate": 14.3,
-        "jobs": 1
+        "has_job": 0,
+        "job_rate": 0.0,
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "工程人力",
@@ -1675,7 +3611,11 @@ window.WORK_DATA = {
         "vip_rate": 28.6,
         "has_job": 2,
         "job_rate": 28.6,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 5,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "机电制造",
@@ -1684,7 +3624,11 @@ window.WORK_DATA = {
         "vip_rate": 16.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "园林农业",
@@ -1693,7 +3637,11 @@ window.WORK_DATA = {
         "vip_rate": 16.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "工程",
@@ -1702,16 +3650,24 @@ window.WORK_DATA = {
         "vip_rate": 16.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "通讯",
         "total": 5,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 0,
-        "job_rate": 0.0,
-        "jobs": 0
+        "has_job": 1,
+        "job_rate": 20.0,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "服装",
@@ -1720,7 +3676,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "养生保健",
@@ -1729,7 +3689,11 @@ window.WORK_DATA = {
         "vip_rate": 25.0,
         "has_job": 2,
         "job_rate": 50.0,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 1,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "包装",
@@ -1738,7 +3702,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "消防工程",
@@ -1747,7 +3715,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 33.3,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "纺织服装",
@@ -1756,7 +3728,11 @@ window.WORK_DATA = {
         "vip_rate": 66.7,
         "has_job": 1,
         "job_rate": 33.3,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "能源",
@@ -1765,7 +3741,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "教育",
@@ -1774,7 +3754,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "养老",
@@ -1783,7 +3767,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "环保再生",
@@ -1792,7 +3780,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "水务",
@@ -1801,7 +3793,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "包装制造",
@@ -1810,7 +3806,11 @@ window.WORK_DATA = {
         "vip_rate": 100.0,
         "has_job": 1,
         "job_rate": 100.0,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "航空服务",
@@ -1819,63 +3819,91 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       }
     ],
     "界首": [
       {
         "industry": "餐饮",
-        "total": 990,
-        "vip": 54,
+        "total": 992,
+        "vip": 55,
         "vip_rate": 5.5,
-        "has_job": 93,
-        "job_rate": 9.4,
-        "jobs": 121
+        "has_job": 104,
+        "job_rate": 10.5,
+        "jobs": 132,
+        "vip_jobs": 30,
+        "nonvip_jobs": 102,
+        "vip_has_job": 16,
+        "nonvip_has_job": 88
       },
       {
         "industry": "生活服务",
         "total": 342,
         "vip": 14,
         "vip_rate": 4.1,
-        "has_job": 25,
-        "job_rate": 7.3,
-        "jobs": 29
+        "has_job": 29,
+        "job_rate": 8.5,
+        "jobs": 33,
+        "vip_jobs": 8,
+        "nonvip_jobs": 25,
+        "vip_has_job": 5,
+        "nonvip_has_job": 24
       },
       {
         "industry": "美容健康",
         "total": 263,
         "vip": 17,
         "vip_rate": 6.5,
-        "has_job": 23,
-        "job_rate": 8.7,
-        "jobs": 31
+        "has_job": 25,
+        "job_rate": 9.5,
+        "jobs": 33,
+        "vip_jobs": 11,
+        "nonvip_jobs": 22,
+        "vip_has_job": 4,
+        "nonvip_has_job": 21
       },
       {
         "industry": "零售商贸",
         "total": 259,
         "vip": 25,
         "vip_rate": 9.7,
-        "has_job": 31,
-        "job_rate": 12.0,
-        "jobs": 43
+        "has_job": 26,
+        "job_rate": 10.0,
+        "jobs": 38,
+        "vip_jobs": 18,
+        "nonvip_jobs": 20,
+        "vip_has_job": 10,
+        "nonvip_has_job": 16
       },
       {
         "industry": "服装零售",
-        "total": 218,
+        "total": 219,
         "vip": 21,
         "vip_rate": 9.6,
-        "has_job": 31,
-        "job_rate": 14.2,
-        "jobs": 40
+        "has_job": 30,
+        "job_rate": 13.7,
+        "jobs": 41,
+        "vip_jobs": 17,
+        "nonvip_jobs": 24,
+        "vip_has_job": 8,
+        "nonvip_has_job": 22
       },
       {
         "industry": "教育培训",
-        "total": 173,
+        "total": 174,
         "vip": 24,
-        "vip_rate": 13.9,
-        "has_job": 16,
-        "job_rate": 9.2,
-        "jobs": 22
+        "vip_rate": 13.8,
+        "has_job": 17,
+        "job_rate": 9.8,
+        "jobs": 24,
+        "vip_jobs": 12,
+        "nonvip_jobs": 12,
+        "vip_has_job": 6,
+        "nonvip_has_job": 11
       },
       {
         "industry": "休闲娱乐",
@@ -1884,142 +3912,206 @@ window.WORK_DATA = {
         "vip_rate": 12.4,
         "has_job": 11,
         "job_rate": 6.5,
-        "jobs": 12
+        "jobs": 12,
+        "vip_jobs": 4,
+        "nonvip_jobs": 8,
+        "vip_has_job": 3,
+        "nonvip_has_job": 8
       },
       {
         "industry": "家居建材",
         "total": 157,
-        "vip": 12,
-        "vip_rate": 7.6,
+        "vip": 13,
+        "vip_rate": 8.3,
         "has_job": 15,
         "job_rate": 9.6,
-        "jobs": 21
+        "jobs": 25,
+        "vip_jobs": 10,
+        "nonvip_jobs": 15,
+        "vip_has_job": 3,
+        "nonvip_has_job": 12
       },
       {
         "industry": "纺织服装",
         "total": 157,
         "vip": 11,
         "vip_rate": 7.0,
-        "has_job": 31,
-        "job_rate": 19.7,
-        "jobs": 36
+        "has_job": 29,
+        "job_rate": 18.5,
+        "jobs": 33,
+        "vip_jobs": 3,
+        "nonvip_jobs": 30,
+        "vip_has_job": 2,
+        "nonvip_has_job": 27
       },
       {
         "industry": "托管/制造",
-        "total": 153,
-        "vip": 14,
-        "vip_rate": 9.2,
-        "has_job": 18,
-        "job_rate": 11.8,
-        "jobs": 22
+        "total": 155,
+        "vip": 15,
+        "vip_rate": 9.7,
+        "has_job": 20,
+        "job_rate": 12.9,
+        "jobs": 23,
+        "vip_jobs": 6,
+        "nonvip_jobs": 17,
+        "vip_has_job": 4,
+        "nonvip_has_job": 16
       },
       {
         "industry": "综合",
         "total": 128,
         "vip": 10,
         "vip_rate": 7.8,
-        "has_job": 10,
-        "job_rate": 7.8,
-        "jobs": 16
+        "has_job": 8,
+        "job_rate": 6.2,
+        "jobs": 14,
+        "vip_jobs": 6,
+        "nonvip_jobs": 8,
+        "vip_has_job": 2,
+        "nonvip_has_job": 6
       },
       {
         "industry": "物流运输",
         "total": 96,
         "vip": 13,
         "vip_rate": 13.5,
-        "has_job": 9,
-        "job_rate": 9.4,
-        "jobs": 11
+        "has_job": 10,
+        "job_rate": 10.4,
+        "jobs": 12,
+        "vip_jobs": 5,
+        "nonvip_jobs": 7,
+        "vip_has_job": 3,
+        "nonvip_has_job": 7
+      },
+      {
+        "industry": "科技互联网",
+        "total": 88,
+        "vip": 17,
+        "vip_rate": 19.3,
+        "has_job": 11,
+        "job_rate": 12.5,
+        "jobs": 16,
+        "vip_jobs": 10,
+        "nonvip_jobs": 6,
+        "vip_has_job": 5,
+        "nonvip_has_job": 6
       },
       {
         "industry": "汽车服务",
         "total": 88,
         "vip": 2,
         "vip_rate": 2.3,
-        "has_job": 7,
-        "job_rate": 8.0,
-        "jobs": 10
+        "has_job": 6,
+        "job_rate": 6.8,
+        "jobs": 7,
+        "vip_jobs": 0,
+        "nonvip_jobs": 7,
+        "vip_has_job": 0,
+        "nonvip_has_job": 6
       },
       {
         "industry": "矿业建材",
         "total": 87,
         "vip": 8,
         "vip_rate": 9.2,
-        "has_job": 5,
-        "job_rate": 5.7,
-        "jobs": 6
+        "has_job": 4,
+        "job_rate": 4.6,
+        "jobs": 5,
+        "vip_jobs": 2,
+        "nonvip_jobs": 3,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "食品",
         "total": 86,
         "vip": 11,
         "vip_rate": 12.8,
-        "has_job": 19,
-        "job_rate": 22.1,
-        "jobs": 34
-      },
-      {
-        "industry": "科技互联网",
-        "total": 86,
-        "vip": 16,
-        "vip_rate": 18.6,
-        "has_job": 8,
-        "job_rate": 9.3,
-        "jobs": 12
+        "has_job": 18,
+        "job_rate": 20.9,
+        "jobs": 35,
+        "vip_jobs": 24,
+        "nonvip_jobs": 11,
+        "vip_has_job": 8,
+        "nonvip_has_job": 10
       },
       {
         "industry": "制造",
         "total": 67,
         "vip": 11,
         "vip_rate": 16.4,
-        "has_job": 11,
-        "job_rate": 16.4,
-        "jobs": 19
+        "has_job": 13,
+        "job_rate": 19.4,
+        "jobs": 21,
+        "vip_jobs": 6,
+        "nonvip_jobs": 15,
+        "vip_has_job": 3,
+        "nonvip_has_job": 10
       },
       {
         "industry": "制造装备",
         "total": 66,
         "vip": 10,
         "vip_rate": 15.2,
-        "has_job": 11,
-        "job_rate": 16.7,
-        "jobs": 27
+        "has_job": 10,
+        "job_rate": 15.2,
+        "jobs": 28,
+        "vip_jobs": 22,
+        "nonvip_jobs": 6,
+        "vip_has_job": 6,
+        "nonvip_has_job": 4
       },
       {
         "industry": "文旅传媒",
-        "total": 63,
-        "vip": 17,
-        "vip_rate": 27.0,
-        "has_job": 13,
-        "job_rate": 20.6,
-        "jobs": 23
+        "total": 62,
+        "vip": 16,
+        "vip_rate": 25.8,
+        "has_job": 12,
+        "job_rate": 19.4,
+        "jobs": 21,
+        "vip_jobs": 14,
+        "nonvip_jobs": 7,
+        "vip_has_job": 6,
+        "nonvip_has_job": 6
       },
       {
         "industry": "农业",
         "total": 50,
         "vip": 7,
         "vip_rate": 14.0,
-        "has_job": 10,
-        "job_rate": 20.0,
-        "jobs": 11
+        "has_job": 9,
+        "job_rate": 18.0,
+        "jobs": 10,
+        "vip_jobs": 4,
+        "nonvip_jobs": 6,
+        "vip_has_job": 4,
+        "nonvip_has_job": 5
       },
       {
         "industry": "酒旅住宿",
-        "total": 49,
-        "vip": 1,
-        "vip_rate": 2.0,
-        "has_job": 9,
-        "job_rate": 18.4,
-        "jobs": 14
+        "total": 48,
+        "vip": 2,
+        "vip_rate": 4.2,
+        "has_job": 7,
+        "job_rate": 14.6,
+        "jobs": 11,
+        "vip_jobs": 1,
+        "nonvip_jobs": 10,
+        "vip_has_job": 1,
+        "nonvip_has_job": 6
       },
       {
         "industry": "广告传媒",
         "total": 45,
         "vip": 1,
         "vip_rate": 2.2,
-        "has_job": 4,
-        "job_rate": 8.9,
-        "jobs": 5
+        "has_job": 3,
+        "job_rate": 6.7,
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "零售",
@@ -2028,16 +4120,24 @@ window.WORK_DATA = {
         "vip_rate": 15.0,
         "has_job": 6,
         "job_rate": 15.0,
-        "jobs": 9
+        "jobs": 9,
+        "vip_jobs": 2,
+        "nonvip_jobs": 7,
+        "vip_has_job": 1,
+        "nonvip_has_job": 5
       },
       {
         "industry": "科技通讯",
         "total": 38,
         "vip": 5,
         "vip_rate": 13.2,
-        "has_job": 4,
-        "job_rate": 10.5,
-        "jobs": 5
+        "has_job": 3,
+        "job_rate": 7.9,
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "家居",
@@ -2046,7 +4146,24 @@ window.WORK_DATA = {
         "vip_rate": 15.2,
         "has_job": 9,
         "job_rate": 27.3,
-        "jobs": 12
+        "jobs": 12,
+        "vip_jobs": 5,
+        "nonvip_jobs": 7,
+        "vip_has_job": 3,
+        "nonvip_has_job": 6
+      },
+      {
+        "industry": "新能源",
+        "total": 32,
+        "vip": 4,
+        "vip_rate": 12.5,
+        "has_job": 5,
+        "job_rate": 15.6,
+        "jobs": 6,
+        "vip_jobs": 2,
+        "nonvip_jobs": 4,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "汽车美容",
@@ -2055,25 +4172,24 @@ window.WORK_DATA = {
         "vip_rate": 15.6,
         "has_job": 11,
         "job_rate": 34.4,
-        "jobs": 24
-      },
-      {
-        "industry": "新能源",
-        "total": 31,
-        "vip": 4,
-        "vip_rate": 12.9,
-        "has_job": 4,
-        "job_rate": 12.9,
-        "jobs": 4
+        "jobs": 24,
+        "vip_jobs": 9,
+        "nonvip_jobs": 15,
+        "vip_has_job": 3,
+        "nonvip_has_job": 8
       },
       {
         "industry": "汽车",
-        "total": 29,
+        "total": 30,
         "vip": 3,
-        "vip_rate": 10.3,
-        "has_job": 1,
-        "job_rate": 3.4,
-        "jobs": 3
+        "vip_rate": 10.0,
+        "has_job": 2,
+        "job_rate": 6.7,
+        "jobs": 4,
+        "vip_jobs": 3,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "房产中介",
@@ -2082,7 +4198,11 @@ window.WORK_DATA = {
         "vip_rate": 19.2,
         "has_job": 4,
         "job_rate": 15.4,
-        "jobs": 7
+        "jobs": 7,
+        "vip_jobs": 5,
+        "nonvip_jobs": 2,
+        "vip_has_job": 2,
+        "nonvip_has_job": 2
       },
       {
         "industry": "医疗健康",
@@ -2091,7 +4211,11 @@ window.WORK_DATA = {
         "vip_rate": 12.5,
         "has_job": 5,
         "job_rate": 20.8,
-        "jobs": 9
+        "jobs": 9,
+        "vip_jobs": 2,
+        "nonvip_jobs": 7,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "科技电商",
@@ -2100,16 +4224,24 @@ window.WORK_DATA = {
         "vip_rate": 13.0,
         "has_job": 4,
         "job_rate": 17.4,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 1,
+        "nonvip_jobs": 5,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "工程建筑",
         "total": 20,
         "vip": 2,
         "vip_rate": 10.0,
-        "has_job": 4,
-        "job_rate": 20.0,
-        "jobs": 6
+        "has_job": 3,
+        "job_rate": 15.0,
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "通信供应链",
@@ -2118,25 +4250,37 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "制造加工",
         "total": 19,
         "vip": 2,
         "vip_rate": 10.5,
-        "has_job": 4,
-        "job_rate": 21.1,
-        "jobs": 7
+        "has_job": 3,
+        "job_rate": 15.8,
+        "jobs": 5,
+        "vip_jobs": 3,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "家居工艺",
         "total": 19,
         "vip": 4,
         "vip_rate": 21.1,
-        "has_job": 0,
-        "job_rate": 0.0,
-        "jobs": 0
+        "has_job": 1,
+        "job_rate": 5.3,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "物业劳务",
@@ -2145,16 +4289,24 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "水产",
         "total": 16,
         "vip": 2,
         "vip_rate": 12.5,
-        "has_job": 6,
-        "job_rate": 37.5,
-        "jobs": 7
+        "has_job": 7,
+        "job_rate": 43.8,
+        "jobs": 8,
+        "vip_jobs": 1,
+        "nonvip_jobs": 7,
+        "vip_has_job": 1,
+        "nonvip_has_job": 6
       },
       {
         "industry": "金融保险",
@@ -2163,7 +4315,11 @@ window.WORK_DATA = {
         "vip_rate": 37.5,
         "has_job": 3,
         "job_rate": 18.8,
-        "jobs": 5
+        "jobs": 5,
+        "vip_jobs": 3,
+        "nonvip_jobs": 2,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "电竞传媒",
@@ -2172,7 +4328,11 @@ window.WORK_DATA = {
         "vip_rate": 14.3,
         "has_job": 1,
         "job_rate": 7.1,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "财务服务",
@@ -2181,7 +4341,11 @@ window.WORK_DATA = {
         "vip_rate": 28.6,
         "has_job": 2,
         "job_rate": 14.3,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 2,
+        "nonvip_has_job": 0
       },
       {
         "industry": "电商商贸",
@@ -2190,7 +4354,11 @@ window.WORK_DATA = {
         "vip_rate": 9.1,
         "has_job": 2,
         "job_rate": 18.2,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 2,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "科技工程",
@@ -2199,7 +4367,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 10.0,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "医药",
@@ -2208,16 +4380,24 @@ window.WORK_DATA = {
         "vip_rate": 20.0,
         "has_job": 3,
         "job_rate": 30.0,
-        "jobs": 5
+        "jobs": 5,
+        "vip_jobs": 2,
+        "nonvip_jobs": 3,
+        "vip_has_job": 2,
+        "nonvip_has_job": 1
       },
       {
         "industry": "电动车",
         "total": 9,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 2,
-        "job_rate": 22.2,
-        "jobs": 2
+        "has_job": 1,
+        "job_rate": 11.1,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "服装",
@@ -2226,7 +4406,11 @@ window.WORK_DATA = {
         "vip_rate": 12.5,
         "has_job": 1,
         "job_rate": 12.5,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "眼镜",
@@ -2235,7 +4419,11 @@ window.WORK_DATA = {
         "vip_rate": 25.0,
         "has_job": 1,
         "job_rate": 12.5,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "塑胶制造",
@@ -2244,16 +4432,24 @@ window.WORK_DATA = {
         "vip_rate": 28.6,
         "has_job": 2,
         "job_rate": 28.6,
-        "jobs": 8
+        "jobs": 9,
+        "vip_jobs": 8,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "包装",
         "total": 6,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 0,
-        "job_rate": 0.0,
-        "jobs": 0
+        "has_job": 1,
+        "job_rate": 16.7,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "工程人力",
@@ -2262,7 +4458,11 @@ window.WORK_DATA = {
         "vip_rate": 16.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "金属制造",
@@ -2271,7 +4471,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 20.0,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "服装箱包",
@@ -2280,7 +4484,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "纸业",
@@ -2289,7 +4497,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "商贸科技",
@@ -2298,7 +4510,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "专业服务",
@@ -2307,7 +4523,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 25.0,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "机电制造",
@@ -2316,7 +4536,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 33.3,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "建筑环保",
@@ -2325,7 +4549,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "眼镜零售",
@@ -2334,7 +4562,11 @@ window.WORK_DATA = {
         "vip_rate": 66.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "仓储公用",
@@ -2343,7 +4575,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "传媒",
@@ -2352,7 +4588,11 @@ window.WORK_DATA = {
         "vip_rate": 100.0,
         "has_job": 1,
         "job_rate": 50.0,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 2,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "汽车租赁",
@@ -2361,7 +4601,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "法律咨询",
@@ -2370,7 +4614,11 @@ window.WORK_DATA = {
         "vip_rate": 50.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "水务",
@@ -2379,7 +4627,11 @@ window.WORK_DATA = {
         "vip_rate": 100.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "培训",
@@ -2388,7 +4640,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "彩票",
@@ -2397,7 +4653,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "保安服务",
@@ -2406,7 +4666,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "能源",
@@ -2415,36 +4679,65 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       }
     ],
     "怀远": [
       {
         "industry": "餐饮",
-        "total": 426,
-        "vip": 9,
-        "vip_rate": 2.1,
-        "has_job": 80,
-        "job_rate": 18.8,
-        "jobs": 106
+        "total": 432,
+        "vip": 10,
+        "vip_rate": 2.3,
+        "has_job": 82,
+        "job_rate": 19.0,
+        "jobs": 107,
+        "vip_jobs": 12,
+        "nonvip_jobs": 95,
+        "vip_has_job": 6,
+        "nonvip_has_job": 76
       },
       {
         "industry": "生活服务",
-        "total": 385,
+        "total": 391,
         "vip": 11,
-        "vip_rate": 2.9,
-        "has_job": 99,
-        "job_rate": 25.7,
-        "jobs": 121
+        "vip_rate": 2.8,
+        "has_job": 100,
+        "job_rate": 25.6,
+        "jobs": 121,
+        "vip_jobs": 10,
+        "nonvip_jobs": 111,
+        "vip_has_job": 6,
+        "nonvip_has_job": 94
       },
       {
         "industry": "零售商贸",
-        "total": 344,
-        "vip": 7,
-        "vip_rate": 2.0,
-        "has_job": 77,
-        "job_rate": 22.4,
-        "jobs": 92
+        "total": 348,
+        "vip": 8,
+        "vip_rate": 2.3,
+        "has_job": 76,
+        "job_rate": 21.8,
+        "jobs": 91,
+        "vip_jobs": 8,
+        "nonvip_jobs": 83,
+        "vip_has_job": 3,
+        "nonvip_has_job": 73
+      },
+      {
+        "industry": "纺织服装",
+        "total": 133,
+        "vip": 5,
+        "vip_rate": 3.8,
+        "has_job": 69,
+        "job_rate": 51.9,
+        "jobs": 104,
+        "vip_jobs": 20,
+        "nonvip_jobs": 84,
+        "vip_has_job": 5,
+        "nonvip_has_job": 64
       },
       {
         "industry": "休闲娱乐",
@@ -2453,34 +4746,37 @@ window.WORK_DATA = {
         "vip_rate": 3.0,
         "has_job": 26,
         "job_rate": 19.5,
-        "jobs": 31
-      },
-      {
-        "industry": "纺织服装",
-        "total": 131,
-        "vip": 5,
-        "vip_rate": 3.8,
-        "has_job": 68,
-        "job_rate": 51.9,
-        "jobs": 106
+        "jobs": 30,
+        "vip_jobs": 2,
+        "nonvip_jobs": 28,
+        "vip_has_job": 1,
+        "nonvip_has_job": 25
       },
       {
         "industry": "制造",
-        "total": 107,
-        "vip": 8,
-        "vip_rate": 7.5,
-        "has_job": 28,
-        "job_rate": 26.2,
-        "jobs": 59
+        "total": 109,
+        "vip": 9,
+        "vip_rate": 8.3,
+        "has_job": 31,
+        "job_rate": 28.4,
+        "jobs": 63,
+        "vip_jobs": 30,
+        "nonvip_jobs": 33,
+        "vip_has_job": 8,
+        "nonvip_has_job": 23
       },
       {
         "industry": "矿业建材",
-        "total": 78,
+        "total": 80,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 14,
-        "job_rate": 17.9,
-        "jobs": 15
+        "has_job": 16,
+        "job_rate": 20.0,
+        "jobs": 17,
+        "vip_jobs": 0,
+        "nonvip_jobs": 17,
+        "vip_has_job": 0,
+        "nonvip_has_job": 16
       },
       {
         "industry": "汽车",
@@ -2489,34 +4785,50 @@ window.WORK_DATA = {
         "vip_rate": 3.9,
         "has_job": 18,
         "job_rate": 23.7,
-        "jobs": 21
+        "jobs": 21,
+        "vip_jobs": 4,
+        "nonvip_jobs": 17,
+        "vip_has_job": 3,
+        "nonvip_has_job": 15
       },
       {
         "industry": "物流运输",
-        "total": 64,
+        "total": 65,
         "vip": 3,
-        "vip_rate": 4.7,
-        "has_job": 17,
-        "job_rate": 26.6,
-        "jobs": 25
+        "vip_rate": 4.6,
+        "has_job": 18,
+        "job_rate": 27.7,
+        "jobs": 25,
+        "vip_jobs": 6,
+        "nonvip_jobs": 19,
+        "vip_has_job": 2,
+        "nonvip_has_job": 16
       },
       {
         "industry": "教育培训",
-        "total": 60,
+        "total": 63,
         "vip": 1,
-        "vip_rate": 1.7,
-        "has_job": 8,
-        "job_rate": 13.3,
-        "jobs": 8
+        "vip_rate": 1.6,
+        "has_job": 9,
+        "job_rate": 14.3,
+        "jobs": 9,
+        "vip_jobs": 0,
+        "nonvip_jobs": 9,
+        "vip_has_job": 0,
+        "nonvip_has_job": 9
       },
       {
         "industry": "制造加工",
-        "total": 58,
+        "total": 59,
         "vip": 1,
         "vip_rate": 1.7,
-        "has_job": 13,
-        "job_rate": 22.4,
-        "jobs": 17
+        "has_job": 15,
+        "job_rate": 25.4,
+        "jobs": 20,
+        "vip_jobs": 2,
+        "nonvip_jobs": 18,
+        "vip_has_job": 1,
+        "nonvip_has_job": 14
       },
       {
         "industry": "科技互联网",
@@ -2525,7 +4837,11 @@ window.WORK_DATA = {
         "vip_rate": 7.1,
         "has_job": 9,
         "job_rate": 16.1,
-        "jobs": 11
+        "jobs": 11,
+        "vip_jobs": 3,
+        "nonvip_jobs": 8,
+        "vip_has_job": 2,
+        "nonvip_has_job": 7
       },
       {
         "industry": "新能源",
@@ -2534,16 +4850,24 @@ window.WORK_DATA = {
         "vip_rate": 2.1,
         "has_job": 6,
         "job_rate": 12.5,
-        "jobs": 8
+        "jobs": 8,
+        "vip_jobs": 1,
+        "nonvip_jobs": 7,
+        "vip_has_job": 1,
+        "nonvip_has_job": 5
       },
       {
         "industry": "酒旅住宿",
         "total": 43,
         "vip": 1,
         "vip_rate": 2.3,
-        "has_job": 9,
-        "job_rate": 20.9,
-        "jobs": 10
+        "has_job": 8,
+        "job_rate": 18.6,
+        "jobs": 9,
+        "vip_jobs": 1,
+        "nonvip_jobs": 8,
+        "vip_has_job": 1,
+        "nonvip_has_job": 7
       },
       {
         "industry": "工程建筑",
@@ -2552,25 +4876,37 @@ window.WORK_DATA = {
         "vip_rate": 2.3,
         "has_job": 5,
         "job_rate": 11.6,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 2,
+        "nonvip_jobs": 4,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "食品",
-        "total": 38,
+        "total": 39,
         "vip": 2,
-        "vip_rate": 5.3,
-        "has_job": 13,
-        "job_rate": 34.2,
-        "jobs": 20
+        "vip_rate": 5.1,
+        "has_job": 15,
+        "job_rate": 38.5,
+        "jobs": 22,
+        "vip_jobs": 5,
+        "nonvip_jobs": 17,
+        "vip_has_job": 2,
+        "nonvip_has_job": 13
       },
       {
         "industry": "制造装备",
         "total": 33,
         "vip": 2,
         "vip_rate": 6.1,
-        "has_job": 5,
-        "job_rate": 15.2,
-        "jobs": 10
+        "has_job": 4,
+        "job_rate": 12.1,
+        "jobs": 8,
+        "vip_jobs": 2,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "医疗健康",
@@ -2579,7 +4915,11 @@ window.WORK_DATA = {
         "vip_rate": 3.1,
         "has_job": 7,
         "job_rate": 21.9,
-        "jobs": 14
+        "jobs": 14,
+        "vip_jobs": 2,
+        "nonvip_jobs": 12,
+        "vip_has_job": 1,
+        "nonvip_has_job": 6
       },
       {
         "industry": "广告传媒",
@@ -2588,7 +4928,11 @@ window.WORK_DATA = {
         "vip_rate": 3.2,
         "has_job": 3,
         "job_rate": 9.7,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 1,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "托管/制造",
@@ -2597,7 +4941,11 @@ window.WORK_DATA = {
         "vip_rate": 7.1,
         "has_job": 5,
         "job_rate": 17.9,
-        "jobs": 7
+        "jobs": 6,
+        "vip_jobs": 2,
+        "nonvip_jobs": 4,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "房产中介",
@@ -2606,16 +4954,24 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 9,
         "job_rate": 32.1,
-        "jobs": 9
+        "jobs": 9,
+        "vip_jobs": 0,
+        "nonvip_jobs": 9,
+        "vip_has_job": 0,
+        "nonvip_has_job": 9
       },
       {
         "industry": "科技通讯",
         "total": 26,
         "vip": 1,
         "vip_rate": 3.8,
-        "has_job": 4,
-        "job_rate": 15.4,
-        "jobs": 6
+        "has_job": 3,
+        "job_rate": 11.5,
+        "jobs": 4,
+        "vip_jobs": 2,
+        "nonvip_jobs": 2,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "零售",
@@ -2624,7 +4980,11 @@ window.WORK_DATA = {
         "vip_rate": 12.0,
         "has_job": 4,
         "job_rate": 16.0,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 3,
+        "nonvip_jobs": 3,
+        "vip_has_job": 2,
+        "nonvip_has_job": 2
       },
       {
         "industry": "文旅传媒",
@@ -2633,7 +4993,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "商贸科技",
@@ -2642,7 +5006,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "科技工程",
@@ -2651,7 +5019,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 2,
         "job_rate": 12.5,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "包装",
@@ -2660,7 +5032,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "家居工艺",
@@ -2669,7 +5045,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 2,
         "job_rate": 16.7,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "物业劳务",
@@ -2678,7 +5058,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 1,
         "job_rate": 9.1,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "通信供应链",
@@ -2687,7 +5071,11 @@ window.WORK_DATA = {
         "vip_rate": 22.2,
         "has_job": 3,
         "job_rate": 33.3,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 1,
+        "nonvip_jobs": 3,
+        "vip_has_job": 1,
+        "nonvip_has_job": 2
       },
       {
         "industry": "金属制造",
@@ -2696,7 +5084,11 @@ window.WORK_DATA = {
         "vip_rate": 16.7,
         "has_job": 1,
         "job_rate": 16.7,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 3,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "建筑环保",
@@ -2705,7 +5097,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "工程人力",
@@ -2714,7 +5110,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "机电制造",
@@ -2723,7 +5123,11 @@ window.WORK_DATA = {
         "vip_rate": 20.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "专业服务",
@@ -2732,7 +5136,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "其他",
@@ -2741,7 +5149,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "仓储公用",
@@ -2750,7 +5162,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "科技电商",
@@ -2759,36 +5175,52 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       }
     ],
     "固镇": [
       {
         "industry": "餐饮",
-        "total": 601,
+        "total": 606,
         "vip": 8,
         "vip_rate": 1.3,
-        "has_job": 48,
-        "job_rate": 8.0,
-        "jobs": 55
+        "has_job": 56,
+        "job_rate": 9.2,
+        "jobs": 62,
+        "vip_jobs": 3,
+        "nonvip_jobs": 59,
+        "vip_has_job": 1,
+        "nonvip_has_job": 55
       },
       {
         "industry": "生活服务",
-        "total": 303,
+        "total": 305,
         "vip": 7,
         "vip_rate": 2.3,
-        "has_job": 65,
-        "job_rate": 21.5,
-        "jobs": 78
+        "has_job": 67,
+        "job_rate": 22.0,
+        "jobs": 81,
+        "vip_jobs": 6,
+        "nonvip_jobs": 75,
+        "vip_has_job": 2,
+        "nonvip_has_job": 65
       },
       {
         "industry": "零售商贸",
-        "total": 222,
+        "total": 224,
         "vip": 6,
         "vip_rate": 2.7,
-        "has_job": 43,
-        "job_rate": 19.4,
-        "jobs": 45
+        "has_job": 45,
+        "job_rate": 20.1,
+        "jobs": 48,
+        "vip_jobs": 4,
+        "nonvip_jobs": 44,
+        "vip_has_job": 4,
+        "nonvip_has_job": 41
       },
       {
         "industry": "托管/制造",
@@ -2797,25 +5229,37 @@ window.WORK_DATA = {
         "vip_rate": 1.0,
         "has_job": 3,
         "job_rate": 1.5,
-        "jobs": 3
+        "jobs": 3,
+        "vip_jobs": 0,
+        "nonvip_jobs": 3,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "休闲娱乐",
         "total": 141,
         "vip": 4,
         "vip_rate": 2.8,
-        "has_job": 21,
-        "job_rate": 14.9,
-        "jobs": 27
+        "has_job": 20,
+        "job_rate": 14.2,
+        "jobs": 26,
+        "vip_jobs": 2,
+        "nonvip_jobs": 24,
+        "vip_has_job": 1,
+        "nonvip_has_job": 19
       },
       {
         "industry": "教育培训",
-        "total": 138,
-        "vip": 2,
-        "vip_rate": 1.4,
+        "total": 139,
+        "vip": 3,
+        "vip_rate": 2.2,
         "has_job": 22,
-        "job_rate": 15.9,
-        "jobs": 25
+        "job_rate": 15.8,
+        "jobs": 25,
+        "vip_jobs": 3,
+        "nonvip_jobs": 22,
+        "vip_has_job": 2,
+        "nonvip_has_job": 20
       },
       {
         "industry": "纺织服装",
@@ -2824,25 +5268,37 @@ window.WORK_DATA = {
         "vip_rate": 3.7,
         "has_job": 61,
         "job_rate": 45.2,
-        "jobs": 81
+        "jobs": 82,
+        "vip_jobs": 19,
+        "nonvip_jobs": 63,
+        "vip_has_job": 4,
+        "nonvip_has_job": 57
       },
       {
         "industry": "矿业建材",
-        "total": 107,
+        "total": 108,
         "vip": 3,
         "vip_rate": 2.8,
-        "has_job": 16,
-        "job_rate": 15.0,
-        "jobs": 19
+        "has_job": 17,
+        "job_rate": 15.7,
+        "jobs": 21,
+        "vip_jobs": 2,
+        "nonvip_jobs": 19,
+        "vip_has_job": 1,
+        "nonvip_has_job": 16
       },
       {
         "industry": "物流运输",
         "total": 79,
         "vip": 3,
         "vip_rate": 3.8,
-        "has_job": 6,
-        "job_rate": 7.6,
-        "jobs": 6
+        "has_job": 4,
+        "job_rate": 5.1,
+        "jobs": 4,
+        "vip_jobs": 1,
+        "nonvip_jobs": 3,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "科技互联网",
@@ -2851,7 +5307,24 @@ window.WORK_DATA = {
         "vip_rate": 6.3,
         "has_job": 6,
         "job_rate": 9.5,
-        "jobs": 9
+        "jobs": 10,
+        "vip_jobs": 6,
+        "nonvip_jobs": 4,
+        "vip_has_job": 3,
+        "nonvip_has_job": 3
+      },
+      {
+        "industry": "新能源",
+        "total": 56,
+        "vip": 3,
+        "vip_rate": 5.4,
+        "has_job": 8,
+        "job_rate": 14.3,
+        "jobs": 13,
+        "vip_jobs": 2,
+        "nonvip_jobs": 11,
+        "vip_has_job": 1,
+        "nonvip_has_job": 7
       },
       {
         "industry": "食品",
@@ -2860,52 +5333,63 @@ window.WORK_DATA = {
         "vip_rate": 1.8,
         "has_job": 6,
         "job_rate": 10.9,
-        "jobs": 7
-      },
-      {
-        "industry": "新能源",
-        "total": 55,
-        "vip": 3,
-        "vip_rate": 5.5,
-        "has_job": 7,
-        "job_rate": 12.7,
-        "jobs": 11
+        "jobs": 7,
+        "vip_jobs": 0,
+        "nonvip_jobs": 7,
+        "vip_has_job": 0,
+        "nonvip_has_job": 6
       },
       {
         "industry": "汽车",
-        "total": 47,
+        "total": 48,
         "vip": 3,
-        "vip_rate": 6.4,
-        "has_job": 12,
-        "job_rate": 25.5,
-        "jobs": 16
+        "vip_rate": 6.2,
+        "has_job": 13,
+        "job_rate": 27.1,
+        "jobs": 17,
+        "vip_jobs": 4,
+        "nonvip_jobs": 13,
+        "vip_has_job": 1,
+        "nonvip_has_job": 12
       },
       {
         "industry": "制造",
         "total": 45,
         "vip": 2,
         "vip_rate": 4.4,
-        "has_job": 15,
-        "job_rate": 33.3,
-        "jobs": 24
+        "has_job": 14,
+        "job_rate": 31.1,
+        "jobs": 23,
+        "vip_jobs": 8,
+        "nonvip_jobs": 15,
+        "vip_has_job": 2,
+        "nonvip_has_job": 12
+      },
+      {
+        "industry": "房产中介",
+        "total": 35,
+        "vip": 1,
+        "vip_rate": 2.9,
+        "has_job": 12,
+        "job_rate": 34.3,
+        "jobs": 12,
+        "vip_jobs": 0,
+        "nonvip_jobs": 12,
+        "vip_has_job": 0,
+        "nonvip_has_job": 12
       },
       {
         "industry": "制造装备",
         "total": 34,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 10,
-        "job_rate": 29.4,
-        "jobs": 13
-      },
-      {
-        "industry": "房产中介",
-        "total": 34,
-        "vip": 1,
-        "vip_rate": 2.9,
-        "has_job": 11,
-        "job_rate": 32.4,
-        "jobs": 11
+        "has_job": 9,
+        "job_rate": 26.5,
+        "jobs": 11,
+        "vip_jobs": 0,
+        "nonvip_jobs": 11,
+        "vip_has_job": 0,
+        "nonvip_has_job": 9
       },
       {
         "industry": "酒旅住宿",
@@ -2914,25 +5398,37 @@ window.WORK_DATA = {
         "vip_rate": 3.0,
         "has_job": 7,
         "job_rate": 21.2,
-        "jobs": 7
+        "jobs": 7,
+        "vip_jobs": 1,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 6
       },
       {
         "industry": "零售",
         "total": 31,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 9,
-        "job_rate": 29.0,
-        "jobs": 12
+        "has_job": 8,
+        "job_rate": 25.8,
+        "jobs": 9,
+        "vip_jobs": 0,
+        "nonvip_jobs": 9,
+        "vip_has_job": 0,
+        "nonvip_has_job": 8
       },
       {
         "industry": "工程人力",
         "total": 27,
         "vip": 0,
         "vip_rate": 0.0,
-        "has_job": 4,
-        "job_rate": 14.8,
-        "jobs": 5
+        "has_job": 3,
+        "job_rate": 11.1,
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 3
       },
       {
         "industry": "医疗健康",
@@ -2941,7 +5437,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 4,
         "job_rate": 16.0,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 0,
+        "nonvip_jobs": 4,
+        "vip_has_job": 0,
+        "nonvip_has_job": 4
       },
       {
         "industry": "通信供应链",
@@ -2950,16 +5450,24 @@ window.WORK_DATA = {
         "vip_rate": 4.2,
         "has_job": 4,
         "job_rate": 16.7,
-        "jobs": 6
+        "jobs": 6,
+        "vip_jobs": 1,
+        "nonvip_jobs": 5,
+        "vip_has_job": 1,
+        "nonvip_has_job": 3
       },
       {
         "industry": "制造加工",
-        "total": 22,
+        "total": 23,
         "vip": 1,
-        "vip_rate": 4.5,
-        "has_job": 4,
-        "job_rate": 18.2,
-        "jobs": 4
+        "vip_rate": 4.3,
+        "has_job": 5,
+        "job_rate": 21.7,
+        "jobs": 7,
+        "vip_jobs": 1,
+        "nonvip_jobs": 6,
+        "vip_has_job": 1,
+        "nonvip_has_job": 4
       },
       {
         "industry": "工程建筑",
@@ -2968,7 +5476,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 6,
         "job_rate": 28.6,
-        "jobs": 9
+        "jobs": 9,
+        "vip_jobs": 0,
+        "nonvip_jobs": 9,
+        "vip_has_job": 0,
+        "nonvip_has_job": 6
       },
       {
         "industry": "科技通讯",
@@ -2977,7 +5489,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 2,
         "job_rate": 9.5,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "科技工程",
@@ -2986,7 +5502,24 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 5,
         "job_rate": 29.4,
-        "jobs": 5
+        "jobs": 5,
+        "vip_jobs": 0,
+        "nonvip_jobs": 5,
+        "vip_has_job": 0,
+        "nonvip_has_job": 5
+      },
+      {
+        "industry": "综合",
+        "total": 15,
+        "vip": 0,
+        "vip_rate": 0.0,
+        "has_job": 1,
+        "job_rate": 6.7,
+        "jobs": 1,
+        "vip_jobs": 0,
+        "nonvip_jobs": 1,
+        "vip_has_job": 0,
+        "nonvip_has_job": 1
       },
       {
         "industry": "广告传媒",
@@ -2995,16 +5528,11 @@ window.WORK_DATA = {
         "vip_rate": 6.7,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
-      },
-      {
-        "industry": "综合",
-        "total": 14,
-        "vip": 0,
-        "vip_rate": 0.0,
-        "has_job": 2,
-        "job_rate": 14.3,
-        "jobs": 2
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "包装",
@@ -3013,7 +5541,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 2,
         "job_rate": 15.4,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "文旅传媒",
@@ -3022,7 +5554,11 @@ window.WORK_DATA = {
         "vip_rate": 25.0,
         "has_job": 2,
         "job_rate": 16.7,
-        "jobs": 4
+        "jobs": 4,
+        "vip_jobs": 1,
+        "nonvip_jobs": 3,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "家居工艺",
@@ -3031,7 +5567,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 2,
         "job_rate": 18.2,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 0,
+        "nonvip_jobs": 2,
+        "vip_has_job": 0,
+        "nonvip_has_job": 2
       },
       {
         "industry": "机电制造",
@@ -3040,7 +5580,11 @@ window.WORK_DATA = {
         "vip_rate": 12.5,
         "has_job": 1,
         "job_rate": 12.5,
-        "jobs": 1
+        "jobs": 1,
+        "vip_jobs": 1,
+        "nonvip_jobs": 0,
+        "vip_has_job": 1,
+        "nonvip_has_job": 0
       },
       {
         "industry": "科技电商",
@@ -3049,7 +5593,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "物业劳务",
@@ -3058,7 +5606,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "商贸科技",
@@ -3067,7 +5619,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "汽车服务",
@@ -3076,7 +5632,11 @@ window.WORK_DATA = {
         "vip_rate": 33.3,
         "has_job": 2,
         "job_rate": 66.7,
-        "jobs": 2
+        "jobs": 2,
+        "vip_jobs": 1,
+        "nonvip_jobs": 1,
+        "vip_has_job": 1,
+        "nonvip_has_job": 1
       },
       {
         "industry": "其他",
@@ -3085,7 +5645,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "电竞传媒",
@@ -3094,7 +5658,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "建筑环保",
@@ -3103,7 +5671,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "专业服务",
@@ -3112,7 +5684,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       },
       {
         "industry": "仓储公用",
@@ -3121,7 +5697,11 @@ window.WORK_DATA = {
         "vip_rate": 0.0,
         "has_job": 0,
         "job_rate": 0.0,
-        "jobs": 0
+        "jobs": 0,
+        "vip_jobs": 0,
+        "nonvip_jobs": 0,
+        "vip_has_job": 0,
+        "nonvip_has_job": 0
       }
     ]
   }
@@ -3130,7 +5710,7 @@ window.WORK_DATA = {
 
 // ============ 渲染逻辑：消费 window.WORK_DATA ============
 const WD = window.WORK_DATA || { as_of: '', sites: {}, industry: {} };
-const SITES = Object.keys(WD.sites);
+const SITES = ['凤阳', '桐城', '忻州', '界首', '涡阳', '怀远', '固镇'];
 const C = { blue: '#378ADD', teal: '#1D9E75', coral: '#D85A30', gray: '#888780',
             green: '#639922', purple: '#7F77DD', pink: '#D4537E', amber: '#FAC775', red: '#E24B4B',
             lightBlue: '#7FBFEE', coldBlue: '#B0C4DE' };
@@ -3216,93 +5796,44 @@ new Chart(document.getElementById('chartDuration'), {
     plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } } }
 });
 
-// 7. 滚动7天 vs 月度全量 快速激活对比
-new Chart(document.getElementById('chartRollingCompare'), {
+// 5. 新增企业（总量 vs 人均）
+const newComp = SITES.map(s => WD.sites[s].new_companies || 0);
+const newCompPerCap = SITES.map((s, i) => hc[i] ? Math.round((WD.sites[s].new_companies || 0) / hc[i] * 10) / 10 : 0);
+new Chart(document.getElementById('chartNewCompanies'), {
   type: 'bar',
   data: {
-    labels: SITES,
+    labels: siteLabels,
     datasets: [
-      { label: '月度全量', data: SITES.map(s => { const a = WD.sites[s].activation; return a.fast + a.slow + a.wake; }), backgroundColor: C.blue, borderRadius: 3 },
-      { label: '滚动7天', data: SITES.map(s => { const r = WD.sites[s].rolling; return r.fast + r.slow + r.wake; }), backgroundColor: C.lightBlue, borderRadius: 3 }
+      { label: '新增企业总量(家)', data: newComp, backgroundColor: '#3EAF7C', borderRadius: 3 },
+      { label: '人均新增(家)', data: newCompPerCap, backgroundColor: '#5AC8FA', borderRadius: 3 }
     ]
   },
   options: { ...baseOpts(false),
     plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } } }
 });
 
-// 8. 滚动7天三档堆叠
-new Chart(document.getElementById('chartRollingStack'), {
+// 6. 新增岗位（总量 vs 人均）
+const newJobs = SITES.map(s => {
+  const a = WD.sites[s].activation || {};
+  return (a.fast || 0) + (a.slow || 0) + (a.wake || 0);
+});
+const newJobsPerCap = SITES.map((s, i) => {
+  const a = WD.sites[s].activation || {};
+  const total = (a.fast || 0) + (a.slow || 0) + (a.wake || 0);
+  return hc[i] ? Math.round(total / hc[i] * 10) / 10 : 0;
+});
+new Chart(document.getElementById('chartNewJobs'), {
   type: 'bar',
   data: {
-    labels: SITES,
+    labels: siteLabels,
     datasets: [
-      { label: '快速激活', data: SITES.map(s => WD.sites[s].rolling.fast), backgroundColor: C.blue, borderRadius: 2 },
-      { label: '慢激活', data: SITES.map(s => WD.sites[s].rolling.slow), backgroundColor: C.amber, borderRadius: 2 },
-      { label: '沉睡唤醒', data: SITES.map(s => WD.sites[s].rolling.wake), backgroundColor: C.coral, borderRadius: 2 }
+      { label: '新增岗位总量(个)', data: newJobs, backgroundColor: '#7F77DD', borderRadius: 3 },
+      { label: '人均新增(个)', data: newJobsPerCap, backgroundColor: '#D4537E', borderRadius: 3 }
     ]
   },
-  options: baseOpts(true)
+  options: { ...baseOpts(false),
+    plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } } }
 });
-
-// 滚动7天卡片
-document.getElementById('rollingGrid').innerHTML = SITES.map(s => {
-  const r = WD.sites[s].rolling;
-  return '<div class="rolling-card"><div class="site-name">' + s + '</div><div class="rolling-nums">' +
-    '<div><div class="rolling-num" style="color:#378ADD;">' + r.fast + '</div><div class="rolling-lbl">快速</div></div>' +
-    '<div><div class="rolling-num" style="color:#FAC775;">' + r.slow + '</div><div class="rolling-lbl">慢激活</div></div>' +
-    '<div><div class="rolling-num" style="color:#D85A30;">' + r.wake + '</div><div class="rolling-lbl">唤醒</div></div>' +
-    '</div></div>';
-}).join('');
-
-// 岗位流动卡片 + siteFlow 序列
-const siteFlow = {};
-document.getElementById('jobsGrid').innerHTML = SITES.map(s => {
-  const j = WD.sites[s].jobsFlow;
-  const daily = WD.sites[s].jobsFlowDaily;
-  if (daily) {
-    siteFlow[s] = { days: daily.days, onShelf: daily.onShelf, fast: daily.fast, slow: daily.slow, wake: daily.wake };
-  } else {
-    siteFlow[s] = { days: [WD.as_of || '今日'], onShelf: [j.on_shelf], fast: [j.fast], slow: [j.slow], wake: [j.wake] };
-  }
-  return '<div class="rolling-card" onclick="showSiteDetail(\'' + s + '\')" style="cursor:pointer;">' +
-    '<div class="site-name">' + s + '</div>' +
-    '<div style="font-size:24px; font-weight:600; color:#3EAF7C; margin:8px 0 4px;">' + j.on_shelf + '</div>' +
-    '<div style="font-size:11px; color:#666;">在架岗位</div>' +
-    '<div style="font-size:13px; color:#378ADD; margin-top:8px;">+' + j.new_today + ' 今日</div>' +
-    '<div style="font-size:10px; color:#999; margin-top:4px;">快' + j.fast + ' / 慢' + j.slow + ' / 唤' + j.wake + '</div>' +
-    '</div>';
-}).join('');
-
-function showSiteDetail(site) {
-  document.getElementById('siteDetailArea').style.display = 'block';
-  document.getElementById('detailSiteTitle').textContent = site + ' · 月度岗位流动';
-  const data = siteFlow[site];
-  if (!data) return;
-  const labels = data.days;
-  if (window._siteDetailChart) window._siteDetailChart.destroy();
-  window._siteDetailChart = new Chart(document.getElementById('chartSiteDetail'), {
-    data: {
-      labels: labels,
-      datasets: [
-        { type: 'line', label: '在架总量', data: data.onShelf, borderColor: C.coral, backgroundColor: C.coral, tension: 0.2, pointRadius: 4, yAxisID: 'y', borderWidth: 2 },
-        { type: 'bar', label: '快速激活', data: data.fast, backgroundColor: C.blue, stack: 's', borderRadius: 2 },
-        { type: 'bar', label: '慢激活', data: data.slow, backgroundColor: C.amber, stack: 's', borderRadius: 2 },
-        { type: 'bar', label: '沉睡唤醒', data: data.wake, backgroundColor: C.lightBlue, stack: 's', borderRadius: 2 }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } },
-      scales: {
-        x: { grid: { display: false } },
-        y: { beginAtZero: true, grid: { color: '#f0f0f2' }, position: 'left', title: { display: true, text: '岗位数' } }
-      }
-    }
-  });
-}
-function hideSiteDetail() {
-  document.getElementById('siteDetailArea').style.display = 'none';
-}
 
 // 行业成交分析
 const industryData = WD.industry || {};
@@ -3325,40 +5856,46 @@ function renderIndustry() {
   const rates = rows.map(r => r.vip_rate);
   const hasJobs = rows.map(r => r.has_job);
   const vips = rows.map(r => r.vip);
+  const jobs = rows.map(r => r.jobs);
+  const vipHJ = rows.map(r => r.vip_has_job);
+  const nonvipHJ = rows.map(r => r.nonvip_has_job);
+  // y 轴长名截断为短展示，tooltip 显示全名
+  const shortLabel = l => l.length > 8 ? l.slice(0, 7) + '…' : l;
   if (_chartRate) _chartRate.destroy();
   _chartRate = new Chart(document.getElementById('chartIndustryRate'), {
     type: 'bar',
     data: { labels: labels, datasets: [{ data: rates, backgroundColor: rates.map(v => v >= 25 ? C.teal : v >= 15 ? C.blue : v >= 8 ? C.amber : C.red), borderRadius: 3 }] },
     options: {
       responsive: true, maintainAspectRatio: false, indexAxis: 'y',
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '成交占比: ' + ctx.raw + '%' } } },
-      scales: { x: { beginAtZero: true, grid: { color: '#f0f0f2' }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false } } }
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: ctx => ctx[0].label, label: ctx => '成交占比: ' + ctx.raw + '%' } } },
+      scales: { x: { beginAtZero: true, grid: { color: '#f0f0f2' }, ticks: { callback: v => v + '%' } },
+                y: { grid: { display: false }, ticks: { callback: function(v) { return shortLabel(labels[v]); }, font: { size: 11 } } } }
     }
   });
   if (_chartJob) _chartJob.destroy();
   _chartJob = new Chart(document.getElementById('chartIndustryJob'), {
     type: 'bar',
     data: { labels: labels, datasets: [
-      { label: '有岗企业', data: hasJobs, backgroundColor: C.amber, borderRadius: 2 },
-      { label: '成交会员', data: vips, backgroundColor: C.blue, borderRadius: 2 }
+      { label: '会员在招', data: vipHJ, backgroundColor: C.blue, borderRadius: 2 },
+      { label: '非会员在招', data: nonvipHJ, backgroundColor: C.amber, borderRadius: 2 }
     ] },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } } },
-      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f0f0f2' } } }
+      plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, padding: 12 } }, tooltip: { callbacks: { title: ctx => ctx[0].label, label: ctx => ctx.dataset.label + '：' + ctx.raw + ' 家' } } },
+      scales: { x: { grid: { display: false }, ticks: { callback: function(v) { return shortLabel(labels[v]); }, font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: '#f0f0f2' } } }
     }
   });
-  const opps = rows.filter(r => r.has_job >= 5 && r.vip_rate < 15).sort((a, b) => a.vip_rate - b.vip_rate);
+  const opps = rows.filter(r => r.total > 0 && r.nonvip_has_job >= 10 && r.nonvip_has_job > r.vip_has_job).sort((a, b) => b.nonvip_has_job - a.nonvip_has_job);
   const insight = document.getElementById('industryInsight');
   if (opps.length === 0) {
-    insight.innerHTML = '<strong>' + industrySite + ' 暂无「有岗但成交占比<15%」的行业</strong>——各行业转化相对均衡，或已进入存量经营阶段。';
+    insight.innerHTML = '<strong>' + industrySite + ' 暂无「非会员在招企业＞会员在招企业」的 13 大类</strong>——在招企业主要由会员贡献，转化覆盖较充分。';
   } else {
-    const top = opps.slice(0, 3).map(r => r.industry + '(' + r.vip_rate + '%)').join('、');
+    const top = opps.slice(0, 3).map(r => r.industry + '(非会员' + r.nonvip_has_job + '/会员' + r.vip_has_job + ')').join('、');
     const worst = opps[0];
-    insight.innerHTML = '<strong>' + industrySite + ' 的机会行业（有岗但成交占比低）：</strong>' + top + '。' +
-      '最典型的是「' + worst.industry + '」——注册 ' + worst.total + ' 家、有 ' + worst.has_job +
-      ' 家在真实招人（' + worst.jobs + ' 个岗位），但成交仅 ' + worst.vip + ' 家（' + worst.vip_rate +
-      '%）。<strong>有需求但没拿下，这是销售最该聚焦的行业。</strong>';
+    insight.innerHTML = '<strong>' + industrySite + ' 的未转化在招大类（非会员在招企业多于会员）：</strong>' + top + '。' +
+      '最典型的是「' + worst.industry + '」——在招企业共 ' + worst.has_job + ' 家，其中非会员 ' + worst.nonvip_has_job +
+      ' 家、会员仅 ' + worst.vip_has_job + ' 家。<strong>这些在招需求还没转化成会员，是销售最该切入的大类。</strong>';
   }
 }
 
@@ -3380,7 +5917,6 @@ function renderTable() {
       '<td>' + d.new_companies + '</td>' +
       '<td>' + act.fast + ' / ' + act.slow + ' / <span class="highlight-flag">' + act.wake + '</span></td>' +
       '<td><span class="highlight-good">' + pool.hot + '</span> / ' + pool.warm + ' / ' + pool.cold + '</td>' +
-      '<td>' + rol.fast + ' / ' + rol.slow + ' / ' + rol.wake + '</td>' +
     '</tr>';
   }).join('');
 }
@@ -3394,6 +5930,64 @@ function renderTable() {
 renderIndustryTabs();
 renderIndustry();
 renderTable();
+
+// 7. 客户跟进次数链路（1次/2次/3次/4+次，按站点横向条形）
+(function renderFollowDistChain() {
+  const box = document.getElementById('chainRows');
+  if (!box) return;
+  // 找出最大 1 次跟进数作为宽度基准
+  const f1All = SITES.map(s => WD.sites[s].followDist?.f1 || 0);
+  const maxF1 = Math.max.apply(null, f1All) || 1;
+
+  box.innerHTML = SITES.map(s => {
+    const f = WD.sites[s].followDist || {};
+    const f1 = f.f1 || 0, f2 = f.f2 || 0, f3 = f.f3 || 0, f4 = f.f4plus || 0;
+    const tot = f1 + f2 + f3 + f4;
+    if (tot === 0) {
+      return '<div class="chain-row">' +
+        '<div class="chain-name">' + s + '</div>' +
+        '<div class="chain-site"></div>' +
+        '<div class="chain-bar"><div style="color:#999; font-size:12px; padding:6px 0;">待回填</div></div>' +
+      '</div>';
+    }
+    // 每段宽度 = (该档 / maxF1) * 100%
+    const w1 = (f1 / maxF1 * 100).toFixed(1);
+    const w2 = (f2 / maxF1 * 100).toFixed(1);
+    const w3 = (f3 / maxF1 * 100).toFixed(1);
+    const w4 = (f4 / maxF1 * 100).toFixed(1);
+    // 占比 = 该档 / 该站总被跟
+    const p1 = (f1 / tot * 100).toFixed(1);
+    const p2 = (f2 / tot * 100).toFixed(1);
+    const p3 = (f3 / tot * 100).toFixed(1);
+    const p4 = (f4 / tot * 100).toFixed(1);
+    return '<div class="chain-row">' +
+      '<div class="chain-name">' + s + '</div>' +
+      '<div class="chain-site" style="font-weight:600; color:#1d1d1f;">' + tot + '</div>' +
+      '<div class="chain-bar">' +
+        '<div class="chain-cell" style="flex:1; min-width:120px;">' +
+          '<div class="chain-bar-fill step1" style="width:' + w1 + '%;"></div>' +
+          '<span class="chain-cell-label"><b>' + f1 + '</b><span class="pct">' + p1 + '%</span></span>' +
+        '</div>' +
+        '<div class="chain-arrow">→</div>' +
+        '<div class="chain-cell">' +
+          '<div class="chain-bar-fill step2" style="width:' + (parseFloat(w2)*3) + 'px;"></div>' +
+          '<span class="chain-cell-label"><b>' + f2 + '</b><span class="pct">' + p2 + '%</span></span>' +
+        '</div>' +
+        '<div class="chain-arrow">→</div>' +
+        '<div class="chain-cell">' +
+          '<div class="chain-bar-fill step3" style="width:' + (parseFloat(w3)*3) + 'px;"></div>' +
+          '<span class="chain-cell-label"><b>' + f3 + '</b><span class="pct">' + p3 + '%</span></span>' +
+        '</div>' +
+        '<div class="chain-arrow">→</div>' +
+        '<div class="chain-cell">' +
+          '<div class="chain-bar-fill step4" style="width:' + (parseFloat(w4)*3) + 'px;"></div>' +
+          '<span class="chain-cell-label"><b>' + f4 + '</b><span class="pct">' + p4 + '%</span></span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+})();
+
 
 </script>
 </body>

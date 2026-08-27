@@ -1,221 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head><meta charset="UTF-8"><title>站点分层指标 · 最终版</title>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>分层指标板块（运营实时版）· 2026-08（1日~24日）</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    background: #f1f5f9;
-    color: #0f172a;
-    min-height: 100vh;
-    padding: 24px 20px 48px;
-  }
-  .container { max-width: 1240px; margin:0 auto; }
-
-  /* 头部 */
-  header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:12px; }
-  header h1 { font-size:22px; font-weight:700; }
-  header h1 small { font-size:13px; font-weight:400; color:#64748b; margin-left:10px; }
-  header .meta { font-size:12px; color:#64748b; text-align:right; line-height:1.7; }
-
-  /* Tab */
-  .tabs { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
-  .tab {
-    padding:8px 18px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;
-    font-size:14px; color:#475569; cursor:pointer; transition:all .15s; font-weight:500;
-  }
-  .tab:hover { border-color:#2563eb; color:#2563eb; }
-  .tab.active { background:#2563eb; color:#fff; border-color:#2563eb; }
-
-  /* KPI */
-  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
-  .kpi {
-    background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px;
-    box-shadow: 0 1px 3px rgba(15,23,42,.04);
-  }
-  .kpi .l { font-size:12px; color:#64748b; }
-  .kpi .v { font-size:26px; font-weight:700; margin-top:6px; font-variant-numeric:tabular-nums; }
-  .kpi .v.red { color:#dc2626; }
-  .kpi .v.green { color:#16a34a; }
-  .kpi .v.blue { color:#2563eb; }
-  .kpi .v.small { font-size:20px; }
-  .kpi .h { font-size:11px; color:#94a3b8; margin-top:4px; }
-
-  /* 站点卡片 */
-  .site-cards { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
-  .site-card {
-    background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;
-    border-top:3px solid #2563eb; box-shadow:0 1px 3px rgba(15,23,42,.04);
-  }
-  .site-card .name { font-size:15px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
-  .site-card .badge { font-size:11px; padding:2px 8px; border-radius:99px; font-weight:500; }
-  .badge.green { background:#dcfce7; color:#15803d; }
-  .badge.red { background:#fee2e2; color:#b91c1c; }
-  .badge.gray { background:#f1f5f9; color:#64748b; }
-  .site-card .exp { font-size:22px; font-weight:700; margin-top:10px; font-variant-numeric:tabular-nums; }
-  .site-card .exp .u { font-size:11px; color:#94a3b8; font-weight:400; }
-  .site-card .row { display:flex; justify-content:space-between; font-size:12px; margin-top:6px; color:#64748b; }
-  .site-card .row b { color:#0f172a; font-variant-numeric:tabular-nums; }
-  .site-card .hr { font-size:12px; margin-top:8px; color:#64748b; }
-  .site-card .hr b { color:#475569; }
-  .site-card .biz { font-size:11px; margin-top:10px; padding-top:8px; border-top:1px dashed #e2e8f0; color:#64748b; line-height:1.8; }
-  .site-card .biz b { color:#0f172a; font-variant-numeric:tabular-nums; }
-
-  /* 卡片通用 */
-  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(15,23,42,.04); }
-  .card h2 { font-size:15px; font-weight:600; margin-bottom:2px; }
-  .card .desc { font-size:12px; color:#94a3b8; margin-bottom:10px; }
-  .chart { width:100%; }
-  .grid { display:grid; gap:14px; margin-bottom:14px; }
-  .grid-2 { grid-template-columns: 3fr 2fr; }
-  .grid-2eq { grid-template-columns: 1fr 1fr; }
-
-  /* 表格 */
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { padding:8px 10px; text-align:right; border-bottom:1px solid #f1f5f9; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  th:first-child, td:first-child { text-align:left; }
-  thead th { background:#f8fafc; color:#64748b; font-weight:500; font-size:12px; position:sticky; top:0; }
-  td.total, th.total { font-weight:700; color:#0f172a; }
-  tr.sumrow td { background:#f8fafc; font-weight:700; }
-  .pct { color:#94a3b8; font-size:11px; }
-  .table-wrap { overflow-x:auto; max-height:420px; overflow-y:auto; }
-  td.good { color:#16a34a; font-weight:600; }
-  td.bad { color:#dc2626; font-weight:600; }
-
-  .section-title { font-size:14px; font-weight:700; color:#475569; margin:22px 0 12px; display:flex; align-items:center; gap:8px; }
-  .section-title::before { content:''; width:4px; height:16px; background:#2563eb; border-radius:2px; }
-
-  /* 分层指标（按站点成熟度） */
-  .tier { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.04); margin-bottom:14px; }
-  .tier-head { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; }
-  .tier-dot { width:9px; height:9px; border-radius:50%; flex:none; }
-  .tier-name { font-size:14px; font-weight:700; color:#0f172a; }
-  .tier-tag { font-size:11px; padding:2px 9px; border-radius:99px; font-weight:600; }
-  .tier-sites { font-size:12px; color:#64748b; }
-  .tier-focus { margin-left:auto; font-size:12px; color:#475569; line-height:1.5; max-width:60%; text-align:right; }
-  .tier-body { padding:4px 14px 12px; }
-  .tier table th, .tier table td { padding:7px 10px; }
-  .tier table th.hl { background:#eff6ff; color:#1d4ed8; }
-  .tier table td.hl { background:#eff6ff; color:#1d4ed8; font-weight:700; }
-  .tier table th.todo { color:#b45309; }
-  .tier table td.todo { color:#b45309; font-style:italic; }
-  @media (max-width:1000px){ .tier-focus{ max-width:100%; margin-left:0; text-align:left; flex-basis:100%; } }
-
-  footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:20px; }
-
-  .hidden { display:none !important; }
-  @media (max-width: 1000px) {
-    .kpi-row { grid-template-columns: repeat(2,1fr); }
-    .site-cards { grid-template-columns: repeat(2,1fr); }
-    .grid-2, .grid-2eq { grid-template-columns: 1fr; }
-  }
-
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#f1f5f9; margin:0; padding:24px; }
-.preview-only { max-width:1100px; margin:0 auto; }
-.preview-only h1 { font-size:18px; color:#1e293b; margin-bottom:16px; }
-.preview-only .note { font-size:12px; color:#64748b; margin-bottom:20px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; }
-.preview-only .stamp { display:inline-block; background:#dcfce7; color:#15803d; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; margin-left:8px; }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#1f2937;padding:24px;}
+.wrap{max-width:1280px;margin:0 auto;}
+h1{font-size:22px;margin-bottom:4px;}
+.sub{color:#64748b;font-size:13px;margin-bottom:6px;}
+.note{background:#fffbeb;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;font-size:12px;color:#92400e;margin:12px 0 20px;}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#f1f5f9;padding:10px 8px;text-align:right;font-weight:600;color:#475569;white-space:nowrap;}
+th:first-child{text-align:left;}
+td{padding:9px 8px;border-bottom:1px solid #f1f5f9;text-align:right;font-variant-numeric:tabular-nums;}
+td:first-child{text-align:left;}
+tr:hover td{background:#f8fafc;}
+.num{text-align:right;}
+.foot{text-align:center;color:#aaa;font-size:11px;padding:20px 0;}
 </style></head>
-<body>
-<div class="preview-only">
-  <h1>站点分层指标 · 纯工作数据<span class="stamp">最终版 2026-08-21</span></h1>
-  <div class="note">此文件仅包含"分层指标"板块，无任何经营/财务数据（支出/收入/利润等均在经营盘点模块展示，本板块不重复）。<br>四层指标均由"该站当前最该解的问题"倒推，每层高亮一个头条指标。<br>数据来源：template.html (skill 源头)，后台关联此文件即可自动同步。</div>
-  <div id="tier-board"></div>
+<body><div class="wrap">
+<h1>📊 分层指标板块（运营实时版）</h1>
+<div class="sub">2026-08（1日~24日） · 数据源：企业/订单/职位/通话/跟进/登录/投递 实时原始数据 · 7 站</div>
+<div class="note">⚠️ 按需求已移除财务盈亏分析（收入/支出/成本/利润/保本点无实时数据源）。本版仅含运营指标，全部来自 board_fetch 实时拉取，按当前月 1 日~昨日汇总。</div>
+<div class="card">
+<table>
+<thead><tr><th>运营指标</th><th>凤阳</th><th>桐城</th><th>忻州</th><th>界首</th><th>涡阳</th><th>怀远</th><th>固镇</th><th>合计</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;">新增企业<div style="font-size:11px;color:#94a3b8;">本月新注册企业数</div></td><td class="num">88</td><td class="num">49</td><td class="num">109</td><td class="num">69</td><td class="num">86</td><td class="num">128</td><td class="num">72</td><td class="num" style="font-weight:700;color:#1e40af;">601</td></tr><tr><td style="font-weight:600;">已审核企业<div style="font-size:11px;color:#94a3b8;">本月通过审核</div></td><td class="num">118</td><td class="num">87</td><td class="num">167</td><td class="num">152</td><td class="num">162</td><td class="num">146</td><td class="num">83</td><td class="num" style="font-weight:700;color:#1e40af;">915</td></tr><tr><td style="font-weight:600;">到期客户<div style="font-size:11px;color:#94a3b8;">会员到期时间落本月</div></td><td class="num">32</td><td class="num">45</td><td class="num">12</td><td class="num">1</td><td class="num">36</td><td class="num">10</td><td class="num">1</td><td class="num" style="font-weight:700;color:#1e40af;">137</td></tr><tr><td style="font-weight:600;">续费订单<div style="font-size:11px;color:#94a3b8;">open_vip_type=2 且本月</div></td><td class="num">25</td><td class="num">34</td><td class="num">11</td><td class="num">9</td><td class="num">27</td><td class="num">7</td><td class="num">2</td><td class="num" style="font-weight:700;color:#1e40af;">115</td></tr><tr><td style="font-weight:600;">续费金额<div style="font-size:11px;color:#94a3b8;">续费订单 paid 金额合计(元)</div></td><td class="num">30,360.0</td><td class="num">36,100.0</td><td class="num">9,920.0</td><td class="num">6,720.0</td><td class="num">25,180.0</td><td class="num">3,720.0</td><td class="num">0.0</td><td class="num" style="font-weight:700;color:#1e40af;">112,000.0</td></tr><tr><td style="font-weight:600;">跟进记录<div style="font-size:11px;color:#94a3b8;">CRM 跟进记录(本月)</div></td><td class="num">8,969</td><td class="num">6,612</td><td class="num">7,473</td><td class="num">5,189</td><td class="num">9,221</td><td class="num">4,470</td><td class="num">3,595</td><td class="num" style="font-weight:700;color:#1e40af;">45,529</td></tr><tr><td style="font-weight:600;">通话量<div style="font-size:11px;color:#94a3b8;">通话系统 CRM 类外呼</div></td><td class="num">8,262</td><td class="num">6,238</td><td class="num">6,007</td><td class="num">4,864</td><td class="num">8,985</td><td class="num">4,365</td><td class="num">3,507</td><td class="num" style="font-weight:700;color:#1e40af;">42,228</td></tr><tr><td style="font-weight:600;">接通量<div style="font-size:11px;color:#94a3b8;">call_result=CONNECT</div></td><td class="num">5,032</td><td class="num">3,998</td><td class="num">4,049</td><td class="num">3,332</td><td class="num">5,049</td><td class="num">2,907</td><td class="num">2,357</td><td class="num" style="font-weight:700;color:#1e40af;">26,724</td></tr><tr><td style="font-weight:600;">接通率<div style="font-size:11px;color:#94a3b8;">%</div></td><td class="num">60.9</td><td class="num">64.1</td><td class="num">67.4</td><td class="num">68.5</td><td class="num">56.2</td><td class="num">66.6</td><td class="num">67.2</td><td class="num" style="font-weight:700;color:#1e40af;">450.9</td></tr><tr><td style="font-weight:600;">登录企业<div style="font-size:11px;color:#94a3b8;">本月登录企业数</div></td><td class="num">478</td><td class="num">615</td><td class="num">402</td><td class="num">276</td><td class="num">400</td><td class="num">144</td><td class="num">174</td><td class="num" style="font-weight:700;color:#1e40af;">2,489</td></tr><tr><td style="font-weight:600;">投递量<div style="font-size:11px;color:#94a3b8;">本月求职者投递</div></td><td class="num">563</td><td class="num">658</td><td class="num">548</td><td class="num">522</td><td class="num">410</td><td class="num">377</td><td class="num">333</td><td class="num" style="font-weight:700;color:#1e40af;">3,411</td></tr><tr><td style="font-weight:600;">新增职位<div style="font-size:11px;color:#94a3b8;">本月发布职位</div></td><td class="num">425</td><td class="num">377</td><td class="num">308</td><td class="num">253</td><td class="num">250</td><td class="num">234</td><td class="num">127</td><td class="num" style="font-weight:700;color:#1e40af;">1,974</td></tr><tr><td style="font-weight:600;">在招VIP企业<div style="font-size:11px;color:#94a3b8;">当前有在招职位的VIP企业</div></td><td class="num">289</td><td class="num">361</td><td class="num">102</td><td class="num">74</td><td class="num">169</td><td class="num">24</td><td class="num">19</td><td class="num" style="font-weight:700;color:#1e40af;">1,038</td></tr><tr><td style="font-weight:600;">在招普通企业<div style="font-size:11px;color:#94a3b8;">当前有在招职位的普通企业</div></td><td class="num">160</td><td class="num">230</td><td class="num">465</td><td class="num">432</td><td class="num">224</td><td class="num">519</td><td class="num">402</td><td class="num" style="font-weight:700;color:#1e40af;">2,432</td></tr>
+</tbody></table>
 </div>
-<script>
-const D = {"sites":["凤阳","忻州","界首","怀远","固镇"],"meta":{"凤阳":{"income":2595000,"expense":2300000,"profit":295000,"mIncome":[360000,370000,380000,390000,370000,365000,360000],"mExpense":[320000,330000,340000,350000,330000,320000,310000],"mProfit":[40000,40000,40000,40000,40000,45000,50000],"costTotal":2300000,"humanCost":1564000.0,"humanPct":68.0,"groups":{"工资":966000.0,"社保费":276000.0,"公积金":92000.0,"月度绩效":230000.0,"运营成本":276000.0,"拉新":138000.0,"房租及水电":161000.0,"广告":92000.0,"其他":69000.0},"costIncomeRatio":0.89,"coverRatio":112.8,"breakeven":328571.4,"humanFixed":1334000.0,"humanPerf":230000.0,"humanFixedPct":85.3,"humanPerfPct":14.7,"incentiveLeverage":"高","avgExpense":328571.4},"忻州":{"income":620000,"expense":2043000,"profit":-1423000,"mIncome":[80000,82000,85000,88000,90000,95000,100000],"mExpense":[280000,285000,290000,295000,300000,298000,295000],"mProfit":[-200000,-203000,-205000,-207000,-210000,-203000,-195000],"costTotal":2043000,"humanCost":1511820.0,"humanPct":74.0,"groups":{"工资":817200.0,"社保费":245160.0,"公积金":81720.0,"月度绩效":367740.0,"运营成本":224730.0,"拉新":102150.0,"房租及水电":122580.0,"广告":61290.0,"其他":20430.0},"costIncomeRatio":3.3,"coverRatio":30.3,"breakeven":291857.1,"humanFixed":1144080.0,"humanPerf":367740.0,"humanFixedPct":75.7,"humanPerfPct":24.3,"incentiveLeverage":"高","avgExpense":291857.1},"界首":{"income":915000,"expense":1595000,"profit":-680000,"mIncome":[90000,100000,115000,130000,145000,160000,175000],"mExpense":[200000,210000,220000,230000,240000,245000,250000],"mProfit":[-110000,-110000,-105000,-100000,-95000,-85000,-75000],"costTotal":1595000,"humanCost":1164350.0,"humanPct":73.0,"groups":{"工资":685850.0,"社保费":191400.0,"公积金":63800.0,"月度绩效":223300.0,"运营成本":191400.0,"拉新":79750.0,"房租及水电":95700.0,"广告":47850.0,"其他":15950.0},"costIncomeRatio":1.74,"coverRatio":57.4,"breakeven":227857.1,"humanFixed":941050.0,"humanPerf":223300.0,"humanFixedPct":80.8,"humanPerfPct":19.2,"incentiveLeverage":"高","avgExpense":227857.1},"怀远":{"income":440000,"expense":1190000,"profit":-750000,"mIncome":[20000,30000,45000,60000,80000,95000,110000],"mExpense":[140000,150000,160000,170000,180000,190000,200000],"mProfit":[-120000,-120000,-115000,-110000,-100000,-95000,-90000],"costTotal":1190000,"humanCost":821100.0,"humanPct":69.0,"groups":{"工资":535500.0,"社保费":154700.0,"公积金":59500.0,"月度绩效":71400.0,"运营成本":154700.0,"拉新":59500.0,"房租及水电":83300.0,"广告":35700.0,"其他":35700.0},"costIncomeRatio":2.7,"coverRatio":37.0,"breakeven":170000.0,"humanFixed":749700.0,"humanPerf":71400.0,"humanFixedPct":91.3,"humanPerfPct":8.7,"incentiveLeverage":"高","avgExpense":170000.0},"固镇":{"income":365000,"expense":1050000,"profit":-685000,"mIncome":[15000,25000,35000,50000,65000,80000,95000],"mExpense":[120000,130000,140000,150000,160000,170000,180000],"mProfit":[-105000,-105000,-105000,-100000,-95000,-90000,-85000],"costTotal":1050000,"humanCost":724500.0,"humanPct":69.0,"groups":{"工资":472500.0,"社保费":136500.0,"公积金":52500.0,"月度绩效":63000.0,"运营成本":136500.0,"拉新":52500.0,"房租及水电":73500.0,"广告":31500.0,"其他":31500.0},"costIncomeRatio":2.88,"coverRatio":34.8,"breakeven":150000.0,"humanFixed":661500.0,"humanPerf":63000.0,"humanFixedPct":91.3,"humanPerfPct":8.7,"incentiveLeverage":"高","avgExpense":150000.0}},"total":{"expense":8178000,"income":4935000,"profit":-3243000,"breakeven":1168285.7,"mIncome":[565000,607000,660000,718000,750000,795000,840000],"mExpense":[1060000,1105000,1150000,1195000,1210000,1223000,1235000],"scissorGap":[495000,498000,490000,477000,460000,428000,395000]},"costLabels":["工资","社保费","公积金","月度绩效","运营成本","拉新","房租及水电","广告","其他"],"ops":{"凤阳":{"new_companies":[120,125,130,135,128,122,118],"audited_companies":[84,88,91,94,90,85,83],"expired_customers":[30,32,35,33,30,28,25],"renewed":[26,27,30,28,26,24,21],"followups":[5200,5460,5720,5980,5590,5330,5200],"calls":[4000,4200,4400,4600,4300,4100,4000],"connected":[1800,1890,1980,2070,1935,1845,1800],"login_customers":[800,820,840,860,850,840,830],"applied_customers":[480,492,504,516,510,504,498],"recruitingVip":700,"recruitingNormal":130,"newJobs":[200,205,210,208,205,202,200],"jobOff":[30,28,32,30,29,27,25],"totNew":878,"totAudited":615,"totCalls":29600,"totFollowups":38480,"avgConnectRate":45.0,"renewRate":85.4,"newPer10k":3.8,"totExpired":213,"totRenewed":182},"忻州":{"new_companies":[40,42,45,48,50,52,55],"audited_companies":[28,29,31,34,35,36,38],"expired_customers":[20,22,25,28,30,32,35],"renewed":[2,3,3,3,4,4,4],"followups":[6500,6760,7020,7280,7540,7800,8060],"calls":[5000,5200,5400,5600,5800,6000,6200],"connected":[1900,1976,2052,2128,2204,2280,2356],"login_customers":[300,310,320,330,340,350,360],"applied_customers":[180,186,192,198,204,210,216],"recruitingVip":40,"recruitingNormal":320,"newJobs":[60,62,64,66,68,70,72],"jobOff":[10,11,12,13,14,15,16],"totNew":332,"totAudited":231,"totCalls":39200,"totFollowups":50960,"avgConnectRate":38.0,"renewRate":12.0,"newPer10k":1.6,"totExpired":192,"totRenewed":23},"界首":{"new_companies":[50,58,65,72,80,88,95],"audited_companies":[35,41,46,50,56,62,66],"expired_customers":[15,18,20,22,25,28,30],"renewed":[5,6,7,8,9,10,10],"followups":[3900,4290,4680,5070,5460,5850,6240],"calls":[3000,3300,3600,3900,4200,4500,4800],"connected":[1440,1584,1728,1872,2016,2160,2304],"login_customers":[250,270,290,310,330,350,370],"applied_customers":[150,162,174,186,198,210,222],"recruitingVip":120,"recruitingNormal":250,"newJobs":[80,90,100,110,120,130,140],"jobOff":[12,14,15,16,18,20,22],"totNew":508,"totAudited":356,"totCalls":27300,"totFollowups":35490,"avgConnectRate":48.0,"renewRate":34.8,"newPer10k":3.2,"totExpired":158,"totRenewed":55},"怀远":{"new_companies":[15,22,30,38,45,52,60],"audited_companies":[10,15,21,27,31,36,42],"expired_customers":[5,6,8,10,12,14,16],"renewed":[1,1,2,2,2,3,3],"followups":[1950,2210,2470,2730,2990,3250,3510],"calls":[1500,1700,1900,2100,2300,2500,2700],"connected":[600,680,760,840,920,1000,1080],"login_customers":[80,95,110,125,140,155,170],"applied_customers":[48,57,66,75,84,93,102],"recruitingVip":20,"recruitingNormal":60,"newJobs":[20,28,38,48,58,68,78],"jobOff":[3,4,5,6,7,8,9],"totNew":262,"totAudited":182,"totCalls":14700,"totFollowups":19110,"avgConnectRate":40.0,"renewRate":19.7,"newPer10k":2.2,"totExpired":71,"totRenewed":14},"固镇":{"new_companies":[12,18,25,32,40,47,55],"audited_companies":[8,13,18,22,28,33,38],"expired_customers":[4,5,7,9,11,13,15],"renewed":[1,1,1,2,2,3,3],"followups":[1560,1820,2080,2340,2600,2860,3120],"calls":[1200,1400,1600,1800,2000,2200,2400],"connected":[480,560,640,720,800,880,960],"login_customers":[60,72,84,96,108,120,132],"applied_customers":[36,43,50,58,65,72,79],"recruitingVip":15,"recruitingNormal":55,"newJobs":[15,22,30,40,50,60,70],"jobOff":[2,3,4,5,6,7,8],"totNew":229,"totAudited":160,"totCalls":12600,"totFollowups":16380,"avgConnectRate":40.0,"renewRate":20.3,"newPer10k":2.2,"totExpired":64,"totRenewed":13}},"opsTotal":{"totNew":2209,"totAudited":1544,"totCalls":123400,"totFollowups":160420,"avgConnectRate":42.3,"renewRate":41.1,"m_new_companies":[237,265,295,325,343,361,383]}};
-const SITES = D.sites, M = D.meta, OPS = D.ops, T = D.total, OT = D.opsTotal;
-
-const fmt = v => { const n=Number(v)||0; const abs=Math.abs(n); if(abs>=1e6) return (n/1e4).toFixed(0)+'万'; if(abs>=1e4) return (n/1e4).toFixed(1)+'万'; return n.toLocaleString('zh-CN'); };
-const fmtInt = v => (Number(v)||0).toLocaleString('zh-CN');
-const _sum = a => (a||[]).reduce((x,y)=>x+Number(y||0),0);
-const _last = a => { const x=a||[]; return x.length?Number(x[x.length-1]||0):0; };
-const _safeNum = v => (v==null||isNaN(v))?0:Number(v);
-
-const MATURITY = [
-  { name:'成熟期', color:'#16a34a', tagBg:'#dcfce7', tagColor:'#15803d', sites:['凤阳'],
-    focus:'新签偏弱 —— 重点盯"新签量 + 新签质量"，看是量掉还是审核/获客效率掉。',
-    metrics:[
-      { label:'累计新签企业', headline:true, summable:true, agg:(m,o)=>_sum(o.new_companies), fmt:v=>fmtInt(v) },
-      { label:'已审核新签', summable:true, agg:(m,o)=>_sum(o.audited_companies), fmt:v=>fmtInt(v) },
-      { label:'新签审核率', agg:(m,o)=>{const n=_sum(o.new_companies);return n?_sum(o.audited_companies)/n*100:null;}, fmt:v=>v==null?'--':v.toFixed(1)+'%', bad:v=>v!=null&&v<60 },
-      { label:'新增岗位', todo:true, summable:true, agg:(m,o)=>o.newJobs!=null?_sum(o.newJobs):null, fmt:v=>v==null?'待接入':fmtInt(v) },
-      { label:'岗位下架', todo:true, summable:true, agg:(m,o)=>o.jobOff!=null?_sum(o.jobOff):null, fmt:v=>v==null?'待接入':fmtInt(v) }
-    ]},
-  { name:'瓶颈期', color:'#dc2626', tagBg:'#fee2e2', tagColor:'#b91c1c', sites:['忻州'],
-    focus:'客户储备够、转化会员差 —— 重点盯"储备→会员"的转化漏斗。',
-    metrics:[
-      { label:'登录客户(储备)', summable:true, agg:(m,o)=>_last(o.login_customers), fmt:v=>fmtInt(v) },
-      { label:'在招客户(储备)', summable:true, agg:(m,o)=>_last(o.applied_customers), fmt:v=>fmtInt(v) },
-      { label:'会员占比', headline:true, agg:(m,o)=>{const v=Number(o.recruitingVip||0),n=Number(o.recruitingNormal||0);return (v+n)?v/(v+n)*100:null;}, fmt:v=>v==null?'--':v.toFixed(1)+'%', bad:v=>v!=null&&v<30 },
-      { label:'新增岗位', todo:true, summable:true, agg:(m,o)=>o.newJobs!=null?_sum(o.newJobs):null, fmt:v=>v==null?'待接入':fmtInt(v) },
-      { label:'岗位下架', todo:true, summable:true, agg:(m,o)=>o.jobOff!=null?_sum(o.jobOff):null, fmt:v=>v==null?'待接入':fmtInt(v) }
-    ]},
-  { name:'成长期', color:'#2563eb', tagBg:'#dbeafe', tagColor:'#1d4ed8', sites:['界首'],
-    focus:'成长期 —— 重点看客户储备规模与增长斜率是否健康。',
-    metrics:[
-      { label:'当前登录客户(储备)', headline:true, summable:true, agg:(m,o)=>_last(o.login_customers), fmt:v=>fmtInt(v) },
-      { label:'在招客户(储备)', summable:true, agg:(m,o)=>_last(o.applied_customers), fmt:v=>fmtInt(v) },
-      { label:'累计新增企业', summable:true, agg:(m,o)=>_sum(o.new_companies), fmt:v=>fmtInt(v) },
-      { label:'登录客户增长', agg:(m,o)=>{const a=o.login_customers||[];return a.length>1?_last(a)-Number(a[0]||0):null;}, fmt:v=>v==null?'--':(v>=0?'↑+':'↓')+Math.abs(v) },
-      { label:'新增岗位', todo:true, summable:true, agg:(m,o)=>o.newJobs!=null?_sum(o.newJobs):null, fmt:v=>v==null?'待接入':fmtInt(v) },
-      { label:'岗位下架', todo:true, summable:true, agg:(m,o)=>o.jobOff!=null?_sum(o.jobOff):null, fmt:v=>v==null?'待接入':fmtInt(v) }
-    ]},
-  { name:'冷启动', color:'#f59e0b', tagBg:'#fef3c7', tagColor:'#b45309', sites:['怀远','固镇'],
-    focus:'启动阶段 —— 重点看基础工作量密度与新增起势（电话 / 注册 / 岗位 / 下架）。',
-    metrics:[
-      { label:'电话量(基础工作量)', headline:true, summable:true, agg:(m,o)=>_sum(o.calls), fmt:v=>fmtInt(v) },
-      { label:'跟进量', summable:true, agg:(m,o)=>_sum(o.followups), fmt:v=>fmtInt(v) },
-      { label:'新增企业(注册)', summable:true, agg:(m,o)=>_sum(o.new_companies), fmt:v=>fmtInt(v) },
-      { label:'登录客户(注册)', summable:true, agg:(m,o)=>_last(o.login_customers), fmt:v=>fmtInt(v) },
-      { label:'新增岗位', todo:true, summable:true, agg:(m,o)=>o.newJobs!=null?_sum(o.newJobs):null, fmt:v=>v==null?'待接入':fmtInt(v) },
-      { label:'岗位下架', todo:true, summable:true, agg:(m,o)=>o.jobOff!=null?_sum(o.jobOff):null, fmt:v=>v==null?'待接入':fmtInt(v) }
-    ]}
-];
-function renderTiers() {
-  const box = document.getElementById('tier-board');
-  box.innerHTML = MATURITY.map(t => {
-    const head = t.metrics.map(mt =>
-      `<th class="${mt.headline?'hl':''}${mt.todo?'todo':''}">${mt.label}</th>`).join('');
-    const rows = t.sites.map(s => {
-      const m = M[s], o = OPS[s];
-      const cells = t.metrics.map(mt => {
-        const raw = mt.agg ? mt.agg(m,o) : null;
-        const txt = raw==null ? (mt.fmt?mt.fmt(null):'--') : mt.fmt(raw);
-        const isBad = mt.bad && raw!=null && mt.bad(raw);
-        const cls = [mt.headline?'hl':'', isBad?'bad':'', (mt.todo&&raw==null)?'todo':''].join(' ').trim();
-        return `<td class="${cls}">${txt}</td>`;
-      }).join('');
-      return `<tr><td><b>${s}</b></td>${cells}</tr>`;
-    }).join('');
-    let sumRow = '';
-    if (t.sites.length > 1) {
-      const cells = t.metrics.map(mt => {
-        if (!mt.summable) return '<td>—</td>';
-        const raw = t.sites.reduce((a,s)=>a+(_safeNum(mt.agg(M[s],OPS[s]))),0);
-        return `<td class="${mt.headline?'hl':''}">${mt.fmt?mt.fmt(raw):raw}</td>`;
-      }).join('');
-      sumRow = `<tr class="sumrow"><td>${t.name}合计</td>${cells}</tr>`;
-    }
-    return `<div class="tier">
-      <div class="tier-head">
-        <span class="tier-dot" style="background:${t.color}"></span>
-        <span class="tier-name">${t.name}</span>
-        <span class="tier-tag" style="background:${t.tagBg};color:${t.tagColor}">${t.sites.length} 站</span>
-        <span class="tier-sites">${t.sites.join(' · ')}</span>
-        <span class="tier-focus">${t.focus}</span>
-      </div>
-      <div class="tier-body">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>站点</th>${head}</tr></thead>
-            <tbody>${rows}${sumRow}</tbody>
-          </table>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-renderTiers();
-</script>
-</body></html>
+<div class="foot">分层指标板块（运营实时版）· 2026-08（1日~24日） · 自动生成 · 财务模块已依要求移除</div>
+</div></body></html>

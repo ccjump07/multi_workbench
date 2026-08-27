@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
+<head><script>/*__INJECTED_TARGETS__*/window.TARGETS={"fengyang": {"yearTarget": 700000, "monthTarget": 70000}, "xinzhou": {"yearTarget": 400000, "monthTarget": 30000}, "jieshou": {"yearTarget": 300000, "monthTarget": 20000}, "huaiyuan": {"yearTarget": 100000, "monthTarget": 10000}, "guzhen": {"yearTarget": 100000, "monthTarget": 10000}, "tongcheng": {"yearTarget": 960000, "monthTarget": 80000}, "guoyang": {"yearTarget": 391752, "monthTarget": 32646}, "sites": {"fengyang": 70000, "xinzhou": 30000, "jieshou": 20000, "huaiyuan": 10000, "guzhen": 10000, "tongcheng": 80000, "guoyang": 32646}, "salesCount": {"fengyang": 6, "xinzhou": 5, "jieshou": 5, "huaiyuan": 2, "guzhen": 1, "tongcheng": 5, "guoyang": 5}, "month": 8};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>营收数据</title>
@@ -30,270 +30,288 @@
         <div class="page-title">营收数据</div>
         <div class="page-sub">多站点数据看板 · 2026-08 · 凤阳真实数据（已按「本月到期+本月支付」口径刷新）</div>
         <div class="calib">✅ 已接入：<b>凤阳 2026-08</b> 真实数据。已续口径改为「本月到期客户中，本月有再次支付订单」→ 凤阳 8 月到期 48 家，已续 1 家/¥100。</div>
-        <!-- ===== 本月业绩 vs 商机金额 ===== -->
-        <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
-          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-            <span style="font-size:16px;">🎯</span> 本月业绩 vs 商机金额 <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月数据 · 对比月度目标完成与商机储备</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
-            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;" data-site="凤阳">
-              <div style="font-size:13px;font-weight:700;color:#1a56a8;margin-bottom:10px;text-align:center;">凤阳</div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥70,000</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度业绩</span><span id="fy-rev" style="color:#1a56a8;font-weight:700;">¥31,840</span>
-              </div>
-              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
-                <div id="fy-bar" style="height:100%;width:45%;background:#ef4444;"></div>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>完成率</span><span id="fy-completion" style="color:#ef4444;font-weight:700;">45%</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>业绩缺口</span><span id="fy-gap" style="color:#dc2626;font-weight:700;">¥38,160</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
-                <span>商机金额</span><span id="fy-opp" style="color:#0e7490;font-weight:700;">¥13,000</span>
-              </div>
-              <div id="fy-cov" style="padding:4px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#dc2626;font-weight:600;text-align:center;">
-                覆盖率 34% · 商机严重不足
-              </div>
-            </div>
-            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;" data-site="忻州">
-              <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-bottom:10px;text-align:center;">忻州</div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥30,000</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度业绩</span><span id="xz-rev" style="color:#7c3aed;font-weight:700;">¥15,660</span>
-              </div>
-              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
-                <div id="xz-bar" style="height:100%;width:52%;background:#f59e0b;"></div>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>完成率</span><span id="xz-completion" style="color:#f59e0b;font-weight:700;">52%</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>业绩缺口</span><span id="xz-gap" style="color:#dc2626;font-weight:700;">¥14,340</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
-                <span>商机金额</span><span id="xz-opp" style="color:#0e7490;font-weight:700;">¥20,180</span>
-              </div>
-              <div id="xz-cov" style="padding:4px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#059669;font-weight:600;text-align:center;">
-                覆盖率 141% · 商机可覆盖缺口
-              </div>
-            </div>
-            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;" data-site="界首">
-              <div style="font-size:13px;font-weight:700;color:#059669;margin-bottom:10px;text-align:center;">界首</div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥20,000</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度业绩</span><span id="js-rev" style="color:#059669;font-weight:700;">¥14,860</span>
-              </div>
-              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
-                <div id="js-bar" style="height:100%;width:74%;background:#f59e0b;"></div>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>完成率</span><span id="js-completion" style="color:#f59e0b;font-weight:700;">74%</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>业绩缺口</span><span id="js-gap" style="color:#dc2626;font-weight:700;">¥5,140</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
-                <span>商机金额</span><span id="js-opp" style="color:#0e7490;font-weight:700;">¥14,160</span>
-              </div>
-              <div id="js-cov" style="padding:4px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#059669;font-weight:600;text-align:center;">
-                覆盖率 275% · 商机可覆盖缺口
-              </div>
-            </div>
-            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;" data-site="怀远">
-              <div style="font-size:13px;font-weight:700;color:#ea580c;margin-bottom:10px;text-align:center;">怀远</div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥10,000</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度业绩</span><span id="hy-rev" style="color:#ea580c;font-weight:700;">¥6,660</span>
-              </div>
-              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
-                <div id="hy-bar" style="height:100%;width:67%;background:#f59e0b;"></div>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>完成率</span><span id="hy-completion" style="color:#f59e0b;font-weight:700;">67%</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>业绩缺口</span><span id="hy-gap" style="color:#dc2626;font-weight:700;">¥3,340</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
-                <span>商机金额</span><span id="hy-opp" style="color:#0e7490;font-weight:700;">¥3,060</span>
-              </div>
-              <div id="hy-cov" style="padding:4px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#d97706;font-weight:600;text-align:center;">
-                覆盖率 92% · 商机勉强够
-              </div>
-            </div>
-            <div style="background:#fff;border-radius:8px;padding:12px;border:1px solid #e5e7eb;" data-site="固镇">
-              <div style="font-size:13px;font-weight:700;color:#be123c;margin-bottom:10px;text-align:center;">固镇</div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度目标</span><span style="color:#374151;font-weight:600;">¥10,000</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>月度业绩</span><span id="gz-rev" style="color:#be123c;font-weight:700;">¥5,580</span>
-              </div>
-              <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0 8px;">
-                <div id="gz-bar" style="height:100%;width:56%;background:#f59e0b;"></div>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>完成率</span><span id="gz-completion" style="color:#f59e0b;font-weight:700;">56%</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:3px;">
-                <span>业绩缺口</span><span id="gz-gap" style="color:#dc2626;font-weight:700;">¥4,420</span>
-              </div>
-              <div style="font-size:11px;color:#6b7280;display:flex;justify-content:space-between;margin-bottom:8px;padding-top:6px;border-top:1px dashed #e5e7eb;">
-                <span>商机金额</span><span id="gz-opp" style="color:#0e7490;font-weight:700;">¥1,740</span>
-              </div>
-              <div id="gz-cov" style="padding:4px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#dc2626;font-weight:600;text-align:center;">
-                覆盖率 39% · 商机严重不足
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
           <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-            <span style="font-size:16px;">📊</span> 营收结构分析
-            <span style="font-size:11px;color:#8a93a2;font-weight:400;">新签 vs 续费占比 · 判断健康度</span>
+            <span style="font-size:16px;">🏆</span> 目标完成率排名
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">全年目标完成率 · 1–8月累计 ÷ 全年目标</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
-            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;" data-site="凤阳">
-              <div style="font-size:13px;font-weight:600;color:#1a56a8;margin-bottom:10px;">凤阳</div>
-              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
-                <circle id="fy-renew" class="renew-circle" cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20"
-                        stroke-dasharray="193.61055276381907 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-                <circle id="fy-new" class="new-circle" cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20"
-                        stroke-dasharray="57.3894472361809 251" stroke-dashoffset="-193.61055276381907" transform="rotate(-90 50 50)"/>
-              </svg>
-              <div style="margin-top:8px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                  <span style="color:#6b7280;">新签</span>
-                  <span id="fy-newpct" style="font-weight:600;color:#1a56a8;">23%</span>
+          <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start;">
+            <!-- 左侧：完成率柱状对比图 -->
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:600;color:#374151;">站点完成率对比</div>
+                <div style="font-size:11px;color:#9ca3af;display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:2px;height:12px;background:#9ca3af;"></span>时间进度 66.7%</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:48px;font-size:12px;font-weight:700;color:#1a56a8;white-space:nowrap;">1 凤阳</div>
+                  <div style="flex:1;position:relative;height:22px;background:#e2e8f0;border-radius:11px;overflow:hidden;">
+                    <div style="height:100%;width:34.9%;background:#f59e0b;border-radius:11px 0 0 11px;"></div>
+                    <div style="position:absolute;top:0;bottom:0;left:66.7%;width:2px;background:#9ca3af;opacity:.7;"></div>
+                  </div>
+                  <div style="width:50px;text-align:right;font-size:13px;font-weight:700;color:#f59e0b;">34.9%</div>
                 </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="color:#6b7280;">续费</span>
-                  <span id="fy-renewpct" style="font-weight:600;color:#f59e0b;">77%</span>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:48px;font-size:12px;font-weight:700;color:#7c3aed;white-space:nowrap;">2 忻州</div>
+                  <div style="flex:1;position:relative;height:22px;background:#e2e8f0;border-radius:11px;overflow:hidden;">
+                    <div style="height:100%;width:28.1%;background:#f59e0b;border-radius:11px 0 0 11px;"></div>
+                    <div style="position:absolute;top:0;bottom:0;left:66.7%;width:2px;background:#9ca3af;opacity:.7;"></div>
+                  </div>
+                  <div style="width:50px;text-align:right;font-size:13px;font-weight:700;color:#f59e0b;">28.1%</div>
                 </div>
-                <div id="fy-total" style="font-weight:700;color:#1a56a8;font-size:14px;margin-bottom:6px;">¥31,840</div>
-                <div id="fy-health" style="padding:3px 6px;background:#fee2e2;border-radius:4px;font-size:10px;color:#ef4444;font-weight:600;">
-                  依赖续费
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:48px;font-size:12px;font-weight:700;color:#059669;white-space:nowrap;">3 界首</div>
+                  <div style="flex:1;position:relative;height:22px;background:#e2e8f0;border-radius:11px;overflow:hidden;">
+                    <div style="height:100%;width:13.8%;background:#ef4444;border-radius:11px 0 0 11px;"></div>
+                    <div style="position:absolute;top:0;bottom:0;left:66.7%;width:2px;background:#9ca3af;opacity:.7;"></div>
+                  </div>
+                  <div style="width:50px;text-align:right;font-size:13px;font-weight:700;color:#ef4444;">13.8%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:48px;font-size:12px;font-weight:700;color:#be123c;white-space:nowrap;">4 固镇</div>
+                  <div style="flex:1;position:relative;height:22px;background:#e2e8f0;border-radius:11px;overflow:hidden;">
+                    <div style="height:100%;width:7.4%;background:#ef4444;border-radius:11px 0 0 11px;"></div>
+                    <div style="position:absolute;top:0;bottom:0;left:66.7%;width:2px;background:#9ca3af;opacity:.7;"></div>
+                  </div>
+                  <div style="width:50px;text-align:right;font-size:13px;font-weight:700;color:#ef4444;">7.4%</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:48px;font-size:12px;font-weight:700;color:#ea580c;white-space:nowrap;">5 怀远</div>
+                  <div style="flex:1;position:relative;height:22px;background:#e2e8f0;border-radius:11px;overflow:hidden;">
+                    <div style="height:100%;width:6.2%;background:#ef4444;border-radius:11px 0 0 11px;"></div>
+                    <div style="position:absolute;top:0;bottom:0;left:66.7%;width:2px;background:#9ca3af;opacity:.7;"></div>
+                  </div>
+                  <div style="width:50px;text-align:right;font-size:13px;font-weight:700;color:#ef4444;">6.2%</div>
                 </div>
               </div>
             </div>
-            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;" data-site="忻州">
-              <div style="font-size:13px;font-weight:600;color:#7c3aed;margin-bottom:10px;">忻州</div>
-              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
-                <circle id="xz-renew" class="renew-circle" cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20"
-                        stroke-dasharray="130.46871008939974 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-                <circle id="xz-new" class="new-circle" cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20"
-                        stroke-dasharray="120.53128991060024 251" stroke-dashoffset="-130.46871008939974" transform="rotate(-90 50 50)"/>
-              </svg>
-              <div style="margin-top:8px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                  <span style="color:#6b7280;">新签</span>
-                  <span id="xz-newpct" style="font-weight:600;color:#1a56a8;">48%</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="color:#6b7280;">续费</span>
-                  <span id="xz-renewpct" style="font-weight:600;color:#f59e0b;">52%</span>
-                </div>
-                <div id="xz-total" style="font-weight:700;color:#7c3aed;font-size:14px;margin-bottom:6px;">¥15,660</div>
-                <div id="xz-health" style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
-                  均衡型
-                </div>
-              </div>
+            <!-- 右侧：实际数字 -->
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;">
+              <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:10px;">实际数字</div>
+              <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead>
+                  <tr style="color:#7a8699;text-align:right;">
+                    <th style="text-align:left;padding:6px 4px;font-weight:600;">站点</th>
+                    <th style="padding:6px 4px;font-weight:600;">完成率</th>
+                    <th style="padding:6px 4px;font-weight:600;">累计/目标</th>
+                    <th style="padding:6px 4px;font-weight:600;">差额</th>
+                    <th style="padding:6px 4px;font-weight:600;">剩余月均</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-top:1px solid #e2e8f0;">
+                    <td style="text-align:left;padding:7px 4px;font-weight:600;color:#1a56a8;">凤阳</td>
+                    <td style="padding:7px 4px;text-align:right;font-weight:700;color:#f59e0b;">34.9%</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">41.9万 / 120万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#dc2626;font-weight:600;">78.1万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">19.5万</td>
+                  </tr>
+                  <tr style="border-top:1px solid #e2e8f0;">
+                    <td style="text-align:left;padding:7px 4px;font-weight:600;color:#7c3aed;">忻州</td>
+                    <td style="padding:7px 4px;text-align:right;font-weight:700;color:#f59e0b;">28.1%</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">16.8万 / 60万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#dc2626;font-weight:600;">43.2万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">10.8万</td>
+                  </tr>
+                  <tr style="border-top:1px solid #e2e8f0;">
+                    <td style="text-align:left;padding:7px 4px;font-weight:600;color:#059669;">界首</td>
+                    <td style="padding:7px 4px;text-align:right;font-weight:700;color:#ef4444;">13.8%</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">9.9万 / 72万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#dc2626;font-weight:600;">62.1万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">15.5万</td>
+                  </tr>
+                  <tr style="border-top:1px solid #e2e8f0;">
+                    <td style="text-align:left;padding:7px 4px;font-weight:600;color:#be123c;">固镇</td>
+                    <td style="padding:7px 4px;text-align:right;font-weight:700;color:#ef4444;">7.4%</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">2.2万 / 30万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#dc2626;font-weight:600;">27.8万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">6.9万</td>
+                  </tr>
+                  <tr style="border-top:1px solid #e2e8f0;">
+                    <td style="text-align:left;padding:7px 4px;font-weight:600;color:#ea580c;">怀远</td>
+                    <td style="padding:7px 4px;text-align:right;font-weight:700;color:#ef4444;">6.2%</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">2.2万 / 36万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#dc2626;font-weight:600;">33.8万</td>
+                    <td style="padding:7px 4px;text-align:right;color:#374151;">8.4万</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;" data-site="界首">
-              <div style="font-size:13px;font-weight:600;color:#059669;margin-bottom:10px;">界首</div>
-              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
-                <circle id="js-renew" class="renew-circle" cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20"
-                        stroke-dasharray="113.50740242261102 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-                <circle id="js-new" class="new-circle" cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20"
-                        stroke-dasharray="137.49259757738895 251" stroke-dashoffset="-113.50740242261102" transform="rotate(-90 50 50)"/>
-              </svg>
-              <div style="margin-top:8px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                  <span style="color:#6b7280;">新签</span>
-                  <span id="js-newpct" style="font-weight:600;color:#1a56a8;">55%</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="color:#6b7280;">续费</span>
-                  <span id="js-renewpct" style="font-weight:600;color:#f59e0b;">45%</span>
-                </div>
-                <div id="js-total" style="font-weight:700;color:#059669;font-size:14px;margin-bottom:6px;">¥14,860</div>
-                <div id="js-health" style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
-                  增长型
-                </div>
-              </div>
-            </div>
-            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;" data-site="怀远">
-              <div style="font-size:13px;font-weight:600;color:#ea580c;margin-bottom:10px;">怀远</div>
-              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
-                <circle id="hy-renew" class="renew-circle" cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20"
-                        stroke-dasharray="129.64564564564563 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-                <circle id="hy-new" class="new-circle" cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20"
-                        stroke-dasharray="121.35435435435434 251" stroke-dashoffset="-129.64564564564563" transform="rotate(-90 50 50)"/>
-              </svg>
-              <div style="margin-top:8px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                  <span style="color:#6b7280;">新签</span>
-                  <span id="hy-newpct" style="font-weight:600;color:#1a56a8;">48%</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="color:#6b7280;">续费</span>
-                  <span id="hy-renewpct" style="font-weight:600;color:#f59e0b;">52%</span>
-                </div>
-                <div id="hy-total" style="font-weight:700;color:#ea580c;font-size:14px;margin-bottom:6px;">¥6,660</div>
-                <div id="hy-health" style="padding:3px 6px;background:#fef3c7;border-radius:4px;font-size:10px;color:#f59e0b;font-weight:600;">
-                  均衡型
-                </div>
-              </div>
-            </div>
-            <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;" data-site="固镇">
-              <div style="font-size:13px;font-weight:600;color:#be123c;margin-bottom:10px;">固镇</div>
-              <svg width="100" height="100" viewBox="0 0 100 100" style="margin:0 auto;">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="20"/>
-                <circle id="gz-renew" class="renew-circle" cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="20"
-                        stroke-dasharray="0.0 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-                <circle id="gz-new" class="new-circle" cx="50" cy="50" r="40" fill="none" stroke="#1a56a8" stroke-width="20"
-                        stroke-dasharray="250.99999999999997 251" stroke-dashoffset="-0.0" transform="rotate(-90 50 50)"/>
-              </svg>
-              <div style="margin-top:8px;font-size:11px;">
-                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                  <span style="color:#6b7280;">新签</span>
-                  <span id="gz-newpct" style="font-weight:600;color:#1a56a8;">100%</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="color:#6b7280;">续费</span>
-                  <span id="gz-renewpct" style="font-weight:600;color:#f59e0b;">0%</span>
-                </div>
-                <div id="gz-total" style="font-weight:700;color:#be123c;font-size:14px;margin-bottom:6px;">¥5,580</div>
-                <div id="gz-health" style="padding:3px 6px;background:#dcfce7;border-radius:4px;font-size:10px;color:#10b981;font-weight:600;">
-                  增长型
-                </div>
-              </div>
-            </div>
+          </div>
+          <div style="margin-top:12px;font-size:11px;color:#7a8699;line-height:1.6;border-top:1px dashed #e5e7eb;padding-top:10px;">
+            口径：累计营收 = 各站 2026-01-01 ~ 08-31 有效订单金额（status=1，amount&gt;0，北京时间）；全年目标取自 targets.json。目标差额 = 全年目标 − 累计营收；剩余月均 = 差额 ÷ 4（2026年9–12月共4个月）。<br>
+            截至8月底时间进度约 66.7%，5站全年完成率均落后于时间进度，<b style="color:#e0483e;">整体达标风险高</b>。
           </div>
         </div>
-
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:16px;">📊</span> 会员客户注册年份分布
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">VIP客户按账号创建年份分布 · 识别新老客户结构</span>
+          </div>
+          <div id="reg-year-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;"></div>
+          <div style="margin-top:12px;font-size:11px;color:#7a8699;line-height:1.6;border-top:1px dashed #e5e7eb;padding-top:10px;">
+            口径：基于各站 companies.json 中 <code>is_vip=1</code> 的企业客户，按 <code>created_at</code> 年份统计注册年份分布。客户新签/续费业绩可在下方「站点月度营收明细」查看。
+          </div>
+          <script>
+          (function(){
+            var YEAR_COLORS={"2021":"#1a56a8","2022":"#3b82f6","2023":"#10b981","2024":"#f59e0b","2025":"#ef4444","2026":"#7c3aed"};
+            var REG_DATA=[
+              {key:"fengyang",name:"凤阳",color:"#1a56a8",counts:{2021:35,2022:67,2023:43,2024:78,2025:57,2026:45}},
+              {key:"xinzhou",name:"忻州",color:"#7c3aed",counts:{2021:0,2022:0,2023:23,2024:40,2025:10,2026:35}},
+              {key:"jieshou",name:"界首",color:"#059669",counts:{2021:0,2022:0,2023:0,2024:12,2025:49,2026:17}},
+              {key:"huaiyuan",name:"怀远",color:"#ea580c",counts:{2021:0,2022:0,2023:0,2024:0,2025:1,2026:23}},
+              {key:"guzhen",name:"固镇",color:"#be123c",counts:{2021:0,2022:0,2023:0,2024:0,2025:4,2026:16}}
+            ];
+            var years=[2021,2022,2023,2024,2025,2026];
+            function fmt(n){return n.toLocaleString("en-US");}
+            var container=document.getElementById("reg-year-cards");
+            REG_DATA.forEach(function(s){
+              var total=0, maxCount=0;
+              years.forEach(function(y){ total+=s.counts[y]; maxCount=Math.max(maxCount,s.counts[y]); });
+              var html='<div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:center;">';
+              html+='<div style="font-size:13px;font-weight:600;color:'+s.color+';margin-bottom:10px;">'+s.name+'</div>';
+              // stacked bar
+              html+='<div style="display:flex;height:22px;border-radius:11px;overflow:hidden;margin-bottom:10px;">';
+              years.forEach(function(y){
+                var c=s.counts[y];
+                var pct=total>0?(c/total*100):0;
+                html+='<div style="width:'+pct+'%;background:'+YEAR_COLORS[y]+';" title="'+y+'年: '+c+'家 ('+pct.toFixed(1)+'%)"></div>';
+              });
+              html+='</div>';
+              // year breakdown grid
+              html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:left;margin-bottom:8px;">';
+              years.forEach(function(y){
+                var c=s.counts[y];
+                var pct=total>0?(c/total*100):0;
+                html+='<div style="font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px;">';
+                html+='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+YEAR_COLORS[y]+';"></span>';
+                html+='<span>'+y+'</span>';
+                html+='<span style="margin-left:auto;font-weight:600;color:#374151;">'+c+'</span>';
+                html+='<span style="font-size:10px;color:#9ca3af;">'+pct.toFixed(0)+'%</span>';
+                html+='</div>';
+              });
+              html+='</div>';
+              html+='<div style="font-size:12px;font-weight:700;color:#1f2329;">VIP合计 '+fmt(total)+' 家</div>';
+              html+='</div>';
+              container.insertAdjacentHTML("beforeend",html);
+            });
+          })();
+          </script>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:16px;">📈</span> 站点月度营收明细
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">2026年1–8月 · 新签/续费堆叠柱 + 折线走势</span>
+          </div>
+          <div id="city-tabs" style="display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap;"></div>
+          <div id="monthly-chart-wrap" style="width:100%;height:auto;position:relative;"></div>
+          <script>
+          (function(){
+            var SITE_MONTHLY = {
+              fengyang: {name:"凤阳", rows:[[1,10360,37680,420],[2,24300,59240,659],[3,15360,52540,1087],[4,17550,26480,417],[5,11900,31980,424],[6,9080,36110,1352],[7,12100,26400,2211],[8,9580,30360,976]], tot:[110230,300790,7546]},
+              xinzhou: {name:"忻州", rows:[[1,8750,3620,464],[2,12860,12960,192],[3,20442,12960,892],[4,12260,6660,1392],[5,8444,7132,1844],[6,10632,10822,907],[7,8800,5420,890],[8,7800,11180,980]], tot:[89988,70754,7561]},
+              jieshou: {name:"界首", rows:[[1,1900,4900,320],[2,7360,1640,400],[3,6010,2780,957],[4,8040,1280,300],[5,7060,4960,1614],[6,10820,5400,550],[7,8120,2480,470],[8,12260,8300,1100]], tot:[61570,31740,5711]},
+              huaiyuan: {name:"怀远", rows:[[1,0,0,0],[2,0,0,0],[3,1160,0,0],[4,0,0,0],[5,840,0,0],[6,4940,680,0],[7,4480,1920,0],[8,4660,3720,0]], tot:[16080,6320,0]},
+              guzhen: {name:"固镇", rows:[[1,0,0,0],[2,0,0,0],[3,780,0,0],[4,1080,0,0],[5,3200,1560,0],[6,3840,1920,0],[7,3880,0,0],[8,5960,0,0]], tot:[18740,3480,0]}
+            };
+            function fmt(n){ return "¥"+Math.round(n).toLocaleString("en-US"); }
+            function renderMonthly(siteKey){
+              var s=SITE_MONTHLY[siteKey];
+              var vals=s.rows.map(function(r){ return r[1]+r[2]+r[3]; });
+              var maxVal=Math.max.apply(null, vals.concat([1]));
+              var niceMax=Math.ceil(maxVal/10000)*10000;
+              if(niceMax===0) niceMax=10000;
+              var W=760, H=310, M={l:48,r:24,t:40,b:48};
+              var cw=W-M.l-M.r, ch=H-M.t-M.b;
+              var nMonth=s.rows.length;
+              var slot=cw/(nMonth+1);
+              var barW=Math.min(slot*0.55,48);
+              function y(v){ return M.t+ch-(v/niceMax)*ch; }
+              function x(mo){ return M.l+mo*slot; }
+              var html='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:100%;font-family:sans-serif;">';
+              for(var i=0;i<=5;i++){
+                var v=niceMax*(i/5), yy=y(v);
+                html+='<line x1="'+M.l+'" y1="'+yy+'" x2="'+(W-M.r)+'" y2="'+yy+'" stroke="#eef0f3" stroke-width="1"/>';
+                html+='<text x="'+(M.l-10)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#9ca3af">'+(v/10000).toFixed(i===0?0:1)+'万</text>';
+              }
+              html+='<line x1="'+M.l+'" y1="'+(H-M.b)+'" x2="'+(W-M.r)+'" y2="'+(H-M.b)+'" stroke="#d1d5db" stroke-width="1"/>';
+              html+='<line x1="'+M.l+'" y1="'+M.t+'" x2="'+M.l+'" y2="'+(H-M.b)+'" stroke="#d1d5db" stroke-width="1"/>';
+              s.rows.forEach(function(r){
+                var mo=r[0], n=r[1], ren=r[2], o=r[3], tot=n+ren+o;
+                var cx=x(mo);
+                var h1=(n/niceMax)*ch, h2=(ren/niceMax)*ch, h3=(o/niceMax)*ch;
+                var y0=y(0), y1=y0-h1, y2=y1-h2, y3=y2-h3;
+                html+='<rect x="'+(cx-barW/2)+'" y="'+y1+'" width="'+barW+'" height="'+h1+'" fill="#1a56a8" rx="2"/>';
+                html+='<rect x="'+(cx-barW/2)+'" y="'+y2+'" width="'+barW+'" height="'+h2+'" fill="#f59e0b" rx="2"/>';
+                if(h3>1) html+='<rect x="'+(cx-barW/2)+'" y="'+y3+'" width="'+barW+'" height="'+h3+'" fill="#cbd5e1" rx="2"/>';
+                html+='<text x="'+cx+'" y="'+(H-M.b+18)+'" text-anchor="middle" font-size="11" fill="#6b7280">'+mo+'月</text>';
+                if(tot>0) html+='<text x="'+cx+'" y="'+(y3-4)+'" text-anchor="middle" font-size="10" fill="#374151" font-weight="600">'+fmt(tot)+'</text>';
+              });
+              var ptsNew=s.rows.map(function(r){ var mo=r[0], n=r[1]; return x(mo)+','+y(n); }).join(' ');
+              html+='<polyline points="'+ptsNew+'" fill="none" stroke="#1a56a8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+              s.rows.forEach(function(r){ var mo=r[0], n=r[1]; html+='<circle cx="'+x(mo)+'" cy="'+y(n)+'" r="4" fill="#1a56a8" stroke="#fff" stroke-width="1.5"/>'; });
+              var ptsRen=s.rows.map(function(r){ var mo=r[0], ren=r[2]; return x(mo)+','+y(ren); }).join(' ');
+              html+='<polyline points="'+ptsRen+'" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,3"/>';
+              s.rows.forEach(function(r){ var mo=r[0], ren=r[2]; html+='<circle cx="'+x(mo)+'" cy="'+y(ren)+'" r="4" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>'; });
+              html+='</svg>';
+              html+='<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">';
+              html+='<div style="display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px;font-size:11px;color:#6b7280;">';
+              html+='<span style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 10px;border-radius:6px;"><span style="display:inline-block;width:10px;height:10px;background:#1a56a8;border-radius:2px;flex-shrink:0;"></span>新签柱</span>';
+              html+='<span style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 10px;border-radius:6px;"><span style="display:inline-block;width:10px;height:10px;background:#f59e0b;border-radius:2px;flex-shrink:0;"></span>续费柱</span>';
+              html+='<span style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 10px;border-radius:6px;"><span style="display:inline-block;width:18px;height:3px;background:#1a56a8;flex-shrink:0;"></span>新签走势</span>';
+              html+='<span style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:6px 10px;border-radius:6px;"><span style="display:inline-block;width:18px;height:3px;background:#f59e0b;border-bottom:2px dashed #f59e0b;flex-shrink:0;"></span>续费走势</span>';
+              html+='</div>';
+              html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;color:#6b7280;background:#f8fafc;padding:8px 12px;border-radius:6px;">';
+              html+='<span>1–8月合计</span>';
+              html+='<span><b style="color:#1a56a8;">新签 '+fmt(s.tot[0])+'</b> · <b style="color:#f59e0b;">续费 '+fmt(s.tot[1])+'</b> · 合计 '+fmt(s.tot[0]+s.tot[1]+s.tot[2])+'</span>';
+              html+='</div>';
+              html+='<div style="font-size:11px;color:#7a8699;line-height:1.6;border-top:1px dashed #e5e7eb;padding-top:10px;">口径：有效订单（status=1，amount&gt;0，北京时间）按 open_vip_type 区分新签(1)/续费(2)/其他(0)。左侧Y轴对应业绩金额；折线展示新签、续费各自月度走势。</div>';
+              html+='</div>';
+              document.getElementById('monthly-chart-wrap').innerHTML=html;
+            }
+            var tabs=document.getElementById('city-tabs');
+            function buildTabs(){
+              Object.keys(SITE_MONTHLY).forEach(function(k){
+                var b=document.createElement('div');
+                b.textContent=SITE_MONTHLY[k].name;
+                b.setAttribute('data-k',k);
+                b.style.cssText='cursor:pointer;padding:5px 14px;border-radius:16px;font-size:12px;font-weight:600;border:1px solid #e2e8f0;color:#6b7280;background:#fff;';
+                b.onclick=function(){ activate(k); };
+                tabs.appendChild(b);
+              });
+            }
+            function activate(k){
+              [].forEach.call(tabs.children,function(b){
+                var on=b.getAttribute('data-k')===k;
+                b.style.background=on?'#1a56a8':'#fff';
+                b.style.color=on?'#fff':'#6b7280';
+                b.style.borderColor=on?'#1a56a8':'#e2e8f0';
+              });
+              renderMonthly(k);
+            }
+            buildTabs();
+            activate('fengyang');
+          })();
+          </script>
+        </div>
         <div style="background:#fef2f2;border-radius:10px;padding:16px;margin-bottom:20px;border:2px solid #fca5a5;">
           <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
             <span style="font-size:16px;">🚨</span> 营收预警
             <span style="font-size:11px;color:#8a93a2;font-weight:400;">8月风险提示</span>
           </div>
           <div id="rev-alerts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #e2e8f0;">
+          <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">🔍</span> 经营洞察
+            <span style="font-size:11px;color:#8a93a2;font-weight:400;">基于 1–8月真实营收</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.7;color:#374151;">
+            <div style="display:flex;gap:8px;"><span style="color:#e0483e;font-weight:700;flex-shrink:0;">①</span><div><b>整体滞后于时间进度。</b>截至8月底时间已过约 66.7%，但5站全年完成率最高仅凤阳 34.9%、最低怀远 6.2%，全部低于时间进度的一半，全年目标整体达标风险高。</div></div>
+            <div style="display:flex;gap:8px;"><span style="color:#e0483e;font-weight:700;flex-shrink:0;">②</span><div><b>站点分化明显。</b>凤阳、忻州领跑（28%–35%）但仍未过半；界首目标最高（72万）却仅完成 13.8%，<b>绝对缺口最大（约 62万）</b>；怀远、固镇体量小且完成率极低（&lt;8%），若无强干预全年将落空。</div></div>
+            <div style="display:flex;gap:8px;"><span style="color:#e0483e;font-weight:700;flex-shrink:0;">③</span><div><b>营收结构与风险点。</b>凤阳高度依赖续费（基本盘稳但需防续费下滑）；固镇几乎 100% 靠新签（新客获取压力集中）；忻州、怀远新签续费较均衡；界首以新签为主但总量偏低。</div></div>
+            <div style="display:flex;gap:8px;"><span style="color:#1a9c5b;font-weight:700;flex-shrink:0;">④</span><div><b>行动建议。</b>对完成率 &lt;15% 的界首/怀远/固镇启动专项冲刺，按缺口倒排 Q3末–Q4 月度目标并倾斜资源；凤阳在稳住续费基本盘的同时提升新签，避免单一依赖。</div></div>
+          </div>
         </div>
 
       </div>
@@ -302,61 +320,85 @@
 <script>
 // __REV_DATA_START__
 window.REV_DATA = {
-  "month": "2026-08",
-  "as_of": "2026-08-25",
+  "month": "2026-07",
+  "as_of": "2026-07-31",
   "structure": {
     "凤阳": {
-      "total": 31840,
-      "new_sign": 7280,
-      "renew": 24560,
-      "new_pct": 22,
-      "renew_pct": 78,
+      "total": 38500,
+      "new_sign": 12100,
+      "renew": 26399,
+      "new_pct": 31,
+      "renew_pct": 69,
+      "health": "均衡型",
+      "health_class": "balanced"
+    },
+    "桐城": {
+      "total": 45100,
+      "new_sign": 26200,
+      "renew": 18900,
+      "new_pct": 58,
+      "renew_pct": 42,
+      "health": "均衡型",
+      "health_class": "balanced"
+    },
+    "涡阳": {
+      "total": 41844,
+      "new_sign": 11616,
+      "renew": 30227,
+      "new_pct": 27,
+      "renew_pct": 73,
       "health": "依赖续费",
       "health_class": "warn"
     },
     "忻州": {
-      "total": 15660,
-      "new_sign": 7520,
-      "renew": 8140,
-      "new_pct": 48,
-      "renew_pct": 52,
+      "total": 14220,
+      "new_sign": 8800,
+      "renew": 5419,
+      "new_pct": 61,
+      "renew_pct": 39,
       "health": "均衡型",
       "health_class": "balanced"
     },
     "界首": {
-      "total": 14860,
-      "new_sign": 8139,
-      "renew": 6720,
-      "new_pct": 54,
-      "renew_pct": 46,
-      "health": "均衡型",
-      "health_class": "balanced"
+      "total": 10600,
+      "new_sign": 8119,
+      "renew": 2480,
+      "new_pct": 76,
+      "renew_pct": 24,
+      "health": "增长型",
+      "health_class": "grow"
     },
     "怀远": {
-      "total": 6660,
-      "new_sign": 3220,
-      "renew": 3440,
-      "new_pct": 48,
-      "renew_pct": 52,
-      "health": "均衡型",
-      "health_class": "balanced"
+      "total": 6400,
+      "new_sign": 4480,
+      "renew": 1920,
+      "new_pct": 70,
+      "renew_pct": 30,
+      "health": "增长型",
+      "health_class": "grow"
     },
     "固镇": {
-      "total": 5580,
-      "new_sign": 5579,
+      "total": 3880,
+      "new_sign": 3880,
       "renew": 0,
-      "new_pct": 99,
-      "renew_pct": 1,
+      "new_pct": 100,
+      "renew_pct": 0,
       "health": "增长型",
       "health_class": "grow"
     }
   },
   "alerts": [
     {
-      "site": "凤阳",
+      "site": "涡阳",
       "type": "warning",
       "title": "续费占比过高",
-      "desc": "续费占比78%，新签动力不足"
+      "desc": "续费占比73%，新签动力不足"
+    },
+    {
+      "site": "固镇",
+      "type": "danger",
+      "title": "无续费收入",
+      "desc": "2026-月续费¥0，需关注客户续费跟进"
     }
   ],
   "sites": {
@@ -366,28 +408,86 @@ window.REV_DATA = {
       "bg": "#f3eefb",
       "accent": "#6040b0",
       "team": "0人",
-      "ytd_total": "¥31,840",
-      "ytd_target": "¥63,680",
-      "ytd_gap": "¥31,840",
-      "ytd_last": "¥62,240",
-      "ytd_yoy": "-48.8%",
-      "month_rev": "¥31,840",
-      "month_last": "¥62,240",
-      "month_yoy": "-48.8%",
-      "expire": "45",
-      "renewed": "1",
-      "renew_rate": "2.2%",
-      "recruiting": "442",
+      "ytd_total": "¥38,500",
+      "ytd_target": "¥77,000",
+      "ytd_gap": "¥38,500",
+      "ytd_last": "¥49,140",
+      "ytd_yoy": "-21.7%",
+      "month_rev": "¥38,500",
+      "month_last": "¥49,140",
+      "month_yoy": "-21.7%",
+      "expire": "35",
+      "renewed": "0",
+      "renew_rate": "0.0%",
+      "recruiting": "449",
       "recruit_vip": "289",
-      "recruit_non": "153",
-      "login_7d": "73",
-      "login_total": "421",
-      "invest_7d": "94",
-      "invest_total": "514",
-      "opp_amount": "¥13,000",
-      "opp_detail": "商机列表 ¥11,500 · 签合同 ¥1,500",
-      "payment": "¥19,680",
-      "lost": "¥3,400"
+      "recruit_non": "160",
+      "login_7d": "61",
+      "login_total": "510",
+      "invest_7d": "62",
+      "invest_total": "571",
+      "opp_amount": "¥5,180",
+      "opp_detail": "商机列表 ¥5,180 · 签合同 ¥0",
+      "payment": "¥6,900",
+      "lost": "¥3,700"
+    },
+    "桐城": {
+      "stage": "冷启动",
+      "stage_class": "s-cold",
+      "bg": "#f3eefb",
+      "accent": "#6040b0",
+      "team": "0人",
+      "ytd_total": "¥45,100",
+      "ytd_target": "¥90,200",
+      "ytd_gap": "¥45,100",
+      "ytd_last": "¥54,800",
+      "ytd_yoy": "-17.7%",
+      "month_rev": "¥45,100",
+      "month_last": "¥54,800",
+      "month_yoy": "-17.7%",
+      "expire": "39",
+      "renewed": "0",
+      "renew_rate": "0.0%",
+      "recruiting": "399",
+      "recruit_vip": "241",
+      "recruit_non": "158",
+      "login_7d": "99",
+      "login_total": "643",
+      "invest_7d": "127",
+      "invest_total": "738",
+      "opp_amount": "¥1,500",
+      "opp_detail": "商机列表 ¥1,500 · 签合同 ¥0",
+      "payment": "¥6,500",
+      "lost": "¥11,700"
+    },
+    "涡阳": {
+      "stage": "冷启动",
+      "stage_class": "s-cold",
+      "bg": "#f3eefb",
+      "accent": "#6040b0",
+      "team": "0人",
+      "ytd_total": "¥41,844",
+      "ytd_target": "¥83,688",
+      "ytd_gap": "¥41,844",
+      "ytd_last": "¥29,710",
+      "ytd_yoy": "+40.8%",
+      "month_rev": "¥41,844",
+      "month_last": "¥29,710",
+      "month_yoy": "+40.8%",
+      "expire": "37",
+      "renewed": "1",
+      "renew_rate": "2.7%",
+      "recruiting": "347",
+      "recruit_vip": "167",
+      "recruit_non": "180",
+      "login_7d": "96",
+      "login_total": "420",
+      "invest_7d": "119",
+      "invest_total": "528",
+      "opp_amount": "¥0",
+      "opp_detail": "商机列表 ¥0 · 签合同 ¥0",
+      "payment": "¥960",
+      "lost": "¥0"
     },
     "忻州": {
       "stage": "冷启动",
@@ -395,28 +495,28 @@ window.REV_DATA = {
       "bg": "#f3eefb",
       "accent": "#6040b0",
       "team": "0人",
-      "ytd_total": "¥15,660",
-      "ytd_target": "¥31,320",
-      "ytd_gap": "¥15,660",
-      "ytd_last": "¥11,200",
-      "ytd_yoy": "+39.8%",
-      "month_rev": "¥15,660",
-      "month_last": "¥11,200",
-      "month_yoy": "+39.8%",
-      "expire": "17",
+      "ytd_total": "¥14,220",
+      "ytd_target": "¥28,440",
+      "ytd_gap": "¥14,220",
+      "ytd_last": "¥11,500",
+      "ytd_yoy": "+23.7%",
+      "month_rev": "¥14,220",
+      "month_last": "¥11,500",
+      "month_yoy": "+23.7%",
+      "expire": "20",
       "renewed": "0",
       "renew_rate": "0.0%",
-      "recruiting": "487",
-      "recruit_vip": "102",
-      "recruit_non": "385",
-      "login_7d": "149",
-      "login_total": "367",
-      "invest_7d": "184",
-      "invest_total": "505",
-      "opp_amount": "¥20,180",
-      "opp_detail": "商机列表 ¥20,180 · 签合同 ¥0",
-      "payment": "¥6,960",
-      "lost": "¥7,440"
+      "recruiting": "491",
+      "recruit_vip": "104",
+      "recruit_non": "387",
+      "login_7d": "123",
+      "login_total": "483",
+      "invest_7d": "129",
+      "invest_total": "651",
+      "opp_amount": "¥8,500",
+      "opp_detail": "商机列表 ¥8,500 · 签合同 ¥0",
+      "payment": "¥6,320",
+      "lost": "¥9,920"
     },
     "界首": {
       "stage": "冷启动",
@@ -424,28 +524,28 @@ window.REV_DATA = {
       "bg": "#f3eefb",
       "accent": "#6040b0",
       "team": "0人",
-      "ytd_total": "¥14,860",
-      "ytd_target": "¥29,720",
-      "ytd_gap": "¥14,860",
-      "ytd_last": "¥17,180",
-      "ytd_yoy": "-13.5%",
-      "month_rev": "¥14,860",
-      "month_last": "¥17,180",
-      "month_yoy": "-13.5%",
-      "expire": "3",
+      "ytd_total": "¥10,600",
+      "ytd_target": "¥21,200",
+      "ytd_gap": "¥10,600",
+      "ytd_last": "¥9,500",
+      "ytd_yoy": "+11.6%",
+      "month_rev": "¥10,600",
+      "month_last": "¥9,500",
+      "month_yoy": "+11.6%",
+      "expire": "11",
       "renewed": "0",
       "renew_rate": "0.0%",
-      "recruiting": "492",
-      "recruit_vip": "74",
-      "recruit_non": "418",
-      "login_7d": "108",
-      "login_total": "240",
-      "invest_7d": "212",
-      "invest_total": "479",
-      "opp_amount": "¥14,160",
-      "opp_detail": "商机列表 ¥14,160 · 签合同 ¥0",
-      "payment": "¥6,040",
-      "lost": "¥13,680"
+      "recruiting": "494",
+      "recruit_vip": "75",
+      "recruit_non": "419",
+      "login_7d": "77",
+      "login_total": "288",
+      "invest_7d": "170",
+      "invest_total": "540",
+      "opp_amount": "¥2,560",
+      "opp_detail": "商机列表 ¥2,560 · 签合同 ¥0",
+      "payment": "¥7,000",
+      "lost": "¥17,140"
     },
     "怀远": {
       "stage": "冷启动",
@@ -453,28 +553,28 @@ window.REV_DATA = {
       "bg": "#f3eefb",
       "accent": "#6040b0",
       "team": "0人",
-      "ytd_total": "¥6,660",
-      "ytd_target": "¥13,320",
-      "ytd_gap": "¥6,660",
+      "ytd_total": "¥6,400",
+      "ytd_target": "¥12,800",
+      "ytd_gap": "¥6,400",
       "ytd_last": "¥0",
       "ytd_yoy": "-",
-      "month_rev": "¥6,660",
+      "month_rev": "¥6,400",
       "month_last": "¥0",
       "month_yoy": "-",
-      "expire": "12",
+      "expire": "18",
       "renewed": "0",
       "renew_rate": "0.0%",
-      "recruiting": "538",
+      "recruiting": "546",
       "recruit_vip": "24",
-      "recruit_non": "514",
-      "login_7d": "97",
-      "login_total": "133",
-      "invest_7d": "212",
-      "invest_total": "348",
-      "opp_amount": "¥3,060",
-      "opp_detail": "商机列表 ¥3,060 · 签合同 ¥0",
-      "payment": "¥860",
-      "lost": "¥0"
+      "recruit_non": "522",
+      "login_7d": "70",
+      "login_total": "164",
+      "invest_7d": "147",
+      "invest_total": "462",
+      "opp_amount": "¥1,360",
+      "opp_detail": "商机列表 ¥1,360 · 签合同 ¥0",
+      "payment": "¥2,100",
+      "lost": "¥2,700"
     },
     "固镇": {
       "stage": "冷启动",
@@ -482,28 +582,28 @@ window.REV_DATA = {
       "bg": "#f3eefb",
       "accent": "#6040b0",
       "team": "0人",
-      "ytd_total": "¥5,580",
-      "ytd_target": "¥11,160",
-      "ytd_gap": "¥5,580",
-      "ytd_last": "¥600",
-      "ytd_yoy": "+830.0%",
-      "month_rev": "¥5,580",
-      "month_last": "¥600",
-      "month_yoy": "+830.0%",
-      "expire": "1",
+      "ytd_total": "¥3,880",
+      "ytd_target": "¥7,760",
+      "ytd_gap": "¥3,880",
+      "ytd_last": "¥3,398",
+      "ytd_yoy": "+14.2%",
+      "month_rev": "¥3,880",
+      "month_last": "¥3,398",
+      "month_yoy": "+14.2%",
+      "expire": "10",
       "renewed": "0",
       "renew_rate": "0.0%",
-      "recruiting": "414",
+      "recruiting": "417",
       "recruit_vip": "19",
-      "recruit_non": "395",
-      "login_7d": "87",
-      "login_total": "152",
-      "invest_7d": "123",
-      "invest_total": "303",
-      "opp_amount": "¥1,740",
-      "opp_detail": "商机列表 ¥1,740 · 签合同 ¥0",
-      "payment": "¥3,840",
-      "lost": "¥0"
+      "recruit_non": "398",
+      "login_7d": "95",
+      "login_total": "209",
+      "invest_7d": "130",
+      "invest_total": "365",
+      "opp_amount": "¥3,380",
+      "opp_detail": "商机列表 ¥3,380 · 签合同 ¥0",
+      "payment": "¥2,920",
+      "lost": "¥1,360"
     }
   },
   "colors": {
@@ -614,5 +714,37 @@ window.REV_DATA = {
 </script>
 
 
+<!-- 目标单一数据源：用 window.TARGETS 覆盖硬编码月度目标并重算完成率/缺口/覆盖率 -->
+<script>
+(function(){
+  if(!window.TARGETS) return;
+  var MAP={"凤阳":"fengyang","忻州":"xinzhou","界首":"jieshou","怀远":"huaiyuan","固镇":"guzhen","桐城":"tongcheng","涡阳":"guoyang"};
+  function num(s){ s=(s||"").replace(/[^\d.]/g,""); return parseFloat(s)||0; }
+  function money(n){ return "¥"+Math.round(n).toLocaleString("en-US"); }
+  function spanOf(card,name){ return [].slice.call(card.querySelectorAll('span')).find(function(x){return x.textContent.trim()===name;}); }
+  document.querySelectorAll('[data-site]').forEach(function(card){
+    var key=MAP[card.getAttribute('data-site')];
+    var t=window.TARGETS && window.TARGETS[key];
+    if(!t) return;
+    var mt=t.monthTarget||0;
+    var lab=spanOf(card,"月度目标");
+    if(lab&&lab.nextElementSibling) lab.nextElementSibling.textContent=money(mt);
+    var revEl=spanOf(card,"月度业绩"), oppEl=spanOf(card,"商机金额");
+    if(!revEl||!revEl.nextElementSibling) return;
+    var rev=num(revEl.nextElementSibling.textContent), opp=oppEl?num(oppEl.nextElementSibling.textContent):0;
+    var comp=mt>0?rev/mt:0, pct=Math.round(comp*100), gap=mt-rev;
+    var cEl=spanOf(card,"完成率");
+    if(cEl){ cEl.textContent=pct+"%"; cEl.style.color=comp>=1?"#16a34a":(comp>=0.6?"#f59e0b":"#ef4444"); }
+    var gEl=spanOf(card,"业绩缺口");
+    if(gEl){ gEl.textContent=money(gap); gEl.style.color=gap<=0?"#16a34a":"#dc2626"; }
+    var bar=card.querySelector('[id$="-bar"]');
+    if(bar){ bar.style.width=Math.min(100,pct)+"%"; bar.style.background=comp>=1?"#16a34a":(comp>=0.6?"#f59e0b":"#ef4444"); }
+    var cov=mt>0?opp/mt:0, covEl=card.querySelector('[id$="-cov"]');
+    if(covEl){ var txt=cov>=1?"商机可覆盖缺口":"商机"+(cov>=0.8?"勉强够":"严重不足");
+      covEl.style.background=cov>=1?"#dcfce7":"#fef3c7"; covEl.style.color=cov>=1?"#059669":"#d97706";
+      covEl.textContent="覆盖率 "+Math.round(cov*100)+"% · "+txt; }
+  });
+})();
+</script>
 </body>
 </html>

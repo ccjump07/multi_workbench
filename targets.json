@@ -1,23 +1,23 @@
 {
   "fengyang": {
-    "yearTarget": 1200000,
-    "monthTarget": 100000
+    "yearTarget": 700000,
+    "monthTarget": 70000
   },
   "xinzhou": {
-    "yearTarget": 600000,
-    "monthTarget": 50000
-  },
-  "jieshou": {
-    "yearTarget": 720000,
-    "monthTarget": 60000
-  },
-  "huaiyuan": {
-    "yearTarget": 360000,
+    "yearTarget": 400000,
     "monthTarget": 30000
   },
-  "guzhen": {
+  "jieshou": {
     "yearTarget": 300000,
-    "monthTarget": 25000
+    "monthTarget": 20000
+  },
+  "huaiyuan": {
+    "yearTarget": 100000,
+    "monthTarget": 10000
+  },
+  "guzhen": {
+    "yearTarget": 100000,
+    "monthTarget": 10000
   },
   "tongcheng": {
     "yearTarget": 960000,

@@ -16,12 +16,31 @@
 - 客户：user_id → 凤阳 companies.json 的 id→name（凤阳的公司数据最全）
 - 产品：remark 主描述（方括号参数细节截掉）；新签/续费由 open_vip_type 判定(1新签 2续费 0其他)
 """
-import json, os, datetime
+import json, os, datetime, shutil, re, subprocess
 
 PIPELINE = "/Users/cc/Desktop/SKILL/pipeline"
 RAW = os.path.join(PIPELINE, "raw")
-HTML = "/Users/cc/Desktop/多站点工作台/销售排名.html"
-TARGETS = "/Users/cc/Desktop/多站点工作台/targets.json"
+# 源目录（我们一直在编辑的工作台目录）
+SOURCE_DIR = "/Users/cc/Desktop/多站点工作台"
+SRC_HTML = os.path.join(SOURCE_DIR, "销售排名.html")
+TARGETS = os.path.join(SOURCE_DIR, "targets.json")
+MAIN_HTML = os.path.join(SOURCE_DIR, "多站点管理工作台_单文件版.html")
+# 工作台项目空间（所有独立会话目录的根）
+WORKBUDDY_ROOT = "/Users/cc/WorkBuddy"
+
+# 总工作台通过 iframe 关联的全部独立模块（文件名需与 SOURCE_DIR 中一致）
+MODULE_FILES = [
+    "营收数据.html", "站点数据.html", "运营数据.html", "销售数据.html", "销售排名.html",
+    "员工看板.html", "商机管理.html", "资产盘点.html", "经营盘点.html",
+    "分层指标板块.html", "目标设置.html", "销售客户健康度.html", "index.html",
+]
+# 支撑文件（模块运行依赖 / 用户手动编辑的配置）：总会话统一刷新，强制覆盖同步
+# 这些文件是"数据"，分会话不应手改；HTML 展示页才是分会话各自维护的
+SUPPORT_FILES = ["opportunity-data.js", "targets.json", "sales_health_data.js"]
+# 需要读取「中央目标」(window.TARGETS) 的模块：营收数据 / 商机管理 / 目标设置
+# （销售排名通过 SALES_DATA.targets 已读取；此处统一把 window.TARGETS 注入这些模块，
+#  使它们从单一数据源 targets.json 取年度/月度目标，不再各自硬编码）
+TARGET_CONSUMERS = ["营收数据.html", "商机管理.html", "目标设置.html", "销售排名.html"]
 
 SITES = {
     "fengyang": "凤阳",
@@ -244,21 +263,136 @@ def build():
     }
 
 
-def inject(payload):
-    html = open(HTML, encoding="utf-8").read()
+def discover_sync_dirs():
+    """
+    自动发现所有需要同步的目录：
+    - 始终包含源目录 SOURCE_DIR
+    - 扫描 WORKBUDDY_ROOT 下所有「日期格式」会话目录（YYYY-MM-DD-*）
+      不再要求目录里先有「销售排名.html」哨兵文件——只要是用过的会话目录
+      就同步最新看板文件，实现「更新一次、处处最新」。
+    """
+    import re
+    dirs = []
+    if os.path.isdir(SOURCE_DIR):
+        dirs.append(SOURCE_DIR)
+    if os.path.isdir(WORKBUDDY_ROOT):
+        pat = re.compile(r"^\d{4}-\d{2}-\d{2}")
+        for name in sorted(os.listdir(WORKBUDDY_ROOT)):
+            d = os.path.join(WORKBUDDY_ROOT, name)
+            if os.path.isdir(d) and pat.match(name):
+                if d not in dirs:
+                    dirs.append(d)
+    return dirs
+
+
+def _inject_one(html_path, payload):
+    html = open(html_path, encoding="utf-8").read()
     START, END = "/*__SALES_DATA_START__*/", "/*__SALES_DATA_END__*/"
     i, j = html.find(START), html.find(END)
     if i < 0 or j < 0:
-        raise RuntimeError("HTML 模板中未找到注入标记")
+        print("  ⚠ 跳过（无注入标记）: %s" % html_path)
+        return False
     block = START + "\nwindow.SALES_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n" + END
     html = html[:i] + block + html[j + len(END):]
-    open(HTML, "w", encoding="utf-8").write(html)
-    print("\n已注入 HTML: %s (数据 %d 字节)" % (HTML, len(block)))
+    open(html_path, "w", encoding="utf-8").write(html)
+    print("  ✓ 已注入: %s (%d 字节)" % (html_path, len(block)))
+    return True
+
+
+def _safe_copy(src, dst, overwrite=False):
+    """复制文件。
+    overwrite=False（默认）：若目标已存在则跳过——保留分会话各自维护的版本。
+    overwrite=True：强制覆盖——用于数据文件(js/json)与导航容器(index.html)，
+    这些由总会话统一刷新，分会话不应手改。
+    """
+    if src == dst:
+        return
+    if os.path.exists(src):
+        if os.path.exists(dst) and not overwrite:
+            return
+        shutil.copy(src, dst)
+
+
+def _ensure_targets(html_path, targets, sales_count=None, month=None):
+    """
+    把中央目标 targets.json 以 window.TARGETS 形式注入模块 HTML。
+    使用 /*__INJECTED_TARGETS__*/ 标记，重复运行只更新不会重复注入。
+    注入位置：<head> 之后，保证模块自身脚本执行前已可读。
+    不修改源文件结构，纯追加一段 <script>。
+    """
+    html = open(html_path, encoding="utf-8").read()
+    MARK = "/*__INJECTED_TARGETS__*/"
+    # 同时产出 sites 映射（商机管理等模块按 window.TARGETS.sites[key] 取月度目标）
+    t2 = dict(targets or {})
+    t2["sites"] = {
+        k: (v or {}).get("monthTarget", 0)
+        for k, v in (targets or {}).items()
+        if isinstance(k, str)
+    }
+    # 各站有效销售人数（来自订单归属的实际销售名单），目标设置页用于算人均目标
+    sc = dict(sales_count or {})
+    if "salesCount" in t2:
+        for k, v in t2["salesCount"].items():
+            sc.setdefault(k, v)
+    t2["salesCount"] = sc
+    # 月度目标标注的月份（自动取当前月，目标设置页显示「X月目标」）
+    if month:
+        t2["month"] = month
+    block = '<script>' + MARK + 'window.TARGETS=' + json.dumps(t2, ensure_ascii=False) + ';</script>'
+    if MARK in html:
+        html = re.sub(r'<script>' + re.escape(MARK) + r'window\.TARGETS=.*?</script>',
+                      lambda m: block, html, count=1)
+    else:
+        m = re.search(r'(<head[^>]*>)', html)
+        if m:
+            html = html[:m.end()] + block + html[m.end():]
+        else:
+            html = block + html
+    open(html_path, "w", encoding="utf-8").write(html)
+    return True
+
+
+def inject_all(payload):
+    dirs = discover_sync_dirs()
+    targets = payload.get("targets", {})
+    # 各站有效销售人数（用于目标设置页人均目标）
+    sales_count = {k: len(v) for k, v in (payload.get("salespeople") or {}).items()}
+    month = datetime.datetime.now().month
+    print("\n同步目标目录（共 %d 个）:" % len(dirs))
+    for d in dirs:
+        print("  • %s" % d)
+    for d in dirs:
+        # 1) 同步全部独立模块（销售排名 / 营收数据 / 站点数据 / 运营数据 /
+        #    销售数据 / 员工看板 / 客户池 / 商机管理 / 资产盘点 / 经营盘点 / 分层指标板块）
+        #    这样无论从哪个会话目录打开总工作台，所有 iframe 都能解析到最新内容
+        for mf in MODULE_FILES:
+            src = os.path.join(SOURCE_DIR, mf)
+            if os.path.exists(src):
+                # index.html 是导航容器，随总会话统一刷新（覆盖）；
+                # 其余 HTML 是各分会话自行维护的展示页，已存在则不覆盖，保留会话自己的版本
+                overwrite = (mf == "index.html")
+                _safe_copy(src, os.path.join(d, mf), overwrite=overwrite)
+        # 2) 同步支撑文件（数据 js / 目标配置 json）：总会话统一刷新，强制覆盖
+        for sf in SUPPORT_FILES:
+            _safe_copy(os.path.join(SOURCE_DIR, sf), os.path.join(d, sf), overwrite=True)
+        # 3) 注入销售排名实时数据（在复制之后，确保会话目录里的副本也是最新数据）
+        sr = os.path.join(d, "销售排名.html")
+        if os.path.exists(sr):
+            _inject_one(sr, payload)
+        # 4) 注入中央目标 window.TARGETS（营收数据 / 商机管理 / 目标设置 / 销售排名
+        #    统一从 targets.json 取年度/月度目标，单一数据源）
+        for tc in TARGET_CONSUMERS:
+            p = os.path.join(d, tc)
+            if os.path.exists(p):
+                _ensure_targets(p, targets, sales_count, month)
+        # 5) 同步总工作台容器（iframe 已关联上述全部模块）
+        _safe_copy(MAIN_HTML, os.path.join(d, "多站点管理工作台_单文件版.html"))
+    print("\n全部同步完成。")
 
 
 if __name__ == "__main__":
     print("=" * 60)
     print("生成销售排名真实数据（订单管理 / 2026-08）")
     print("=" * 60)
-    inject(build())
+    inject_all(build())
     print("\n完成。")

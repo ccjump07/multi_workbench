@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客户健康度 · 凤阳（真实数据）</title>
+<style>
+ *{box-sizing:border-box}
+ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f5f6fa;color:#222}
+ .wrap{max-width:1280px;margin:0 auto;padding:22px}
+ .page-head h1{font-size:20px;margin:0 0 4px}
+ .page-head .sub{font-size:12px;color:#86868b;line-height:1.6}
+ .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+ .badge-real{background:#e6f4ea;color:#1a7f37}
+ .badge-ph{background:#fff4e5;color:#b54708}
+ .banner{background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:10px 14px;font-size:12px;color:#7a5b00;margin:12px 0}
+ .banner.warn{background:#fff2f0;border-color:#ffccc7;color:#a8071a}
+ .ov{background:#fff;border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .ov h2{font-size:15px;margin:0 0 14px}
+ .ov-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+ .ovc{border-radius:10px;padding:14px;color:#fff}
+ .ovc .on{font-size:13px;opacity:.9}
+ .ovc .oh{font-size:26px;font-weight:700;margin:4px 0}
+ .ovc .os{font-size:11px;opacity:.85}
+ .tempbar{height:8px;border-radius:4px;margin-top:8px;overflow:hidden;background:rgba(255,255,255,.3);display:flex}
+ .note{font-size:12px;color:#86868b;margin:14px 0 6px}
+ .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 6px}
+ .tab{padding:8px 16px;border-radius:8px;background:#fff;border:1px solid #e3e6eb;cursor:pointer;font-size:13px}
+ .tab.active{background:#2f6fed;color:#fff;border-color:#2f6fed}
+ h2.sec{font-size:15px;margin:22px 0 10px;padding-left:9px;border-left:3px solid #2f6fed}
+ table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+ th,td{padding:9px 10px;text-align:center;border-bottom:1px solid #f0f0f2}
+ th{background:#fafbfc;font-weight:600;color:#555;font-size:12px}
+ td.name{text-align:left;font-weight:600}
+ tr:last-child td{border-bottom:none}
+ .num{font-variant-numeric:tabular-nums}
+ .warn{color:#dc2626;font-weight:600}
+ .rate{color:#1a7f37;font-weight:600}
+ .stack{display:inline-flex;height:14px;border-radius:3px;overflow:hidden;vertical-align:middle}
+ .seg{height:100%}
+ .dx{border:1px solid #eef0f3;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff;display:flex;gap:12px;align-items:flex-start}
+ .dx-av{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+ .dx-b{flex:1;font-size:13px;line-height:1.6}
+ .dx-name{font-weight:700;margin-right:8px}
+ .dx-tag{font-size:11px;padding:1px 7px;border-radius:8px;margin-left:4px}
+ .dx-grn{background:#e6f4ea;color:#1a7f37}.dx-yel{background:#fff4e5;color:#b54708}.dx-red{background:#fde8e8;color:#dc2626}
+ .tagrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;min-height:28px}
+ .tagtrack{height:18px;border-radius:5px;overflow:hidden;display:flex;background:#f0f0f2;min-width:260px;max-width:420px;flex:1}
+ .tagseg{height:100%}
+ .tagtxt{font-size:12px;color:#555;white-space:nowrap;line-height:1.4;min-width:210px}
+ .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+ .qcell{border-radius:8px;padding:14px;color:#fff;background:linear-gradient(135deg,#378ADD,#2f6fed)}
+ .qcell .qnum{font-size:22px;font-weight:700}
+ .qcell .qlbl{font-size:12px;margin-top:2px}
+ .qcell .qsub{font-size:11px;opacity:.8;margin-top:2px}
+ .renew-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;min-height:28px}
+ .rtrack{height:18px;border-radius:5px;overflow:hidden;display:flex;background:#f0f0f2;min-width:260px;max-width:420px;flex:1}
+ .renew-seg{height:100%}
+ .renew-txt{font-size:12px;color:#555;white-space:nowrap;line-height:1.4;min-width:180px}
+ .foot{font-size:11px;color:#999;margin-top:8px;line-height:1.6}
+ .pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;background:#eef2ff;color:#2f6fed;margin:0 2px}
+ .bar-cell{min-width:220px}
+ .stack{display:inline-flex;height:18px;border-radius:5px;overflow:hidden;vertical-align:middle;min-width:200px;max-width:340px;width:100%}
+ .seg{height:100%}
+ .mini{font-size:11px;color:#666;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <h1>客户健康度 · 销售客户体检 <span class="badge badge-real">凤阳·真实数据 2026-08-26</span></h1>
+    <div class="sub">
+      在招 = CRM客户且对应企业 effective_jobs&gt;0 ｜ 在招构成：成交(status=3)、到期未续费(status=5)、历史客户(标签「历史客户」)、普通/纯新客(剩余)；其中历史客户标签允许与成交/到期重叠<br>
+      <b>被投类指标均「去成交」</b>（会员已成交客户不计入非会员被投健康度）：被投覆盖 = 非成交在招中被投 / 非成交在招 ｜ 非成交登录占比 = 非成交在招中登录 / 非成交在招 ｜ 高意向浓度 = 非成交(被投∩登录) / 非成交在招 ｜ 登录/被投 = 近15天行为客户
+    </div>
+  </div>
+
+  <div class="banner" id="dataWarn">
+    <b>数据已用 2026-08-26 实时后台重拉（修正旧快照）：</b>吴凤在招 134 家（你手统 135，差 1 家为快照时序）。「历史客户」按后台标签直接计 <b>13</b> 家；其中 7 家同时是「到期未续费」，故续费蓄水池按去重后可续费部分计 <b>6</b> 家（到期 7 + 可续费历史 6 = 13）。被投/登录/高意向指标均按<strong>去成交</strong>口径。其余 4 城为占位排版。
+  </div>
+
+  <!-- 跨站总览（温度分层对比，5站均来自原始截图真实数据） -->
+  <div class="ov" id="overviewBox">
+    <h2>📊 跨站总览 · 客户池温度分层（非会员在招）</h2>
+    <div class="ov-cards" id="ovCards"></div>
+    <div class="foot">热户=近7天登录且有在架岗位；温户=7-15天登录；冷户=15天+未登录。冷户越多唤醒工作量越大。此段为站点级对比，分销售明细见下方各城市 Tab。</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="bannerSlot"></div>
+  <div id="content"></div>
+
+  <div class="ov" style="margin-top:20px">
+    <h2>📋 字段定义与计算口径</h2>
+    <div class="foot">
+      <b>在招</b>：CRM全部客户中 simple_company_id 对应 companies.effective_jobs&gt;0 的企业，按 CRM adminUser 归属销售。<br>
+      <b>成交在招</b>：在招且 CRM status=3（当前成交/续费中）。<br>
+      <b>到期未续费在招</b>：在招且 CRM status=5。<br>
+      <b>历史客户（标签）</b>：在招且带「历史客户」标签(id=1)，直接对应后台「历史客户」筛选，<b>允许与成交/到期重叠</b>。<br>
+      <b>可续费历史客户</b>：历史客户标签中，排除同时属于成交(status=3)或到期未续费(status=5)的重叠部分，仅用于续费蓄水池去重计算。<br>
+      <b>普通/纯新客（新签蓄水池）</b>：在招中不属于「成交」「到期未续费」「历史客户标签」的并集，即 在招 − 成交 − 到期 − 历史标签（已去重）。<br>
+      <b>续费蓄水池</b>：到期未续费在招 + 可续费历史客户。<br>
+      <b>登录/被投</b>：login_15d.json / apply_15d.json（近15天行为），只统计该 simple_company_id 同时在在招池中的客户。<br>
+      <b>被投覆盖（去成交）</b>：非成交在招中被投客户数 / 非成交在招客户数。判断<b>非会员</b>被投覆盖情况。<br>
+      <b>非成交登录占比</b>：非成交在招中登录 / 非成交在招。<br>
+      <b>高意向浓度（去成交）</b>：非成交在招中既被投又登录 / 非成交在招。<br>
+      <b>30天到期</b>：该销售<b>全量归属公司（不限在招）</b>中 companies.vip_expired_at 落在未来30天的数量，即最近一波续费窗口。<br>
+      <b>A/B/C标签</b>：CRM标签 id 11/12/13；覆盖率 = (A+B+C+A+) / 该销售CRM总客户数。
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ 真实数据 ============
+const TEMP = {
+  '凤阳': {hot:64,warm:8,cold:61},
+  '忻州': {hot:105,warm:35,cold:240},
+  '界首': {hot:75,warm:31,cold:310},
+  '怀远': {hot:63,warm:27,cold:418},
+  '固镇': {hot:64,warm:30,cold:294},
+};
+const FY = [
+ {name:'吴凤',   zx:134, zxDeal:91, zxExpire:7, zxHist:6, zxHistLabel:13, zxNew:30, renew:13, nondealZx:43, loginZx:74,loginZxUn:15, applyZx:116,applyZxUn:30, hiZx:72,hiZxUn:14, applyCoverUn:69.8, applyEffUn:46.7, hiDensityUn:32.6, loginRatioUn:34.9, A:3,B:8,C:33,Aplus:0, exp30:17, crmTotal:134},
+ {name:'杨维志', zx:125, zxDeal:98, zxExpire:8, zxHist:5, zxHistLabel:13, zxNew:14, renew:13, nondealZx:27, loginZx:86,loginZxUn:18, applyZx:123,applyZxUn:25, hiZx:84,hiZxUn:16, applyCoverUn:92.6, applyEffUn:64.0, hiDensityUn:59.3, loginRatioUn:66.7, A:8,B:3,C:11,Aplus:0, exp30:13, crmTotal:125},
+ {name:'朱愿愿', zx:105, zxDeal:63, zxExpire:5, zxHist:11,zxHistLabel:16, zxNew:26, renew:16, nondealZx:42, loginZx:71,loginZxUn:31, applyZx:100,applyZxUn:37, hiZx:70,hiZxUn:30, applyCoverUn:88.1, applyEffUn:81.1, hiDensityUn:71.4, loginRatioUn:73.8, A:5,B:28,C:12,Aplus:0, exp30:9,  crmTotal:105},
+ {name:'孙念婷', zx:42,  zxDeal:35, zxExpire:2, zxHist:2, zxHistLabel:4,  zxNew:3,  renew:4,  nondealZx:7,  loginZx:26,loginZxUn:5,  applyZx:40, applyZxUn:6,  hiZx:26,hiZxUn:5,  applyCoverUn:85.7, applyEffUn:83.3, hiDensityUn:71.4, loginRatioUn:71.4, A:1,B:0,C:10,Aplus:0, exp30:12, crmTotal:42},
+ {name:'陈方运', zx:39,  zxDeal:4,  zxExpire:1, zxHist:2, zxHistLabel:3,  zxNew:32, renew:3,  nondealZx:35, loginZx:19,loginZxUn:17, applyZx:32, applyZxUn:28, hiZx:18,hiZxUn:16, applyCoverUn:80.0, applyEffUn:57.1, hiDensityUn:45.7, loginRatioUn:48.6, A:2,B:1,C:41,Aplus:0, exp30:1,  crmTotal:39},
+ {name:'汤路路', zx:4,   zxDeal:0,  zxExpire:0, zxHist:0, zxHistLabel:0,  zxNew:4,  renew:0,  nondealZx:4,  loginZx:3, loginZxUn:3,  applyZx:4,  applyZxUn:4,  hiZx:3, hiZxUn:3,  applyCoverUn:100.0,applyEffUn:75.0, hiDensityUn:75.0, loginRatioUn:75.0, A:0,B:0,C:11,Aplus:0, exp30:0,  crmTotal:4},
+];
+const SITES = {
+  '凤阳': { real:true, sales: FY },
+  '忻州': { real:false, sales:[] },
+  '界首': { real:false, sales:[] },
+  '怀远': { real:false, sales:[] },
+  '固镇': { real:false, sales:[] },
+};
+const SITE_ORDER = ['凤阳','忻州','界首','怀远','固镇'];
+
+const C = {deal:'#E24B4B', expire:'#FAC775', hist:'#B0C4DE', neu:'#9AA5B1',
+           Aplus:'#7C3AED', A:'#2f6fed', B:'#16a34a', C:'#F59E0B', untag:'#e3e6eb'};
+const fmt = n => (n==null?'—':n.toLocaleString());
+const pct = (a,b) => b? a/b*100 : 0;
+const tagCov = s => pct(s.A+s.B+s.C+s.Aplus, s.crmTotal);
+
+function health(s){
+  const hiR=s.hiDensityUn;        // 高意向浓度(去成交)
+  const loginR=s.loginRatioUn;    // 非成交登录占比
+  const tc=tagCov(s);
+  const renewR=Math.min(pct(s.renew,s.nondealZx),50);  // 续费池 / 非成交在招
+  return Math.max(0,Math.min(100, Math.round(0.35*hiR+0.25*loginR+0.25*tc+0.15*renewR)));
+}
+const hc = h => h>=60?'#1a7f37':(h>=45?'#b54708':'#dc2626');
+
+// ============ 跨站总览 ============
+function renderOverview(){
+  const el=document.getElementById('ovCards');
+  el.innerHTML = SITE_ORDER.map(site=>{
+    const t=TEMP[site]; const tot=t.hot+t.warm+t.cold;
+    const hp=t.hot/tot*100, wp=t.warm/tot*100, cp=t.cold/tot*100;
+    return `<div class="ovc" style="background:linear-gradient(135deg,#378ADD,#2f6fed)">
+      <div class="on">${site}</div>
+      <div class="oh">${t.hot}</div>
+      <div class="os">热户 · 占 ${hp.toFixed(1)}%</div>
+      <div class="tempbar">
+        <div style="width:${hp}%;background:#E24B4B"></div>
+        <div style="width:${wp}%;background:#FAC775"></div>
+        <div style="width:${cp}%;background:#B0C4DE"></div>
+      </div>
+      <div class="os" style="margin-top:4px">温 ${t.warm} · 冷 ${t.cold}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ 诊断结论 ============
+function diagnose(s){
+  const h=health(s);
+  const cov=s.applyCoverUn;        // 被投覆盖(去成交)
+  const hiR=s.hiDensityUn;        // 高意向浓度(去成交)
+  const tc=tagCov(s);
+  const signals=[];
+  if(s.exp30>=8) signals.push(`<b>续费窗口紧迫</b>：30天到期 <b>${s.exp30}</b> 家、续费蓄水池 ${s.renew} 家，优先排续费拜访`);
+  else if(s.renew>=10) signals.push(`<b>续费池扎实</b>：蓄水池 ${s.renew} 家，是本月续费基本盘`);
+  if(hiR<35) signals.push(`<b>高意向转化弱</b>：非会员被投覆盖 ${cov.toFixed(0)}% 但高意向浓度仅 ${hiR.toFixed(1)}%，被投未登录 ${s.applyZxUn-s.hiZxUn} 家，重点激活`);
+  if(s.zxNew>=15) signals.push(`<b>新签机会充足</b>：纯新客 ${s.zxNew} 家、非会员高意向 ${s.hiZxUn} 家，推新签转化`);
+  if(tc<25) signals.push(`<b>分层动作缺失</b>：标签覆盖率仅 ${tc.toFixed(0)}%，先补齐重点客户标签`);
+  if(signals.length===0) signals.push(`节奏平稳，健康度 ${h}，保持跟进与标签分层`);
+  const tagCls=h>=60?'dx-grn':(h>=45?'dx-yel':'dx-red');
+  const tagTxt=h>=60?'较健康':(h>=45?'需关注':'重点关注');
+  return `<div class="dx"><div class="dx-av" style="background:${hc(h)}">${s.name.slice(0,1)}</div>
+    <div class="dx-b"><span class="dx-name">${s.name}</span>健康度 <b>${h}</b><span class="dx-tag ${tagCls}">${tagTxt}</span><br>
+    在招 ${s.zx} 家（成交 ${s.zxDeal} / 到期未续费 ${s.zxExpire} / 历史客户 <b>${s.zxHistLabel}</b> / 新签池 ${s.zxNew}）｜ 非会员被投覆盖 ${cov.toFixed(0)}% ｜ 标签覆盖 ${tc.toFixed(0)}%<br>
+    ${signals.slice(0,2).join(' · ')}</div></div>`;
+}
+
+// ============ 主渲染 ============
+function render(siteName){
+  const site=SITES[siteName];
+  const sales=site.sales;
+  const banner=document.getElementById('bannerSlot');
+  banner.innerHTML = site.real ? '' :
+    `<div class="banner">⚠️ ${siteName} 为<b>占位排版</b>，分销售健康度为空（真实数据待拉取）。温度分层总览为该站真实截图数据。</div>`;
+  if(!sales.length){
+    document.getElementById('content').innerHTML = site.real?'<div class="banner">暂无数据</div>':
+      `<div class="banner">${siteName} 分销售明细待接入真实数据。下方板块结构已预留，拉到数据后只换 SITES['${siteName}'].sales 数组即可。</div>`;
+    return;
+  }
+
+  const maxZx = Math.max(...sales.map(s=>s.zx));
+  const maxCrm = Math.max(...sales.map(s=>s.crmTotal));
+  const maxRenew = Math.max(...sales.map(s=>s.renew));
+
+  const sum = sales.reduce((a,s)=>{
+    ['zx','zxDeal','zxExpire','zxHist','zxNew','renew','nondealZx','loginZx','loginZxUn','applyZx','applyZxUn','hiZx','hiZxUn','A','B','C','Aplus','exp30','crmTotal'].forEach(k=>a[k]+=s[k]);
+    return a;
+  },{zx:0,zxDeal:0,zxExpire:0,zxHist:0,zxNew:0,renew:0,nondealZx:0,loginZx:0,loginZxUn:0,applyZx:0,applyZxUn:0,hiZx:0,hiZxUn:0,A:0,B:0,C:0,Aplus:0,exp30:0,crmTotal:0});
+
+  let html='';
+  // 0 诊断
+  html+=`<h2 class="sec">⓪ 销售诊断结论（按健康度升序）</h2>`;
+  html+=sales.slice().sort((a,b)=>health(a)-health(b)).map(diagnose).join('');
+
+  // 1 站点合计
+  html+=`<h2 class="sec">① 站点合计（${siteName}）</h2><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">`+
+    [['在招总量',fmt(sum.zx),'所有在招（含成交）'],['新签蓄水池',fmt(sum.zxNew),'纯新客'],['续费蓄水池',fmt(sum.renew),'到期未续费+历史'],
+     ['非会员高意向浓度',pct(sum.hiZxUn,sum.nondealZx).toFixed(1)+'%','被投∩登录/非成交在招'],['标签覆盖率',tagCov(sum).toFixed(1)+'%','A+B+C+A+/总客户'],['续费窗口(30天)',fmt(sum.exp30),'全量归属不限在招']]
+    .map(x=>`<div style="background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)"><div style="font-size:20px;font-weight:700">${x[1]}</div><div style="font-size:12px;color:#555">${x[0]}</div><div style="font-size:11px;color:#999">${x[2]}</div></div>`).join('')+
+    `</div>`;
+
+  // 2 销售明细
+  html+=`<h2 class="sec">② 销售明细（在招构成 + 健康度）</h2>`;
+  html+=`<table><thead><tr><th>销售</th><th>在招</th><th>在招构成(成交/到期/历史/纯新客)</th><th>纯新客<br>新签池</th><th>续费池</th>
+    <th>被投覆盖<br>(去成交)</th><th>非成交登录<br>占比</th><th>高意向浓度<br>(去成交)</th><th>标签覆盖</th><th>30天到期</th><th>健康度</th></tr></thead><tbody>`;
+  html+=sales.map(s=>{
+    const stackNew = Math.max(0, s.zx - s.zxDeal - s.zxExpire - s.zxHistLabel);
+    const stack=`<div class="stack" title="在招 ${s.zx}">
+      <div class="seg" style="width:${pct(s.zxDeal,s.zx)}%;background:${C.deal}" title="成交 ${s.zxDeal}"></div>
+      <div class="seg" style="width:${pct(s.zxExpire,s.zx)}%;background:${C.expire}" title="到期未续费 ${s.zxExpire}"></div>
+      <div class="seg" style="width:${pct(s.zxHistLabel,s.zx)}%;background:${C.hist}" title="历史客户标签 ${s.zxHistLabel}"></div>
+      <div class="seg" style="width:${pct(stackNew,s.zx)}%;background:${C.neu}" title="新签池(视觉补项) ${stackNew}"></div>
+    </div>`;
+    const h=health(s);
+    const cov=s.applyCoverUn;       // 被投覆盖(去成交)
+    const hiR=s.hiDensityUn;        // 高意向浓度(去成交)
+    const loginUnR=s.loginRatioUn;  // 非成交登录占比
+    const covCls=cov<50?'warn':'';
+    return `<tr><td class="name">${s.name}</td><td class="num">${fmt(s.zx)}</td><td class="bar-cell">${stack}<div class="mini">${s.zxDeal} / ${s.zxExpire} / 历史标签 ${s.zxHistLabel} / 新签池 ${s.zxNew}</div></td>
+      <td class="num">${fmt(s.zxNew)}</td><td class="num">${fmt(s.renew)}</td>
+      <td class="num ${covCls}">${cov.toFixed(0)}%</td>
+      <td class="num">${loginUnR.toFixed(0)}%</td>
+      <td class="num rate">${hiR.toFixed(1)}%</td>
+      <td class="num">${tagCov(s).toFixed(0)}%</td>
+      <td class="num ${s.exp30>0?'warn':''}">${fmt(s.exp30)}</td>
+      <td><span class="dx-tag" style="background:${hc(h)};color:#fff">${h}</span></td></tr>`;
+  }).join('');
+  html+=`</tbody></table><div class="foot">在招构成配色：<span class="pill" style="background:#E24B4B;color:#fff">成交</span><span class="pill" style="background:#FAC775;color:#fff">到期未续费</span><span class="pill" style="background:#B0C4DE;color:#fff">历史客户标签</span><span class="pill" style="background:#9AA5B1;color:#fff">新签池</span>。历史客户标签数与成交/到期存在重叠，条形图「历史」段按标签数展示以便对齐后台；新签池与续费蓄水池仍按去重后的准确值计算。</div>`;
+
+  // 3 标签分布
+  html+=`<h2 class="sec">③ 标签分布（销售分层执行度）</h2>`;
+  html+=sales.map(s=>{
+    const tt=s.A+s.B+s.C+s.Aplus; const untag=Math.max(0,s.crmTotal-tt);
+    const seg=(w,c,label)=>`<div class="tagseg" style="width:${s.crmTotal?w/s.crmTotal*100:0}%;background:${c}" title="${label} ${w}"></div>`;
+    return `<div class="tagrow"><div style="width:64px;font-weight:600">${s.name}</div>
+      <div class="tagtrack" title="在招客户 ${s.crmTotal}">${seg(s.Aplus,C.Aplus,'A+')}${seg(s.A,C.A,'A')}${seg(s.B,C.B,'B')}${seg(s.C,C.C,'C')}${seg(untag,C.untag,'未标')}</div>
+      <div class="tagtxt">覆盖 ${tagCov(s).toFixed(0)}% · A+${s.Aplus}/A${s.A}/B${s.B}/C${s.C} · 未标 ${untag}</div></div>`;
+  }).join('');
+
+  // 4 被投×登录 2×2
+  html+=`<h2 class="sec">④ 被投 × 登录 二维矩阵（投放有效性）</h2>`;
+  const quad=(num,lbl,sub)=>`<div class="qcell"><div class="qnum">${fmt(num)}</div><div class="qlbl">${lbl}</div><div class="qsub">${sub}</div></div>`;
+  const waste=sum.applyZxUn-sum.hiZxUn;
+  const act=sum.loginZxUn-sum.hiZxUn;
+  const sleep=sum.nondealZx-sum.applyZxUn-sum.loginZxUn+sum.hiZxUn;
+  html+=`<div class="quad">
+    ${quad(sum.hiZxUn,'高意向（被投∩登录）','非成交在招中既被投又登录')}
+    ${quad(waste,'投放未转化（被投未登录）','非成交在招中被投但未登录')}
+    ${quad(act,'主动活跃（登录未被投）','非成交在招中登录但未被投')}
+    ${quad(Math.max(0,sleep),'沉睡（未投未登录）','非成交在招中既未投也未登录')}
+  </div>`;
+  html+=`<div class="foot">投放覆盖率 = 非成交在招中被投 / 非成交在招（广度）。凤阳整站：非成交在招 ${sum.nondealZx}、非成交被投 ${sum.applyZxUn}、非成交登录 ${sum.loginZxUn}、非成交高意向 ${sum.hiZxUn}。</div>`;
+
+  // 5 续费窗口压力
+  html+=`<h2 class="sec">⑤ 续费窗口压力（续费蓄水池 vs 30天到期）</h2>`;
+  html+=`<div class="renew-row" style="font-weight:600;color:#666;font-size:12px;margin-bottom:4px"><div style="width:64px">销售</div><div style="flex:1;min-width:260px;max-width:420px">续费蓄水池（到期未续费+可续费历史）</div><div class="renew-txt">蓄水池明细</div><div style="width:90px;text-align:center">30天到期</div></div>`;
+  html+=sales.map(s=>{
+    const dp=pct(s.zxExpire,s.renew)*100, hp=pct(s.zxHist,s.renew)*100;
+    return `<div class="renew-row"><div style="width:64px;font-weight:600">${s.name}</div>
+      <div class="rtrack" title="续费蓄水池 ${s.renew}">
+        <div class="renew-seg" style="width:${s.renew?dp:0}%;background:${C.expire}" title="到期未续费 ${s.zxExpire}"></div>
+        <div class="renew-seg" style="width:${s.renew?hp:0}%;background:${C.hist}" title="可续费历史客户 ${s.zxHist}"></div>
+      </div>
+      <div class="renew-txt">蓄水池 ${s.renew}（到期${s.zxExpire}/可续费历史${s.zxHist}）</div>
+      <div style="width:90px;text-align:center"><span class="pill" style="background:#dc2626;color:#fff;font-weight:600">${s.exp30}</span></div></div>`;
+  }).join('');
+  html+=`<div class="foot"><b>这是两个独立指标：</b><br>① 续费蓄水池 = 到期未续费在招 + 去重后可续费历史客户（历史标签中排除已与成交/到期重叠的部分），进度条长度按蓄水池数量缩放。<br>② 30天到期 = 该销售<b>全量归属公司（不限在招）</b>中 vip_expired_at 落于未来30天的数量，是最近一波确定性续费业绩来源。两者没有加减关系。</div>`;
+
+  document.getElementById('content').innerHTML=html;
+}
+
+// ============ tabs ============
+function buildTabs(){
+  document.getElementById('tabs').innerHTML = SITE_ORDER.map((s,i)=>
+    `<div class="tab${i===0?' active':''}" data-site="${s}">${s}${SITES[s].real?' 🟢':' 🟡'}</div>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active'); render(t.getAttribute('data-site'));
+  }));
+}
+
+renderOverview();
+buildTabs();
+render('凤阳');
+</script>
+</body>
+</html>

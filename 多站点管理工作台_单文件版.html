@@ -112,7 +112,7 @@
       <div class="nav-item parent"><span class="caret">▾</span>过程管理</div>
       <div class="nav-children">
         <div class="nav-item child" data-target="chance">销售排名</div>
-        <div class="nav-item child" data-target="pool">客户池</div>
+        <div class="nav-item child" data-target="pool">客户健康度</div>
         <div class="nav-item child" data-target="bizopp">商机管理</div>
       </div>
     </div>
@@ -120,10 +120,10 @@
       <div class="nav-item parent"><span class="caret">▾</span>数据看板</div>
       <div class="nav-children">
         <div class="nav-item child active" data-target="rev">营收数据</div>
-        <div class="nav-item child" data-target="work">站点数据</div>
-        <div class="nav-item child" data-target="ops">运营数据</div>
         <div class="nav-item child" data-target="sales">销售数据</div>
+        <div class="nav-item child" data-target="work">站点数据</div>
         <div class="nav-item child" data-target="staff">员工看板</div>
+        <div class="nav-item child" data-target="ops">运营数据</div>
       </div>
     </div>
     <div class="nav-parent">
@@ -137,6 +137,12 @@
       <div class="nav-item parent"><span class="caret">▾</span>专项</div>
       <div class="nav-children">
         <div class="nav-item child" data-target="stage">分层指标板块</div>
+      </div>
+    </div>
+    <div class="nav-parent">
+      <div class="nav-item parent"><span class="caret">▾</span>目标管理</div>
+      <div class="nav-children">
+        <div class="nav-item child" data-target="target">🎯 目标设置</div>
       </div>
     </div>
   </div>
@@ -181,11 +187,11 @@
         <iframe id="staffFrame" src="员工看板.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
       </div>
 
-      <!-- ⑥-1 客户池 -->
+      <!-- ⑥-1 客户健康度 -->
       <div class="section" id="pool">
-        <div class="page-title">客户池</div>
-        <div class="page-sub">非会员在招客户温度分层 · 热户/温户/冷户分布与占比趋势</div>
-        <iframe id="poolFrame" src="客户池.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+        <div class="page-title">客户健康度</div>
+        <div class="page-sub">分销售健康度诊断 + 客户热度分层（在招拆分 成交/到期/历史/纯新客 · 被投×登录 · 标签分层 · 续费窗口 · 热/温/冷）· 凤阳真实数据 + 其余城市占位</div>
+        <iframe id="poolFrame" src="客户健康度.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
       </div>
 
       <!-- ⑥-2 商机管理 -->
@@ -210,6 +216,11 @@
       <!-- ⑨ 分层指标 -->
       <div class="section" id="stage">
         <iframe src="分层指标板块.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
+      </div>
+
+      <!-- ⑩ 目标设置 -->
+      <div class="section" id="target">
+        <iframe src="目标设置.html" style="width:100%;height:calc(100vh - 80px);border:none;border-radius:8px;"></iframe>
       </div>
 
     </div>
