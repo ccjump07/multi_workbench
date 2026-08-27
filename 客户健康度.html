@@ -105,7 +105,7 @@
       <b>非成交登录占比</b>：非成交在招中登录 / 非成交在招。<br>
       <b>高意向浓度（去成交）</b>：非成交在招中既被投又登录 / 非成交在招。<br>
       <b>30天到期</b>：该销售<b>全量归属公司（不限在招）</b>中 companies.vip_expired_at 落在未来30天的数量，即最近一波续费窗口。<br>
-      <b>A/B/C标签</b>：CRM标签 id 11/12/13；覆盖率 = (A+B+C+A+) / 该销售CRM总客户数。
+      <b>A/B/C标签（普通在招客户）</b>：只统计<b>普通在招客户（新签池）</b>上的 CRM标签 id 11/12/13；覆盖率 = (A+B+C+A+) / 该销售普通在招客户数。不含成交、到期未续费、历史客户。
     </div>
   </div>
 </div>
@@ -120,12 +120,12 @@ const TEMP = {
   '固镇': {hot:64,warm:30,cold:294},
 };
 const FY = [
- {name:'吴凤',   zx:134, zxDeal:91, zxExpire:7, zxHist:6, zxHistLabel:13, zxNew:30, renew:13, nondealZx:43, loginZx:74,loginZxUn:15, applyZx:116,applyZxUn:30, hiZx:72,hiZxUn:14, applyCoverUn:69.8, applyEffUn:46.7, hiDensityUn:32.6, loginRatioUn:34.9, A:3,B:8,C:33,Aplus:0, exp30:17, crmTotal:134},
- {name:'杨维志', zx:125, zxDeal:98, zxExpire:8, zxHist:5, zxHistLabel:13, zxNew:14, renew:13, nondealZx:27, loginZx:86,loginZxUn:18, applyZx:123,applyZxUn:25, hiZx:84,hiZxUn:16, applyCoverUn:92.6, applyEffUn:64.0, hiDensityUn:59.3, loginRatioUn:66.7, A:8,B:3,C:11,Aplus:0, exp30:13, crmTotal:125},
- {name:'朱愿愿', zx:105, zxDeal:63, zxExpire:5, zxHist:11,zxHistLabel:16, zxNew:26, renew:16, nondealZx:42, loginZx:71,loginZxUn:31, applyZx:100,applyZxUn:37, hiZx:70,hiZxUn:30, applyCoverUn:88.1, applyEffUn:81.1, hiDensityUn:71.4, loginRatioUn:73.8, A:5,B:28,C:12,Aplus:0, exp30:9,  crmTotal:105},
- {name:'孙念婷', zx:42,  zxDeal:35, zxExpire:2, zxHist:2, zxHistLabel:4,  zxNew:3,  renew:4,  nondealZx:7,  loginZx:26,loginZxUn:5,  applyZx:40, applyZxUn:6,  hiZx:26,hiZxUn:5,  applyCoverUn:85.7, applyEffUn:83.3, hiDensityUn:71.4, loginRatioUn:71.4, A:1,B:0,C:10,Aplus:0, exp30:12, crmTotal:42},
- {name:'陈方运', zx:39,  zxDeal:4,  zxExpire:1, zxHist:2, zxHistLabel:3,  zxNew:32, renew:3,  nondealZx:35, loginZx:19,loginZxUn:17, applyZx:32, applyZxUn:28, hiZx:18,hiZxUn:16, applyCoverUn:80.0, applyEffUn:57.1, hiDensityUn:45.7, loginRatioUn:48.6, A:2,B:1,C:41,Aplus:0, exp30:1,  crmTotal:39},
- {name:'汤路路', zx:4,   zxDeal:0,  zxExpire:0, zxHist:0, zxHistLabel:0,  zxNew:4,  renew:0,  nondealZx:4,  loginZx:3, loginZxUn:3,  applyZx:4,  applyZxUn:4,  hiZx:3, hiZxUn:3,  applyCoverUn:100.0,applyEffUn:75.0, hiDensityUn:75.0, loginRatioUn:75.0, A:0,B:0,C:11,Aplus:0, exp30:0,  crmTotal:4},
+ {name:'吴凤',   zx:134, zxDeal:91, zxExpire:7, zxHist:6, zxHistLabel:13, zxNew:30, renew:13, nondealZx:43, loginZx:74,loginZxUn:15, applyZx:116,applyZxUn:30, hiZx:72,hiZxUn:14, applyCoverUn:69.8, hiDensityUn:32.6, loginRatioUn:34.9, A:1,B:5,C:23,Aplus:0, exp30:17, crmTotal:30},
+ {name:'杨维志', zx:125, zxDeal:98, zxExpire:8, zxHist:5, zxHistLabel:13, zxNew:14, renew:13, nondealZx:27, loginZx:86,loginZxUn:18, applyZx:123,applyZxUn:25, hiZx:84,hiZxUn:16, applyCoverUn:92.6, hiDensityUn:59.3, loginRatioUn:66.7, A:2,B:2,C:2,Aplus:0, exp30:13, crmTotal:14},
+ {name:'朱愿愿', zx:105, zxDeal:63, zxExpire:5, zxHist:11,zxHistLabel:16, zxNew:26, renew:16, nondealZx:42, loginZx:71,loginZxUn:31, applyZx:100,applyZxUn:37, hiZx:70,hiZxUn:30, applyCoverUn:88.1, hiDensityUn:71.4, loginRatioUn:73.8, A:1,B:14,C:10,Aplus:0, exp30:9,  crmTotal:26},
+ {name:'孙念婷', zx:42,  zxDeal:35, zxExpire:2, zxHist:2, zxHistLabel:4,  zxNew:3,  renew:4,  nondealZx:7,  loginZx:26,loginZxUn:5,  applyZx:40, applyZxUn:6,  hiZx:26,hiZxUn:5,  applyCoverUn:85.7, hiDensityUn:71.4, loginRatioUn:71.4, A:0,B:0,C:2,Aplus:0, exp30:12, crmTotal:3},
+ {name:'陈方运', zx:39,  zxDeal:4,  zxExpire:1, zxHist:2, zxHistLabel:3,  zxNew:32, renew:3,  nondealZx:35, loginZx:19,loginZxUn:17, applyZx:32, applyZxUn:28, hiZx:18,hiZxUn:16, applyCoverUn:80.0, hiDensityUn:45.7, loginRatioUn:48.6, A:1,B:1,C:25,Aplus:0, exp30:1,  crmTotal:32},
+ {name:'汤路路', zx:4,   zxDeal:0,  zxExpire:0, zxHist:0, zxHistLabel:0,  zxNew:4,  renew:0,  nondealZx:4,  loginZx:3, loginZxUn:3,  applyZx:4,  applyZxUn:4,  hiZx:3, hiZxUn:3,  applyCoverUn:100.0,hiDensityUn:75.0, loginRatioUn:75.0, A:0,B:0,C:4,Aplus:0, exp30:0,  crmTotal:4},
 ];
 const SITES = {
   '凤阳': { real:true, sales: FY },
@@ -221,14 +221,14 @@ function render(siteName){
 
   // 1 站点合计
   html+=`<h2 class="sec">① 站点合计（${siteName}）</h2><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">`+
-    [['在招总量',fmt(sum.zx),'所有在招（含成交）'],['新签蓄水池',fmt(sum.zxNew),'纯新客'],['续费蓄水池',fmt(sum.renew),'到期未续费+历史'],
-     ['非会员高意向浓度',pct(sum.hiZxUn,sum.nondealZx).toFixed(1)+'%','被投∩登录/非成交在招'],['标签覆盖率',tagCov(sum).toFixed(1)+'%','A+B+C+A+/总客户'],['续费窗口(30天)',fmt(sum.exp30),'全量归属不限在招']]
+    [['在招总量',fmt(sum.zx),'所有在招（含成交）'],['非成交在招',fmt(sum.nondealZx),'在招−成交'],['新签蓄水池',fmt(sum.zxNew),'纯新客'],['续费蓄水池',fmt(sum.renew),'到期未续费+历史'],
+     ['非会员高意向浓度',pct(sum.hiZxUn,sum.nondealZx).toFixed(1)+'%','被投∩登录/非成交在招'],['标签覆盖率',tagCov(sum).toFixed(1)+'%','A+B+C+A+/普通在招客户']]
     .map(x=>`<div style="background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)"><div style="font-size:20px;font-weight:700">${x[1]}</div><div style="font-size:12px;color:#555">${x[0]}</div><div style="font-size:11px;color:#999">${x[2]}</div></div>`).join('')+
     `</div>`;
 
   // 2 销售明细
   html+=`<h2 class="sec">② 销售明细（在招构成 + 健康度）</h2>`;
-  html+=`<table><thead><tr><th>销售</th><th>在招</th><th>在招构成(成交/到期/历史/纯新客)</th><th>纯新客<br>新签池</th><th>续费池</th>
+  html+=`<table><thead><tr><th>销售</th><th>在招</th><th>在招构成(成交/到期/历史/纯新客)</th><th>纯新客<br>新签池</th><th>续费池</th><th>非成交<br>在招</th>
     <th>被投覆盖<br>(去成交)</th><th>非成交登录<br>占比</th><th>高意向浓度<br>(去成交)</th><th>标签覆盖</th><th>30天到期</th><th>健康度</th></tr></thead><tbody>`;
   html+=sales.map(s=>{
     const stackNew = Math.max(0, s.zx - s.zxDeal - s.zxExpire - s.zxHistLabel);
@@ -244,7 +244,7 @@ function render(siteName){
     const loginUnR=s.loginRatioUn;  // 非成交登录占比
     const covCls=cov<50?'warn':'';
     return `<tr><td class="name">${s.name}</td><td class="num">${fmt(s.zx)}</td><td class="bar-cell">${stack}<div class="mini">${s.zxDeal} / ${s.zxExpire} / 历史标签 ${s.zxHistLabel} / 新签池 ${s.zxNew}</div></td>
-      <td class="num">${fmt(s.zxNew)}</td><td class="num">${fmt(s.renew)}</td>
+      <td class="num">${fmt(s.zxNew)}</td><td class="num">${fmt(s.renew)}</td><td class="num">${fmt(s.nondealZx)}</td>
       <td class="num ${covCls}">${cov.toFixed(0)}%</td>
       <td class="num">${loginUnR.toFixed(0)}%</td>
       <td class="num rate">${hiR.toFixed(1)}%</td>
@@ -254,14 +254,14 @@ function render(siteName){
   }).join('');
   html+=`</tbody></table><div class="foot">在招构成配色：<span class="pill" style="background:#E24B4B;color:#fff">成交</span><span class="pill" style="background:#FAC775;color:#fff">到期未续费</span><span class="pill" style="background:#B0C4DE;color:#fff">历史客户标签</span><span class="pill" style="background:#9AA5B1;color:#fff">新签池</span>。历史客户标签数与成交/到期存在重叠，条形图「历史」段按标签数展示以便对齐后台；新签池与续费蓄水池仍按去重后的准确值计算。</div>`;
 
-  // 3 标签分布
-  html+=`<h2 class="sec">③ 标签分布（销售分层执行度）</h2>`;
+  // 3 标签分布（只看普通在招客户）
+  html+=`<h2 class="sec">③ 标签分布（普通在招客户分层执行度）</h2>`;
   html+=sales.map(s=>{
     const tt=s.A+s.B+s.C+s.Aplus; const untag=Math.max(0,s.crmTotal-tt);
     const seg=(w,c,label)=>`<div class="tagseg" style="width:${s.crmTotal?w/s.crmTotal*100:0}%;background:${c}" title="${label} ${w}"></div>`;
     return `<div class="tagrow"><div style="width:64px;font-weight:600">${s.name}</div>
-      <div class="tagtrack" title="在招客户 ${s.crmTotal}">${seg(s.Aplus,C.Aplus,'A+')}${seg(s.A,C.A,'A')}${seg(s.B,C.B,'B')}${seg(s.C,C.C,'C')}${seg(untag,C.untag,'未标')}</div>
-      <div class="tagtxt">覆盖 ${tagCov(s).toFixed(0)}% · A+${s.Aplus}/A${s.A}/B${s.B}/C${s.C} · 未标 ${untag}</div></div>`;
+      <div class="tagtrack" title="普通在招客户 ${s.crmTotal}">${seg(s.Aplus,C.Aplus,'A+')}${seg(s.A,C.A,'A')}${seg(s.B,C.B,'B')}${seg(s.C,C.C,'C')}${seg(untag,C.untag,'未标')}</div>
+      <div class="tagtxt">普通在招 ${s.crmTotal} · 覆盖 ${tagCov(s).toFixed(0)}% · A+${s.Aplus}/A${s.A}/B${s.B}/C${s.C} · 未标 ${untag}</div></div>`;
   }).join('');
 
   // 4 被投×登录 2×2
